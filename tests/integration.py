@@ -2,7 +2,7 @@ import json,urllib.request,urllib.error
 BASE="http://127.0.0.1:18372"
 def get(path):
     with urllib.request.urlopen(BASE+path,timeout=15) as r:return r.read().decode()
-for p in ("/","/healthz","/suppliers","/country-directory","/country-directory/ae","/tools?mode=finished&mass=1000&pct=10&price=20","/api/v1/records","/api/v1/export","/api/v1/market","/openapi.json","/sitemap.xml","/sitemaps/core.xml","/supplier-evaluations","/api/v1/rankings","/api/v1/reviews","/api/v1/buyers","/robots.txt","/submit"):
+for p in ("/","/healthz","/suppliers","/country-directory","/country-directory/ae","/tools?mode=finished&mass=1000&pct=10&price=20","/api/v1/records","/api/v1/export","/api/v1/market","/openapi.json","/sitemap.xml","/sitemaps/core.xml","/supplier-evaluations","/api/v1/rankings","/api/v1/reviews","/api/v1/buyers","/robots.txt","/submit","/calculators","/calculators/unit-price?price=25&mass_g=100","/api/v1/calculate/unit-price?price=25&mass_g=100","/languages","/lang/fr","/trade-statistics","/api/v1/trade-statistics"):
     assert get(p),p
 assert json.loads(get("/api/v1/records"))["records"]==[]
 assert "100.0" in get("/tools?mode=finished&mass=1000&pct=10&price=20")

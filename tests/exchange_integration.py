@@ -16,7 +16,10 @@ b=acc['trade-test-buyer'];s=acc['trade-test-supplier'];o=acc['trade-test-other']
 d=(date.today()+timedelta(days=7)).isoformat()
 id=act(b,'create',dict(title='CI RFQ',application='candles',specification='CI test',quantity_kg='12',destination_country='AE',deadline=d))
 act(b,'invite',dict(rfq_id=id,supplier_slug='trade-test-supplier'))
-with db() as c: assert rfq(c,o,id) is None
+with db() as c:
+    assert rfq(c,o,id) is None
+    assert c.execute("SELECT count(*) AS n FROM partner_notifications WHERE username=%s",(s['username'],)).fetchone()['n']==1
+    assert c.execute("SELECT count(*) AS n FROM partner_notifications WHERE username=%s",(o['username'],)).fetchone()['n']==0
 try:act(o,'quote',dict(rfq_id=id));raise AssertionError('unauthorized quote')
 except PermissionError:pass
 act(s,'quote',dict(rfq_id=id,currency='USD',price_per_kg='20',shipping_cost='5',terms='CI terms',validity=d))

@@ -32,7 +32,17 @@ def rfq(c,a,id,lock=False):
     # All read and write operations use this authorization check, including messages.
     q="""SELECT q.* FROM trade_rfqs q WHERE q.id=%s AND ((%s='buyer' AND q.buyer_id=%s) OR (%s='supplier' AND EXISTS (SELECT 1 FROM trade_invites i WHERE i.rfq_id=q.id AND i.supplier_id=%s)))"""
     return c.execute(q+(" FOR UPDATE OF q" if lock else ""),(id,a["role"],a["company_id"],a["role"],a["company_id"])).fetchone()
-def event(c,id,a,action,detail=None):c.execute("INSERT INTO trade_events(rfq_id,actor,action,detail) VALUES (%s,%s,%s,%s::jsonb)",(id,a["username"],action,json.dumps(detail or {})))
+def event(c,id,a,action,detail=None):
+    detail=detail or {}
+    ev=c.execute("INSERT INTO trade_events(rfq_id,actor,action,detail) VALUES (%s,%s,%s,%s::jsonb) RETURNING id",(id,a["username"],action,json.dumps(detail))).fetchone()["id"]
+    if action=="created":return
+    q=c.execute("SELECT buyer_id FROM trade_rfqs WHERE id=%s",(id,)).fetchone()
+    companies={q["buyer_id"]} if a["role"]=="supplier" else set()
+    if a["role"]=="buyer":
+        if action in ("message","invited"):companies.add(detail["supplier_id"])
+        elif action in ("selected","closed"):companies.update(x["supplier_id"] for x in c.execute("SELECT supplier_id FROM trade_invites WHERE rfq_id=%s",(id,)).fetchall())
+    for company in companies:
+        c.execute("""INSERT INTO partner_notifications(event_id,username,rfq_id,kind) SELECT %s,p.username,%s,%s FROM partner_accounts p WHERE p.company_id=%s AND p.active AND p.username<>%s ON CONFLICT DO NOTHING""",(ev,id,action,company,a["username"]))
 def txt(r,k,n=3000):
     s=r.get(k,"").strip()
     if not 1<=len(s)<=n:raise ValueError("Invalid "+k)
@@ -48,6 +58,9 @@ def valid_date(r,k):
 def act(a,action,r):
     import pycountry
     with db() as c:
+        if action=="read-notice":
+            c.execute("UPDATE partner_notifications SET read_at=now() WHERE id=%s AND username=%s AND read_at IS NULL",(int(r["notice_id"]),a["username"]))
+            return None
         if action=="create":
             if a["role"]!="buyer":raise PermissionError()
             country=txt(r,"destination_country",2).upper()
@@ -95,6 +108,8 @@ def get(h,p,args):
     with db() as c:
         body='<h1>Private trade exchange</h1><p>'+e(a["title"])+' · '+e(a["role"])+'</p><p>Quotation selection is a sourcing decision, not a purchase contract or payment.</p>'
         if p=="/exchange":
+            notices=c.execute("SELECT id,rfq_id,kind,created_at FROM partner_notifications WHERE username=%s AND read_at IS NULL ORDER BY id DESC LIMIT 50",(a["username"],)).fetchall()
+            body+='<h2>New activity</h2>'+(''.join('<article class="tile"><a href="/exchange/'+str(n["rfq_id"])+'">'+e(n["kind"])+' · RFQ '+str(n["rfq_id"])+'</a> · '+e(n["created_at"])+form(a,"read-notice",'<input type="hidden" name="notice_id" value="'+str(n["id"])+'">')+'</article>' for n in notices) or '<p>No unread notifications.</p>')
             if a["role"]=="buyer":
                 rows=c.execute("SELECT id,title,state FROM trade_rfqs WHERE buyer_id=%s ORDER BY id DESC LIMIT 100",(a["company_id"],)).fetchall()
                 body+='<h2>Create sourcing request</h2>'+form(a,"create",''.join(input_(k,"",k=="specification") for k in ("title","application","specification","quantity_kg","destination_country","deadline")))
@@ -136,7 +151,7 @@ def post(h):
         r=read_form(h,24000)
         if not hmac.compare_digest(r.get("csrf",""),csrf(a)):raise PermissionError()
         id=act(a,p.split("/")[-1],r)
-        h.reply(200,shell("Saved","Saved","/exchange",'<h1>Saved privately</h1><a href="/exchange/'+str(id)+'">View request</a>',True))
+        h.reply(200,shell("Saved","Saved","/exchange",'<h1>Saved privately</h1><a href="/exchange'+('/'+str(id) if id else '')+'">Return to exchange</a>',True))
     except PermissionError:h.reply(403,"Access denied","text/plain")
     except (ValueError,KeyError,ArithmeticError):h.reply(400,"Invalid request or current state","text/plain")
     return True

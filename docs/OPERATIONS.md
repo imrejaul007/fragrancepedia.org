@@ -1,0 +1,9 @@
+# Operational readiness and launch checks
+Do not deploy until latest main CI passes. Hostinger access and actual infrastructure are deferred. Use a dedicated service/project, private DB network, distinct secrets, TLS, isolated proxy config and backups.
+- Before enabling admin or exchange: restrict admin to trusted network/VPN, configure TLS and authentication rate limiting, confirm account ownership and privacy notice, use strong distinct passwords. Basic auth is not MFA. Independent penetration test required.
+- Before enabling public submissions: configure an official contact, abuse controls, retention schedule, data-subject request and legal-hold process. Review private requests before publishing. Do not expose emails or evidence.
+- Monitoring: external HTTPS availability and certificate expiry, /healthz database readiness, 5xx errors, disk and DB size, failed login/rate limits, backup age and restore test, migration errors, crawler response codes, public record freshness. Use your existing monitoring service; none has been configured.
+- Backup: encrypted offsite archive, restricted backup access, restore into a separate isolated instance; verify migration and representative records. Never wipe volume to roll back.
+- Reverse proxy: limit request body to 2 MB for admin imports and 24 KB for public submissions, enforce timeouts and per-route rate limits, block private paths from caching and disable sensitive log payloads. Confirm existing infrastructure before changes.
+- In-app notifications are private, scoped to partner accounts, and markable as read. No external email/SMS delivery until separate opt-in and SMTP/provider configuration.
+- Verify nonprofit registration, ownership, board, disclosures and qualified reviewers. No paid ranking, fabricated documents or unreviewed claims. Establish data rights, real directories and original research before presenting coverage as comprehensive.

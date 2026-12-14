@@ -1,0 +1,2 @@
+# Professional calculators
+12 browser tools and read-only calculation API at /api/v1/calculate/{tool}. All use explicit mass units and concentration basis. No assumed density, universal IFRA limit or safety certification. Landed-cost estimator uses an illustrative tax base and does not determine actual duties. Users supply actual input prices in consistent currency. Additional validated application tools require product-specific evidence.
