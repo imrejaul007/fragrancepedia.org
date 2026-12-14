@@ -1,5 +1,7 @@
 """Run against the loopback application. No data or role changes."""
 import json
+from xml.etree import ElementTree
+from urllib.parse import urlsplit
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -20,11 +22,14 @@ assert public["page_size"] == 24 and len(public["data"]) <= 24
 for row in public["data"]:
     assert not set(row).intersection({"rights_note","payload","reviewer","operator"})
 html = read("/trade-statistics")
+sitemap = ElementTree.fromstring(read("/sitemaps/core.xml"))
+paths = {urlsplit(loc.text).path for loc in sitemap.findall(".//{*}loc")}
+assert "/guides/trade-statistics-guide" in paths
 if not public["data"]:
     assert "No reviewed observations" in html and "noindex" in html
-    assert "/trade-statistics" not in read("/sitemaps/core.xml")
+    assert "/trade-statistics" not in paths
 else:
-    assert "/trade-statistics" in read("/sitemaps/core.xml")
+    assert "/trade-statistics" in paths
 try:
     read(API+"?flow=invalid")
     raise AssertionError("Invalid flow accepted")
