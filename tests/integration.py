@@ -10,5 +10,7 @@ for p in ("/admin","/api/v1/record/suppliers/does-not-exist"):
     try:get(p);raise AssertionError(p)
     except urllib.error.HTTPError as e:assert e.code==404
 req=urllib.request.Request(BASE+"/api/mcp",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/list"}).encode(),headers={"Content-Type":"application/json"})
-with urllib.request.urlopen(req) as r:assert len(json.load(r)["result"]["tools"])==4
+with urllib.request.urlopen(req) as r:
+    names={t["name"] for t in json.load(r)["result"]["tools"]}
+    assert {"search_fragrance_knowledge","find_fragrance_suppliers","get_record","get_market_observations","find_fragrance_buyers","get_ingredient_profiles","get_research_evidence","lookup_regulations","get_documentation","get_supplier_evaluations","get_customer_experiences"} <= names
 print("Public smoke checks passed")
