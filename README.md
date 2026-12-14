@@ -13,3 +13,9 @@ See [isolated VPS setup](docs/HOSTINGER_BOOTSTRAP.md). The database-only mode do
 Use `/materials` to search by CAS number, synonym or molecular formula. The comparison tool keeps formula matches distinct. Each identity links to its NIST Chemistry WebBook record. The accompanying comparison notes are editorial explanations of chemical names and structures. They do not assess supplier batches, purity or use levels.
 
 The read-only API exposes `/api/v1/materials?q=106-24-1` and `/api/v1/materials/geraniol`. The MCP tool is `search_aroma_compounds`. These curated reference entries are versioned in materials.py, independent of the moderated records API. Updating this reference requires an application rebuild. It never publishes database drafts.
+
+## Trade research
+See [data sources](docs/DATA_SOURCES.md) for the private annual import and export pilot,
+coverage audit, and reviewed public projection. Original data remains in PostgreSQL.
+The source-linked trade explorer at `/trade-statistics` shares its filters with
+`/api/v1/trade-statistics` and the MCP tool `get_trade_statistics`.

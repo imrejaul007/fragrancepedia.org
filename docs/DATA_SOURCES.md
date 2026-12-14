@@ -24,3 +24,12 @@ Approval of a pilot batch covers every eligible row in that batch. Inspect the c
 including estimates, coverage, source releases and territorial scope. Use a separate reviewer
 and documented reuse rights covering the intended distribution. Withhold the batch if any eligible
 row is disputed. Never infer publication rights from internal access.
+
+Run `docker compose run --rm -T --no-deps migrate python trade_coverage.py` to recheck
+the latest private pilot response per reporter, year and flow. Add `--reporter ARE` for a single
+reporter. This prints counts only and exits nonzero for unfetched cells. The pending_review
+category describes source eligibility, regardless of later editorial decisions.
+
+The website, REST and MCP interfaces use only public_trade_indicators. The API accepts
+reporter (ISO alpha-3), year, flow (M or X), classification (H0–H6) and page. Follow
+has_more for pages of 24. Internal rights notes and reviewer identifiers are excluded.

@@ -23,7 +23,7 @@ TOOLS.extend([
 TOOLS.extend([
  {"name":"search_reference_guides","description":"Find educational editorial guides with sources and direct answers.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}},
  {"name":"get_reference_guide","description":"Retrieve full educational guide with sections and primary references.","inputSchema":{"type":"object","properties":{"slug":STR},"required":["slug"],"additionalProperties":False}},
- {"name":"get_trade_statistics","description":"Read reviewed trade observations with classification scope limitations.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
+ {"name":"get_trade_statistics","description":"Read reviewed HS 330290 trade. Use ISO alpha-3, year, M or X, H0 to H6 and a page number.","inputSchema":{"type":"object","properties":{"reporter":STR,"year":STR,"flow":STR,"classification":STR,"page":STR},"additionalProperties":False}}
 ])
 TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
 TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name or formula. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
@@ -78,8 +78,12 @@ def handle(h,msg):
         data=GUIDE_DATA.get(args.get("slug",""))
         if data:data=dict(data,url=SITE+"/guides/"+args["slug"],status="educational editorial guide; not independently tested")
     elif name=="get_trade_statistics":
-        from data_sources import public_trade
-        data={"observations":public_trade(),"limitations":"HS 330290 covers broader non-food industrial odoriferous mixtures, not an exact fragrance oil market size."}
+        from trade_explorer import results
+        try:
+            data=results(args)
+        except ValueError as exc:
+            return err(-32602,str(exc))
+        data["observations"]=data.pop("data")
     elif name=="find_fragrance_profiles":
         from catalogue import find
         data=find(q=args.get("q",""),application=args.get("application",""),family=args.get("family",""),country=args.get("country","").upper())[:24]
@@ -101,7 +105,7 @@ def openapi():
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
-        ("/api/v1/trade-statistics","Reviewed trade statistics",[]),
+        ("/api/v1/trade-statistics","Reviewed HS 330290 trade statistics, 24 rows per page",["reporter","year","flow","classification","page"]),
         ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}

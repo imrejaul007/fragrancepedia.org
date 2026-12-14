@@ -69,14 +69,13 @@ def approve(batch,reviewer,methodology,rights):
         if not rows:raise ValueError("No eligible records")
         for x in rows:c.execute("""INSERT INTO trade_indicators(batch_id,reporter_code,reporter_iso,year,classification,commodity_code,flow,value_usd,net_weight_kg,is_reported,is_aggregate,reviewer,methodology,rights_note) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",(batch,*x,reviewer,methodology,rights))
 def public_trade():
-    with db() as c:return c.execute("""SELECT DISTINCT ON (reporter_code,year,classification,flow) * FROM public_trade_indicators ORDER BY reporter_code,year,classification,flow,reviewed_at DESC,id DESC LIMIT 500""").fetchall()
+    from trade_explorer import results
+    return results({})["data"]
+
 def get(h,p,a):
-    if p not in ("/trade-statistics","/api/v1/trade-statistics"):return False
-    rows=public_trade()
-    note="HS 330290 is a broad non-food industrial odoriferous-mixture category, not the total fragrance oil market. No extrapolation, mirror totals or missing-value substitution. Coverage limited to reviewed snapshots."
-    if p.startswith("/api/"):h.reply(200,json_safe({"data":rows,"limitations":note}),"application/json");return True
-    body='<h1>International trade statistics</h1><p>'+e(note)+'</p>'+(''.join('<article class="tile"><h2>'+e(r["reporter_iso"])+' · '+e(r["year"])+'</h2><p>'+e(r["classification"])+' · '+e(r["flow"])+' · USD '+e(r["value_usd"])+'</p><p>'+e(r["methodology"])+'</p><a href="'+e(r["source_url"])+'">Source query</a> · '+e(r["reviewed_at"])+'</article>' for r in rows) or '<p>No reviewed trade data has been published.</p>')
-    h.reply(200,shell("International trade statistics",note,p,body,not rows));return True
+    from trade_explorer import get as explorer
+    return explorer(h,p,a)
+
 if __name__=="__main__":
     p=argparse.ArgumentParser();s=p.add_subparsers(dest="cmd",required=True)
     x=s.add_parser("pubchem");x.add_argument("cid",type=int)

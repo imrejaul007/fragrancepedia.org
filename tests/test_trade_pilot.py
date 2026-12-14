@@ -55,3 +55,12 @@ class PilotTests(unittest.TestCase):
                     [dict(self.ref[0],entryExpiredDate="2022-01-01")]]:
             with self.assertRaises(ValueError):
                 mapping(ref, 2024, {"USA"})
+
+    def test_coverage_prefers_latest_and_distinguishes_missing(self):
+        from trade_coverage import report
+        latest = dict(self.bundle, response=dict(count=0, data=[]))
+        batches = [dict(source_url=self.url, payload=p) for p in (latest, self.bundle)]
+        summary = report(batches)
+        self.assertEqual(summary["totals"], {"absent": 2, "unfetched": 496})
+        self.assertEqual(report(batches, "USA")["checks"], 6)
+        self.assertNotIn("primaryValue", str(summary))
