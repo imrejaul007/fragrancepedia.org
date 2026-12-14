@@ -38,14 +38,16 @@ def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     extra=meta(title,desc,path,noindex)
     if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
     nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
+    nav = '<a href="/materials">Aroma compounds</a>' + nav
+    menu = '<details class="mobile-nav"><summary>Menu</summary><nav>'+nav+'</nav></details>'
     footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
     structured=graph(path,title,desc,schema,crumbs)
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main id="main">'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a><a href="/languages">Languages</a><a href="/trade-statistics">Trade statistics</a><a href="/calculators">Calculator library</a><a href="/guides">Reference guides</a><a href="/catalogue">Fragrance catalogue</a></div></footer></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav>'+menu+'</header><main id="main">'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a><a href="/languages">Languages</a><a href="/trade-statistics">Trade statistics</a><a href="/calculators">Calculator library</a><a href="/guides">Reference guides</a><a href="/catalogue">Fragrance catalogue</a></div></footer></body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
     tiles=''.join('<a class="tile" href="/'+k+'"><span class="eyebrow">Explore</span><h2>'+e(t)+'</h2><p>'+e(d)+'</p><span class="arrow">↗</span></a>' for k,(t,d) in SECTIONS.items())
-    return shell("The global fragrance oil knowledge network","Research, education, fragrance oil suppliers, buyers and evidence.","/",'<section class="hero"><span class="eyebrow">A GLOBAL NONPROFIT INITIATIVE</span><h1>The world of fragrance oils,<br>connected by knowledge.</h1><p>Discover the science. Find the right supplier or buyer. Understand documentation and explore reliable sources.</p><form action="/search"><label for="q">Search Fragrancepedia</label><div class="search"><input id="q" name="q" maxlength="150" placeholder="Ingredients, suppliers, applications…"><button>Search</button></div></form><div class="actions"><a href="/suppliers">Find suppliers ↗</a><a href="/buyers">Find buyers ↗</a><a href="/research">Explore research ↗</a><a href="/guides">Read reference guides ↗</a></div></section><aside>Evidence before claims. No paid rankings. No invented reviews. Public records are subject to editorial review.</aside><h2 class="section-title">Explore the knowledge network</h2><div class="grid">'+tiles+'</div><h2 class="section-title">Start with authoritative sources</h2><div class="grid">'+source_cards()+'</div>')
+    return shell("The global fragrance oil knowledge network","Research, education, fragrance oil suppliers, buyers and evidence.","/",'<section class="hero"><span class="eyebrow">A GLOBAL NONPROFIT INITIATIVE</span><h1>A field guide to<br>fragrance oils.</h1><p>Identify aroma compounds, compare supplier documents and plan a sample evaluation.</p><form action="/search"><label for="q">Search Fragrancepedia</label><div class="search"><input id="q" name="q" maxlength="150" placeholder="Try geraniol, 121-33-5 or candle trials"><button>Search</button></div></form><div class="actions"><a href="/materials">Identify a compound ↗</a><a href="/materials/compare">Compare two compounds ↗</a><a href="/guides">Read reference guides ↗</a></div></section><aside>Looking at a supplier specification? <a href="/materials/compare?first=geraniol&amp;second=nerol">Compare geraniol and nerol</a> to see why a formula alone can leave multiple matches.</aside><h2 class="section-title">Explore the knowledge network</h2><div class="grid">'+tiles+'</div><h2 class="section-title">Start with authoritative sources</h2><div class="grid">'+source_cards()+'</div>')
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body.encode("utf-8")
@@ -79,6 +81,8 @@ class Handler(BaseHTTPRequestHandler):
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from materials import get as materials_get
+        if materials_get(self,p,a):return
         from catalogue import get as catalogue_get
         if catalogue_get(self,p,a):return
         from discovery import get as discovery_get
@@ -103,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/robots.txt":
             from discovery import robots
             return self.reply(200,robots(),"text/plain")
-        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
+        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/materials\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
             paths=["/sitemaps/core.xml"]+["/sitemaps/records-"+str(x["chunk"])+".xml" for x in chunks]
@@ -123,6 +127,8 @@ class Handler(BaseHTTPRequestHandler):
                     paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/languages","/calculators"]
                     from reference_library import GUIDE_DATA
                     paths += ["/guides"]+["/guides/"+k for k in GUIDE_DATA]
+                    from materials import DATA
+                    paths += ["/materials"] + ["/materials/" + slug for slug in DATA]
                     from professional_tools import TOOLS
                     paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+x["kind"] for x in kinds]+["/country-directory/"+x["country_code"].lower() for x in countries]
                 else:
@@ -132,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+ "".join("<url><loc>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</loc><lastmod>"+e(r["updated_at"].isoformat())+"</lastmod></url>" for r in rs)+"</urlset>","application/xml")
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
         if p=="/":return self.reply(200,homepage())
-        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
+        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number or formula. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
         if p in ["/"+k for k in POLICIES]:
             t,d=POLICIES[p[1:]];return self.reply(200,shell(t,d,p,"<h1>"+e(t)+"</h1><p>"+e(d)+"</p>"))
         if p=="/api/v1/records":
@@ -151,6 +157,12 @@ class Handler(BaseHTTPRequestHandler):
                 from reference_library import search
                 guides=search(q)[:12]
                 if guides:guide_results='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
+            if not country and page == 1 and (kind in ("chemicals","ingredients","encyclopedia") or (kind is None and q)):
+                from materials import search as compounds, cards as compound_cards
+                hits = compounds(q)
+                if hits:
+                    guide_results = ('<h2>Aroma compounds</h2>' + compound_cards(hits if q else hits[:4])
+                                     + '<p><a href="/materials">Browse and compare compounds</a></p>' + guide_results)
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'

@@ -26,6 +26,7 @@ TOOLS.extend([
  {"name":"get_trade_statistics","description":"Read reviewed trade observations with classification scope limitations.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
 ])
 TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
+TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name or formula. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -65,6 +66,10 @@ def handle(h,msg):
     elif name=="get_customer_experiences":
         from reputation import reviews
         data=reviews(args.get("supplier",""))
+    elif name=="search_aroma_compounds":
+        from materials import search
+        if set(args)-{"q"}:return err(-32602,"Only q is supported")
+        data=search(args.get("q",""))
     elif name=="search_reference_guides":
         from reference_library import search
         data=search(args.get("q",""))
@@ -91,6 +96,8 @@ def openapi():
         ("/api/v1/buyers","Find opted-in buyer profiles",["q","country"]),
         ("/api/v1/rankings","Published supplier comparisons",["group"]),
         ("/api/v1/reviews","Moderated customer experiences",["supplier"]),
+        ("/api/v1/materials","Look up compounds by name, CAS number or molecular formula",["q"]),
+        ("/api/v1/materials/{slug}","Get a compound identity with NIST source",["slug"]),
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
@@ -98,4 +105,5 @@ def openapi():
         ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
+    paths["/api/v1/materials/{slug}"]["get"]["responses"]["404"]={"description":"Unknown compound"}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}

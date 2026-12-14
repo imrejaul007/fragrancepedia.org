@@ -4,3 +4,19 @@
 form>label{display:block;margin:12px 0}textarea,select{width:100%;font:inherit;padding:12px;border:1px solid #a9bcb3;border-radius:7px;background:white;color:#203c34}input[type=checkbox]{width:auto}form:not(.filter){max-width:780px}dt{font-weight:700}dd{margin:0 0 14px;overflow-wrap:anywhere}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 
 .skip-link{position:absolute;left:1rem;top:-100px;background:#fff;color:#153f36;padding:12px;z-index:10}.skip-link:focus{top:1rem}.breadcrumbs{font-size:.88rem;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}.reference-body{max-width:78ch}.reference-body h2{font:600 25px Georgia,serif;margin-top:30px}.reference-body li{margin:8px 0}
+
+/* Chemical identity and comparison tables */
+.pair label {flex:1 1 215px;min-width:0;margin:0}
+.pair select {display:block;margin-top:5px}
+.pair button {min-height:52px}
+.substances .tile h2 {font-size:24px}
+.compare {grid-template-columns:repeat(2,minmax(0,1fr))}
+.compare dt,.reference-body dt {font-size:13px;color:#456757}
+.compare dd,.reference-body dd {font-size:18px}
+@media(max-width:620px){.compare{grid-template-columns:1fr}.pair button{width:100%}.hero h1{font-size:clamp(28px,8vw,38px)}.pair label{flex-basis:100%}}
+.mobile-nav{display:none}
+.compare-picker {border-block:1px solid #b8cabe;margin-top:20px}
+.compare-picker summary {cursor:pointer;font-weight:650;padding:12px 0}
+@media(max-width:800px){header{gap:14px;padding-block:16px}header>nav{display:none}header{position:relative}header .mobile-nav{display:block}header .mobile-nav summary{cursor:pointer;color:#153f36;font-weight:600}.mobile-nav nav{padding-top:14px;display:grid;grid-template-columns:1fr 1fr}header .mobile-nav:not([open]){position:absolute;top:25px;right:20px}main{padding:20px 18px 48px}h1,.section-title{font-size:30px;margin:20px 0 12px}.breadcrumbs{margin-bottom:14px}.hero{padding:24px 19px}.search{margin-bottom:14px}}
+
+@media(max-width:355px){header .mobile-nav:not([open]){position:static}.mobile-nav nav{grid-template-columns:1fr}}
