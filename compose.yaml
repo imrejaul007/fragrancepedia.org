@@ -38,6 +38,7 @@ services:
       PGUSER: fp_runtime
       PGPASSWORD: ${FP_RUNTIME_PASSWORD:?set a separate runtime secret}
       SITE_URL: https://fragrancepedia.org
+      FP_INDEXNOW_KEY: ${FP_INDEXNOW_KEY:-}
       FP_ADMIN_ENABLED: ${FP_ADMIN_ENABLED:-0}
       FP_ALLOW_TRAINING: ${FP_ALLOW_TRAINING:-0}
       FP_WEBMCP_ENABLED: ${FP_WEBMCP_ENABLED:-0}

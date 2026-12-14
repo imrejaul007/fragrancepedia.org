@@ -2,7 +2,7 @@ import csv,io,json,re
 from urllib.parse import urlsplit
 from content import SECTIONS
 from server import db
-FIELDS=("legal_name","website","headquarters","manufacturing_country","fulfilment_country","business_type","applications","export_markets","minimum_order","samples","document_types","affiliation","cas","formula","synonyms","methodology","limitations","authors","license")
+FIELDS=("legal_name","website","headquarters","manufacturing_country","fulfilment_country","business_type","applications","export_markets","minimum_order","samples","document_types","affiliation","cas","formula","synonyms","methodology","limitations","authors","license","fragrance_family","notes","mixture_identifier","carrier","concentration_basis","manufacturer_reference","batch_traceability","test_method","accreditation_scope","packaging_material","equipment_type")
 def clean_record(r):
     if not isinstance(r,dict):raise ValueError("Object required")
     out={k:str(r.get(k) or "").strip() for k in ("slug","kind","title","summary","body","country_code","source_url","source_title")}

@@ -25,6 +25,7 @@ TOOLS.extend([
  {"name":"get_reference_guide","description":"Retrieve full educational guide with sections and primary references.","inputSchema":{"type":"object","properties":{"slug":STR},"required":["slug"],"additionalProperties":False}},
  {"name":"get_trade_statistics","description":"Read reviewed trade observations with classification scope limitations.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
 ])
+TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -74,6 +75,9 @@ def handle(h,msg):
     elif name=="get_trade_statistics":
         from data_sources import public_trade
         data={"observations":public_trade(),"limitations":"HS 330290 covers broader non-food industrial odoriferous mixtures, not an exact fragrance oil market size."}
+    elif name=="find_fragrance_profiles":
+        from catalogue import find
+        data=find(q=args.get("q",""),application=args.get("application",""),family=args.get("family",""),country=args.get("country","").upper())[:24]
     else:return err(-32602,"Unknown tool")
     return send({"content":[{"type":"text","text":json_safe({"data":data,"notice":"Source rights apply; no endorsement or safety certification."})}],"isError":False})
 def openapi():
@@ -88,6 +92,7 @@ def openapi():
         ("/api/v1/rankings","Published supplier comparisons",["group"]),
         ("/api/v1/reviews","Moderated customer experiences",["supplier"]),
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
+        ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
         ("/api/v1/trade-statistics","Reviewed trade statistics",[]),
         ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])

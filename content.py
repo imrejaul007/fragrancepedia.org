@@ -19,9 +19,16 @@ SECTIONS = {
  "trade":("Trade exchange","Sourcing requirements and matching"),
  "academy":("Academy","Professional education"),
  "news":("Industry news","Verified developments"),
- "datasets":("Open data","Documented, reusable datasets")
+ "datasets":("Open data","Documented, reusable datasets"),
+ "fragrances":("Fragrance oil catalogue","Source-reviewed commercial mixtures and fragrance profiles"),
+ "laboratories":("Testing laboratories","Reviewed laboratory identities and documented scopes"),
+ "equipment":("Perfumery equipment","Sourcing and technical reference for equipment"),
+ "packaging":("Packaging","Containers, closures and compatibility evidence")
 }
 SOURCES = [
+ ("EU CosIng","https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en","Informational cosmetic ingredient reference; inclusion is not regulatory authorization."),
+ ("IFRA Transparency List","https://ifrafragrance.org/transparency-list","Industry ingredient inventory, not a list of approved finished products."),
+ ("PubChem PUG REST","https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST.html","Chemical data retrieval; review original contributor provenance and rights."),
  ("IFRA Standards","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards","Primary industry standards. Consult current amendments and applicable law."),
  ("IFRA conformity certificates","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards","A mixture supplier issues a conformity certificate for intended uses; it does not replace a safety assessment."),
  ("PubChem data sources","https://pubchem.ncbi.nlm.nih.gov/docs/data-sources","Chemical information with contributor-level provenance and reuse conditions.")

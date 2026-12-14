@@ -5,3 +5,6 @@ Built: 21 public departments, ISO country directory, PostgreSQL migrations, rest
 
 ## Extended platform
 See docs/EXCHANGE.md, docs/LOCALIZATION.md, docs/DATA_SOURCES.md and docs/PRIVATE_EVIDENCE.md. These features are code-level workflows; do not confuse technical implementation with verified live business data, registration, or research results.
+
+## Hostinger database bootstrap
+See [isolated VPS setup](docs/HOSTINGER_BOOTSTRAP.md). The database-only mode does not change DNS or start the public app. A real server session is required.

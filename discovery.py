@@ -26,7 +26,7 @@ def breadcrumb_html(crumbs):
     return '<nav class="breadcrumbs" aria-label="Breadcrumb">'+ ' / '.join('<a href="'+e(p)+'">'+e(t)+'</a>' if i<len(crumbs)-1 else '<span aria-current="page">'+e(t)+'</span>' for i,(t,p) in enumerate(crumbs))+'</nav>'
 def record_node(r,path):
     from content import SECTIONS
-    typ="Organization" if r["kind"] in ("suppliers","manufacturers","buyers") else ("Brand" if r["kind"]=="brands" else ("DefinedTerm" if r["kind"] in ("ingredients","chemicals") else "WebPage"))
+    typ="Organization" if r["kind"] in ("suppliers","manufacturers","buyers","laboratories") else ("Brand" if r["kind"]=="brands" else ("DefinedTerm" if r["kind"] in ("ingredients","chemicals") else "WebPage"))
     node={"@type":typ,"name":r["title"],"description":r["summary"],"identifier":"FP-"+str(r["id"])}
     if typ=="WebPage":
         node.update({"dateModified":r["updated_at"].isoformat(),"citation":r["source_url"]})
