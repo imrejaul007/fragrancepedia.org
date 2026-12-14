@@ -20,6 +20,11 @@ TOOLS.extend([
  {"name":"get_supplier_evaluations","description":"Get published evidence-based comparisons, if governance gate permits.","inputSchema":{"type":"object","properties":{"group":STR},"required":["group"],"additionalProperties":False}},
  {"name":"get_customer_experiences","description":"Retrieve moderated public reviews without private customer details.","inputSchema":{"type":"object","properties":{"supplier":STR},"required":["supplier"],"additionalProperties":False}}
 ])
+TOOLS.extend([
+ {"name":"search_reference_guides","description":"Find educational editorial guides with sources and direct answers.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}},
+ {"name":"get_reference_guide","description":"Retrieve full educational guide with sections and primary references.","inputSchema":{"type":"object","properties":{"slug":STR},"required":["slug"],"additionalProperties":False}},
+ {"name":"get_trade_statistics","description":"Read reviewed trade observations with classification scope limitations.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
+])
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -59,6 +64,16 @@ def handle(h,msg):
     elif name=="get_customer_experiences":
         from reputation import reviews
         data=reviews(args.get("supplier",""))
+    elif name=="search_reference_guides":
+        from reference_library import search
+        data=search(args.get("q",""))
+    elif name=="get_reference_guide":
+        from reference_data import GUIDE_DATA
+        data=GUIDE_DATA.get(args.get("slug",""))
+        if data:data=dict(data,url=SITE+"/guides/"+args["slug"],status="educational editorial guide; not independently tested")
+    elif name=="get_trade_statistics":
+        from data_sources import public_trade
+        data={"observations":public_trade(),"limitations":"HS 330290 covers broader non-food industrial odoriferous mixtures, not an exact fragrance oil market size."}
     else:return err(-32602,"Unknown tool")
     return send({"content":[{"type":"text","text":json_safe({"data":data,"notice":"Source rights apply; no endorsement or safety certification."})}],"isError":False})
 def openapi():
@@ -71,7 +86,11 @@ def openapi():
         ("/api/v1/market","Aggregate market observations",[]),
         ("/api/v1/buyers","Find opted-in buyer profiles",["q","country"]),
         ("/api/v1/rankings","Published supplier comparisons",["group"]),
-        ("/api/v1/reviews","Moderated customer experiences",["supplier"])
+        ("/api/v1/reviews","Moderated customer experiences",["supplier"]),
+        ("/api/v1/guides","Search source-linked editorial guides",["q"]),
+        ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
+        ("/api/v1/trade-statistics","Reviewed trade statistics",[]),
+        ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}

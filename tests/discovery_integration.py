@@ -14,3 +14,8 @@ assert json.loads(get("/.well-known/fragrancepedia.json"))["mcp"]["status"]=="ex
 assert json.loads(get("/api/v1/guides"))["guides"]
 assert 'rel="canonical"' in get("/guides")
 print("Discovery and reference checks passed")
+
+assert "/guides/buy-fragrance-oils-wholesale" in get("/search?q=wholesale")
+assert json.loads(get("/api/v1/guide/fragrance-load"))["sources"]
+req=urllib.request.Request(B+"/api/mcp",data=json.dumps({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_reference_guides","arguments":{"q":"wholesale"}}}).encode(),headers={"Content-Type":"application/json"})
+with urllib.request.urlopen(req) as r:assert "buy-fragrance-oils-wholesale" in json.dumps(json.load(r))

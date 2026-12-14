@@ -45,7 +45,7 @@ def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
     tiles=''.join('<a class="tile" href="/'+k+'"><span class="eyebrow">Explore</span><h2>'+e(t)+'</h2><p>'+e(d)+'</p><span class="arrow">↗</span></a>' for k,(t,d) in SECTIONS.items())
-    return shell("The global fragrance oil knowledge network","Research, education, fragrance oil suppliers, buyers and evidence.","/",'<section class="hero"><span class="eyebrow">A GLOBAL NONPROFIT INITIATIVE</span><h1>The world of fragrance oils,<br>connected by knowledge.</h1><p>Discover the science. Find the right supplier or buyer. Understand documentation and explore reliable sources.</p><form action="/search"><label for="q">Search Fragrancepedia</label><div class="search"><input id="q" name="q" maxlength="150" placeholder="Ingredients, suppliers, applications…"><button>Search</button></div></form><div class="actions"><a href="/suppliers">Find suppliers ↗</a><a href="/buyers">Find buyers ↗</a><a href="/research">Explore research ↗</a></div></section><aside>Evidence before claims. No paid rankings. No invented reviews. Public records are subject to editorial review.</aside><h2 class="section-title">Explore the knowledge network</h2><div class="grid">'+tiles+'</div><h2 class="section-title">Start with authoritative sources</h2><div class="grid">'+source_cards()+'</div>')
+    return shell("The global fragrance oil knowledge network","Research, education, fragrance oil suppliers, buyers and evidence.","/",'<section class="hero"><span class="eyebrow">A GLOBAL NONPROFIT INITIATIVE</span><h1>The world of fragrance oils,<br>connected by knowledge.</h1><p>Discover the science. Find the right supplier or buyer. Understand documentation and explore reliable sources.</p><form action="/search"><label for="q">Search Fragrancepedia</label><div class="search"><input id="q" name="q" maxlength="150" placeholder="Ingredients, suppliers, applications…"><button>Search</button></div></form><div class="actions"><a href="/suppliers">Find suppliers ↗</a><a href="/buyers">Find buyers ↗</a><a href="/research">Explore research ↗</a><a href="/guides">Read reference guides ↗</a></div></section><aside>Evidence before claims. No paid rankings. No invented reviews. Public records are subject to editorial review.</aside><h2 class="section-title">Explore the knowledge network</h2><div class="grid">'+tiles+'</div><h2 class="section-title">Start with authoritative sources</h2><div class="grid">'+source_cards()+'</div>')
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body.encode("utf-8")
@@ -144,10 +144,15 @@ class Handler(BaseHTTPRequestHandler):
             from discovery import pagination
             canonical,noindex=pagination(p,page,q,country,bool(rs))
             if page>1 and not rs:return self.reply(404,shell("Page not found","No more records",p,"<h1>No more records</h1>",True))
+            guide_results=""
+            if p=="/search" and q and not country and page==1:
+                from reference_library import search
+                guides=search(q)[:12]
+                if guides:guide_results='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'
-            return self.reply(200,shell(t,d,canonical,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+'<div class="grid">'+cards(rs[:24])+'</div><div class="actions">'+links+'</div>',noindex,crumbs=[("Home","/"),(t,p)]))
+            return self.reply(200,shell(t,d,canonical,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+guide_results+'<h2>Directory and encyclopedia records</h2><div class="grid">'+cards(rs[:24])+'</div><div class="actions">'+links+'</div>',noindex,crumbs=[("Home","/"),(t,p)]))
         parts=p.strip("/").split("/")
         if len(parts)==2 and parts[0] in SECTIONS:
             r=details(*parts)
