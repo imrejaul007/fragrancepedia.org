@@ -1,0 +1,13 @@
+import unittest
+from server import homepage,shell,json_safe,cards
+from content import SECTIONS
+class CoreTests(unittest.TestCase):
+    def test_home(self):
+        page=homepage()
+        for k in SECTIONS:self.assertIn('href="/'+k+'"',page)
+        self.assertIn("Nonprofit initiative",page)
+    def test_safe_html(self):
+        self.assertNotIn("<script>alert",shell("<script>alert","test","/",""))
+        self.assertNotIn("</script>",json_safe({"x":"</script>"}))
+    def test_empty(self):self.assertIn("No published records",cards([]))
+if __name__=="__main__":unittest.main()

@@ -1,0 +1,35 @@
+name: fragrancepedia
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fragrancepedia
+      POSTGRES_USER: fragrancepedia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a strong secret}
+    volumes:
+      - fp_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fragrancepedia -d fragrancepedia"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: fragrancepedia
+      PGUSER: fragrancepedia
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set a strong secret}
+      SITE_URL: https://fragrancepedia.org
+    ports:
+      - "127.0.0.1:${APP_PORT:-18372}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+volumes:
+  fp_data:

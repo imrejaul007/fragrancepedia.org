@@ -1,0 +1,23 @@
+name: Foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q server.py manage.py content.py tests
+      - run: python -m unittest discover -s tests -v
+      - run: POSTGRES_PASSWORD=ci_test_only docker compose up -d --build db
+      - run: POSTGRES_PASSWORD=ci_test_only docker compose run --rm app python manage.py migrate
+      - run: POSTGRES_PASSWORD=ci_test_only docker compose up -d app
+      - run: |
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:18372/healthz
+          curl -fsS http://127.0.0.1:18372/api/v1/records
+          curl -fsS http://127.0.0.1:18372/sitemap.xml
+      - if: always()
+        run: POSTGRES_PASSWORD=ci_test_only docker compose down

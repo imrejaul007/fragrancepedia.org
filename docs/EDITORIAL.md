@@ -1,0 +1,8 @@
+# Evidence and publication
+- Do not claim registered charity status without registration; publish funding, legal identity, related commercial companies and independent governance when confirmed.
+- Source attribution and permissions are mandatory. Never copy protected databases wholesale. No fabricated reviews, customers, laboratory reports, documentation, origin, price or rankings.
+- Import JSON arrays through operator CLI; every imported row is draft and duplicate slugs fail atomically. Example fields: slug, kind, title, summary, body, country_code, source_url, source_title.
+- Place an authorized import file outside the repo; mount it read-only, e.g. docker compose run --rm -v /secure/import.json:/tmp/import.json:ro app python manage.py import /tmp/import.json --actor "Named editor". Ensure container user can read the file. No personal contacts or confidential documents in public summary/body.
+- After reviewing source and reuse rights: docker compose run --rm app python manage.py publish example-slug --actor "Named reviewer" --confirm-reviewed. Buyer records also need --buyer-consent after documented explicit consent. The CLI records an audit snapshot. Withdraw with manage.py withdraw SLUG --actor NAME.
+- Do not treat source-reviewed as independent laboratory verification. Scientific/regulatory pages require subject expert review. Ranking methodology and independent governance must be operational before ranking publication. Do not publish seller conflicts without disclosure.
+- Review genuine offline transaction evidence or customer confirmation privately; never invent records. No review system or RFQ submission UI is live yet.
