@@ -26,7 +26,11 @@ TOOLS.extend([
  {"name":"get_trade_statistics","description":"Read reviewed HS 330290 trade. Use ISO alpha-3, year, M or X, H0 to H6 and a page number.","inputSchema":{"type":"object","properties":{"reporter":STR,"year":STR,"flow":STR,"classification":STR,"page":STR},"additionalProperties":False}}
 ])
 TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
-TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name or formula. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
+TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name, formula or full Standard InChIKey. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
+TOOLS.append({"name":"check_compound_identity",
+              "description":"Cross-check one exact chemical name or alias against a CAS number. Unknown entries are inconclusive. Never use this to authenticate a batch.",
+              "inputSchema":{"type":"object","properties":{"name":STR,"cas":STR},
+                             "required":["name","cas"],"additionalProperties":False}})
 TRADE_PAIR = ["reporter", "year", "flow", "classification"]
 TOOLS.append({"name":"compare_trade_years",
               "description":"Compare reviewed nominal USD values for one HS 330290 reporter and the previous year. Use ISO alpha-3, later year, M or X and H0 to H6. Check status before interpreting change.",
@@ -71,6 +75,12 @@ def handle(h,msg):
     elif name=="get_customer_experiences":
         from reputation import reviews
         data=reviews(args.get("supplier",""))
+    elif name=="check_compound_identity":
+        from identity_check import check
+        try:
+            data=check(args)
+        except ValueError as exc:
+            return err(-32602,str(exc))
     elif name=="search_aroma_compounds":
         from materials import search
         if set(args)-{"q"}:return err(-32602,"Only q is supported")
@@ -111,7 +121,8 @@ def openapi():
         ("/api/v1/buyers","Find opted-in buyer profiles",["q","country"]),
         ("/api/v1/rankings","Published supplier comparisons",["group"]),
         ("/api/v1/reviews","Moderated customer experiences",["supplier"]),
-        ("/api/v1/materials","Look up compounds by name, CAS number or molecular formula",["q"]),
+        ("/api/v1/materials","Look up compounds by name, CAS number, molecular formula or Standard InChIKey",["q"]),
+        ("/api/v1/materials/check","Check an exact chemical name or alias and a CAS number",["name","cas"]),
         ("/api/v1/materials/{slug}","Get a compound identity with NIST source",["slug"]),
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
@@ -121,7 +132,14 @@ def openapi():
         ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
-    for field in paths["/api/v1/trade-statistics/compare"]["get"]["parameters"]:
-        field["required"]=True
+    for endpoint in ("/api/v1/trade-statistics/compare","/api/v1/materials/check"):
+        for field in paths[endpoint]["get"]["parameters"]:
+            field["required"]=True
+    from identity_check import MESSAGES
+    paths["/api/v1/materials/check"]["get"]["responses"]["200"] = {
+        "description":"Identity check in the curated reference. Only match indicates agreement.",
+        "content":{"application/json":{"schema":{"type":"object","required":["status"],
+            "properties":{"status":{"type":"string","enum":list(MESSAGES)}}}}}}
+
     paths["/api/v1/materials/{slug}"]["get"]["responses"]["404"]={"description":"Unknown compound"}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}

@@ -19,3 +19,11 @@ assert "/guides/buy-fragrance-oils-wholesale" in get("/search?q=wholesale")
 assert json.loads(get("/api/v1/guide/fragrance-load"))["sources"]
 req=urllib.request.Request(B+"/api/mcp",data=json.dumps({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_reference_guides","arguments":{"q":"wholesale"}}}).encode(),headers={"Content-Type":"application/json"})
 with urllib.request.urlopen(req) as r:assert "buy-fragrance-oils-wholesale" in json.dumps(json.load(r))
+
+check = "/materials/check?name=Geraniol&cas=106-25-2"
+assert "Different compounds" in get(check)
+assert json.loads(get("/api/v1"+check))["status"] == "mismatch"
+assert "/materials/check" in get("/sitemaps/core.xml")
+assert "/materials/geranyl-acetate" in get("/sitemaps/core.xml")
+assert json.loads(get("/api/v1/materials?q=HIGQPQRQIQDZMP-DHZHZOJOSA-N"))["materials"][0]["cas"]=="105-87-3"
+print("Ingredient identity, structure lookup and sitemap checks passed")

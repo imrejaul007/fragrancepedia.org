@@ -5,53 +5,15 @@ from urllib.parse import urlencode
 
 from server import SITE, e, json_safe, shell
 
-# Each pair points to a useful comparison. The formula alone is not a unique key.
-_ROWS = [
-    ("Benzyl alcohol", "100-51-6", "C7H8O", "Alcohol", "Benzenemethanol", "Phenylmethanol",
-     "Phenethyl alcohol has one more carbon in its side chain. Check the full name when a quotation abbreviates either material.",
-     "phenethyl-alcohol"),
-    ("Benzyl acetate", "140-11-4", "C9H10O2", "Ester", "Benzyl ethanoate", "Phenylmethyl acetate",
-     "The acetate and benzoate esters both carry the word benzyl. Check the acid portion of the name before matching a purchase order.",
-     "benzyl-benzoate"),
-    ("Benzyl benzoate", "120-51-4", "C14H12O2", "Ester", "Benzoic acid, benzyl ester", "Benzoic acid, phenylmethyl ester",
-     "A document may put benzoic acid first and list the benzyl ester after a comma. Keep the complete name when searching a supplier spreadsheet.",
-     "benzyl-acetate"),
-    ("Coumarin", "91-64-5", "C9H6O2", "Lactone", "2H-1-Benzopyran-2-one", "Benzo-α-pyrone",
-     "Coumarin is a cyclic ester. Benzyl acetate also has nine carbons and two oxygens, but its hydrogen count and structure differ.",
-     "benzyl-acetate"),
-    ("Ethyl vanillin", "121-32-4", "C9H10O3", "Aldehyde", "3-Ethoxy-4-hydroxybenzaldehyde", "Ethovan",
-     "Look for ethoxy in the systematic name. Vanillin has a methoxy group in the same position. Keep separate inventory codes for the two materials.",
-     "vanillin"),
-    ("Eugenol", "97-53-0", "C10H12O2", "Phenol", "4-Allyl-2-methoxyphenol", "p-Allylguaiacol",
-     "Eugenol and vanillin both contain a phenolic group and a methoxy group. The allyl group distinguishes eugenol from the aldehyde in vanillin.",
-     "vanillin"),
-    ("Geraniol", "106-24-1", "C10H18O", "Alcohol", "trans-Geraniol", "Geranyl alcohol",
-     "The E configuration at the second carbon distinguishes geraniol from nerol. Their molecular formulas are identical. Retain the stereochemical label in your specification.",
-     "nerol"),
-    ("Linalool", "78-70-6", "C10H18O", "Alcohol", "Linalol", "Linalyl alcohol",
-     "Linalool, geraniol and nerol share a formula. In linalool the alcohol group is on carbon three. In geraniol and nerol it is on carbon one.",
-     "geraniol"),
-    ("Linalyl acetate", "115-95-7", "C12H20O2", "Ester", "Linalool acetate", "Acetic acid linalool ester",
-     "Linalool acetate is another name for linalyl acetate. Leaving out the word acetate changes the identity to the parent alcohol.",
-     "linalool"),
-    ("Nerol", "106-25-2", "C10H18O", "Alcohol", "cis-Geraniol", "Neryl alcohol",
-     "The name cis-geraniol refers to nerol. Its Z configuration at the second carbon distinguishes it from geraniol. Preserve cis or Z when copying a label.",
-     "geraniol"),
-    ("Phenethyl alcohol", "60-12-8", "C8H10O", "Alcohol", "Phenylethyl alcohol", "2-Phenylethanol",
-     "Phenylethyl alcohol and phenethyl alcohol identify the same compound. The shorter name benzyl alcohol refers to a different side chain and CAS number.",
-     "benzyl-alcohol"),
-    ("Vanillin", "121-33-5", "C8H8O3", "Aldehyde", "4-Hydroxy-3-methoxybenzaldehyde", "Vanillic aldehyde",
-     "The methoxy group distinguishes vanillin from ethyl vanillin. A vanilla fragrance blend can contain several ingredients, so use the blend’s own product code for orders.",
-     "ethyl-vanillin"),
-]
+from compound_data import ROWS
 
 TITLE = "Aroma compound reference"
-INTRO = "Look up a compound by name, CAS number or molecular formula. Compare identities across labels, quotations and technical documents."
+INTRO = "Look up a compound by name, CAS number, molecular formula or InChIKey. Compare identities across labels, quotations and technical documents."
 SCOPE = "These entries describe individual compounds. Confirm the composition, purity and suitability of a commercial product with its supplier."
 DATA = {}
-for name, cas, formula, family, first, second, note, related in _ROWS:
+for name, cas, formula, inchikey, family, first, second, note, related in ROWS:
     slug = name.lower().replace(" ", "-")
-    DATA[slug] = dict(slug=slug, name=name, cas=cas, formula=formula, chemical_class=family,
+    DATA[slug] = dict(slug=slug, name=name, cas=cas, inchikey=inchikey, formula=formula, chemical_class=family,
                       aliases=[first, second], note=note, compare_with=related,
                       url=SITE + "/materials/" + slug, source="NIST Chemistry WebBook, SRD 69",
                       source_url="https://webbook.nist.gov/cgi/cbook.cgi?ID=" + cas)
@@ -62,6 +24,9 @@ def normalize(value):
 
 
 def search(query=""):
+    key = re.sub(r"^INCHIKEY\s*[:=]?\s*", "", query.strip().upper())
+    if re.fullmatch("[A-Z]{14}-[A-Z]{10}-[A-Z]", key):
+        return [row for row in DATA.values() if row["inchikey"] == key]
     terms = normalize(query).split()
     if query.strip() and not terms:
         return []
@@ -72,8 +37,11 @@ def search(query=""):
         if not terms:
             return []
     if terms and all(t.isdigit() for t in terms):
-        number = "".join(terms)
-        return [row for row in DATA.values() if number == row["cas"].replace("-", "")]
+        from identity_check import parse_cas
+        number, error = parse_cas(query)
+        if error:
+            return []
+        return [row for row in DATA.values() if number == row["cas"]]
     matches = []
     for row in DATA.values():
         names = [row["name"], *row["aliases"]]
@@ -140,6 +108,7 @@ def compare(h, args):
 def facts(r):
     return ('<dl><dt>CAS number</dt><dd>' + r["cas"] + '</dd><dt>Molecular formula</dt><dd>' +
             r["formula"] + '</dd><dt>Chemical class</dt><dd>' + r["chemical_class"] +
+            '</dd><dt>Standard InChIKey</dt><dd>' + r["inchikey"] +
             '</dd><dt>Also listed as</dt><dd>' + ' · '.join(map(e, r["aliases"])) + '</dd></dl>')
 
 
@@ -147,9 +116,11 @@ def profile(h, path, r):
     name = r["name"]
     desc = f'{name} is listed under CAS {r["cas"]} with the molecular formula {r["formula"]}.'
     other = DATA[r["compare_with"]]
+    checker = "/materials/check?" + urlencode({"name":name,"cas":r["cas"]})
     related = [s for s in DATA.values() if s != r and (s["formula"] == r["formula"] or s == other)]
     body = (f'<article class="reference-body"><span class="eyebrow">Compound identity</span>'
             f'<h1>{e(name)}</h1><p class="answer">{e(desc)}</p>{facts(r)}'
+            f'<p><a href="{e(checker)}">Check this name and CAS number</a></p>'
             f'<h2>How to distinguish it</h2><p>{e(r["note"])}</p>'
             f'<p><a href="{e(compare_url(r["slug"],other["slug"]))}">Compare {e(name)} and {e(other["name"])}</a></p>'
             f'<h2>Identity source</h2><p>{source_link(r)}</p><aside>{SCOPE}</aside>'
@@ -158,7 +129,7 @@ def profile(h, path, r):
             '<h2 class="section-title">Related compounds</h2>' + cards(related))
     schema = {"@type":"MolecularEntity","name":name,"alternateName":r["aliases"],
               "identifier":{"@type":"PropertyValue","propertyID":"CAS RN","value":r["cas"]},
-              "molecularFormula":r["formula"],"sameAs":r["source_url"],"description":desc}
+              "inChIKey":r["inchikey"],"molecularFormula":r["formula"],"sameAs":r["source_url"],"description":desc}
     h.reply(200, shell(f'{name} · CAS {r["cas"]} and molecular formula', desc, path, body, schema=schema,
                        crumbs=[("Home", "/"), (TITLE, "/materials"), (name, path)]))
 
@@ -168,6 +139,9 @@ def get(h, path, args):
     root = "/api/v1/materials" if api else "/materials"
     if path != root and not path.startswith(root + "/"):
         return False
+    if path in ("/materials/check", "/api/v1/materials/check"):
+        from identity_check import get as check_get
+        return check_get(h, path, args)
     if path == "/materials/compare":
         compare(h, args)
     elif path != root:
@@ -192,7 +166,8 @@ def get(h, path, args):
                     '<form action="/materials"><label for="compound">Compound search</label><div class="search">'
                     f'<input id="compound" name="q" maxlength="150" value="{e(q)}" placeholder="Try vanillin, 106-24-1 or C10H18O">'
                     '<button>Search</button></div></form>'
-                     '<details class="compare-picker"><summary>Compare two compounds</summary>' + compare_form() + '</details>' +
+                    '<p><a href="/materials/check">Check a name against a CAS number</a></p>'
+                    '<details class="compare-picker"><summary>Compare two compounds</summary>' + compare_form() + '</details>' +
                     f'<h2 class="section-title">Results ({len(rows)})</h2>')
             if q:
                 body += '<p><a href="/materials">Show all compounds</a></p>'

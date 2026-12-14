@@ -10,9 +10,23 @@ See docs/EXCHANGE.md, docs/LOCALIZATION.md, docs/DATA_SOURCES.md and docs/PRIVAT
 See [isolated VPS setup](docs/HOSTINGER_BOOTSTRAP.md). The database-only mode does not change DNS or start the public app. A real server session is required.
 
 ## Aroma compound reference
-Use `/materials` to search by CAS number, synonym or molecular formula. The comparison tool keeps formula matches distinct. Each identity links to its NIST Chemistry WebBook record. The accompanying comparison notes are editorial explanations of chemical names and structures. They do not assess supplier batches, purity or use levels.
+Use `/materials` to search by CAS number, synonym, molecular formula or full Standard InChIKey. The comparison tool keeps formula matches distinct. Each identity links to its NIST Chemistry WebBook record. The accompanying comparison notes are editorial explanations of chemical names and structures. They do not assess supplier batches, purity or use levels.
 
-The read-only API exposes `/api/v1/materials?q=106-24-1` and `/api/v1/materials/geraniol`. The MCP tool is `search_aroma_compounds`. These curated reference entries are versioned in materials.py, independent of the moderated records API. Updating this reference requires an application rebuild. It never publishes database drafts.
+The read-only API exposes `/api/v1/materials?q=106-24-1` and `/api/v1/materials/geraniol`. The MCP tool is `search_aroma_compounds`. These curated reference entries are versioned in compound_data.py, independent of the moderated records API. Updating this reference requires an application rebuild. It never publishes database drafts.
+
+### Name and number checks
+
+Open `/materials/check`, query `/api/v1/materials/check?name=Geraniol&cas=106-25-2`
+or call MCP `check_compound_identity` with two strings, `name` and `cas`. The example
+deliberately pairs geraniol with the number for nerol. Both records are returned so
+the reader can compare the NIST entries. All checks run locally without storing
+submissions in the database. Queries can appear in URL history and server logs.
+Use public chemical identifiers only.
+
+A `match` requires a listed name or alias and the same reference record for the number.
+A `mismatch` means two known, different records. Treat `unknown_name`, `unknown_cas`,
+`invalid_format` and `invalid_checksum` as unresolved. A successful check cannot
+authenticate the batch. See the [CAS calculation](https://www.cas.org/training/documentation/chemical-substances/checkdig).
 
 ## Trade research
 See [data sources](docs/DATA_SOURCES.md) for the private annual import and export pilot,

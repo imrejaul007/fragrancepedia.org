@@ -61,7 +61,7 @@ def get(h,p,a):
         items="".join("<item><title>"+e(r["title"])+"</title><link>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</link><guid>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</guid><description>"+e(r["summary"])+"</description><pubDate>"+e(format_datetime(r["updated_at"]))+"</pubDate></item>" for r in rows)
         h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Fragrancepedia updates</title><link>'+e(SITE+"/")+'</link><description>Reviewed public records</description>'+items+'</channel></rss>',"application/rss+xml");return True
     if p=="/.well-known/fragrancepedia.json":
-        h.reply(200,json_safe({"name":"Fragrancepedia","website":SITE,"openapi":SITE+"/openapi.json","mcp":{"url":SITE+"/api/mcp","status":"experimental read-only"},"sitemap":SITE+"/sitemap.xml","feed":SITE+"/feed.xml","editorialPolicy":SITE+"/editorial","referenceLibrary":SITE+"/guides","compoundReference":SITE+"/materials","disclosure":SITE+"/transparency"}),"application/json");return True
+        h.reply(200,json_safe({"name":"Fragrancepedia","website":SITE,"openapi":SITE+"/openapi.json","mcp":{"url":SITE+"/api/mcp","status":"experimental read-only"},"sitemap":SITE+"/sitemap.xml","feed":SITE+"/feed.xml","editorialPolicy":SITE+"/editorial","referenceLibrary":SITE+"/guides","compoundReference":SITE+"/materials","identityCheck":SITE+"/materials/check","disclosure":SITE+"/transparency"}),"application/json");return True
     if p=="/webmcp.js":
         with open("webmcp.js") as f:h.reply(200,f.read(),"application/javascript; charset=utf-8")
         return True
