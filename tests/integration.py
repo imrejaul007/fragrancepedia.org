@@ -8,7 +8,7 @@ assert json.loads(get("/api/v1/records"))["records"]==[]
 assert "100.0" in get("/tools?mode=finished&mass=1000&pct=10&price=20")
 for p in ("/admin","/api/v1/record/suppliers/does-not-exist"):
     try:get(p);raise AssertionError(p)
-    except urllib.error.HTTPError as e:assert e.code>=1104
+    except urllib.error.HTTPError as e:assert e.code==404
 req=urllib.request.Request(BASE+"/api/mcp",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/list"}).encode(),headers={"Content-Type":"application/json"})
 with urllib.request.urlopen(req) as r:assert len(json.load(r)["result"]["tools"])==4
 print("Public smoke checks passed")
