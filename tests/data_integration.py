@@ -32,3 +32,26 @@ with db() as c:
 print('Trade approval and private evidence access checks passed')
 """
 subprocess.run(["docker","compose","run","--rm","-T","migrate","python","-c",code],check=True)
+
+# Exercise the real app role as well as the privileged, disposable CI database.
+# The 2025 example is withdrawn, so neither interface may return a comparison.
+import json
+from urllib.request import Request, urlopen
+
+base = "http://127.0.0.1:18372"
+params = "?reporter=ARE&year=2025&flow=M&classification=H6"
+with urlopen(base + "/api/v1/trade-statistics/compare" + params, timeout=10) as response:
+    comparison = json.load(response)
+assert comparison["status"] == "missing_observation"
+assert [r["year"] for r in comparison["observations"]] == [2024]
+with urlopen(base + "/trade-statistics/compare" + params, timeout=10) as response:
+    page = response.read().decode()
+assert "No reviewed observation" in page and "noindex" in page
+request = Request(base + "/api/mcp", data=json.dumps(dict(
+    jsonrpc="2.0", id=3, method="tools/call",
+    params=dict(name="compare_trade_years", arguments=comparison["filters"])
+)).encode(), headers={"Content-Type":"application/json"})
+with urlopen(request, timeout=10) as response:
+    payload = json.load(response)
+assert json.loads(payload["result"]["content"][0]["text"])["data"] == comparison
+print("Comparison withdrawal verified over HTML, REST and MCP")
