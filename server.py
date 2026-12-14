@@ -35,7 +35,7 @@ def shell(title,desc,path,body,noindex=False,schema=None):
     nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
     footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
     structured=schema or {"@context":"https://schema.org","@type":"WebSite","name":"Fragrancepedia","url":SITE}
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a></div></footer></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a></div></footer></body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
@@ -45,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
-        self.send_header("Cache-Control","no-store" if self.path.startswith(("/admin","/submit","/api/mcp")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        self.send_header("Cache-Control","no-store" if self.path.startswith(("/admin","/submit","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(payload)
@@ -58,7 +58,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503,shell("Temporarily unavailable","Please retry later.","/",'<h1>Temporarily unavailable</h1><p>The knowledge database cannot be reached right now.</p>',True))
     def do_POST(self):
         from platform_ext import post
-        try: post(self)
+        from exchange import post as exchange_post
+        try:
+            if not exchange_post(self):post(self)
         except (BrokenPipeError,ConnectionResetError): pass
         except Exception:
             logging.exception("POST failed")
@@ -68,6 +70,8 @@ class Handler(BaseHTTPRequestHandler):
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from exchange import get as exchange_get
+        if exchange_get(self,p,a):return
         from platform_ext import get_extra
         if get_extra(self,p,a): return
         if p=="/healthz":
@@ -75,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,'{"status":"ok"}',"application/json")
         if p=="/style.css":
             with open("style.css") as f:return self.reply(200,f.read(),"text/css; charset=utf-8")
-        if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /submit\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
+        if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /exchange\nDisallow: /submit\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Evidence-based fragrance oil knowledge initiative.\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/encyclopedia\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
