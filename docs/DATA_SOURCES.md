@@ -5,7 +5,7 @@ Operator commands via migration service:
 - python data_sources.py comtrade REPORTER_M49 YEAR M --classification H6 --actor NAME --terms "Reviewed terms" (private annual world-partner HS330290 snapshot; M imports, X exports).
 - python data_sources.py approve-trade BATCH_ID --reviewer OTHER_NAME --methodology "Scope and quality review" --rights "Documented redistribution permission" (separate reviewer).
 - python data_sources.py withdraw-trade ROW_ID.
-No external datasets were fetched in development. Operator must inspect flags, dimensions, classification and revisions, source rights, coverage and completeness; never treat HS330290 as fragrance oil retail revenue or a precise market-size proxy. Public view serves approved rows only. No API keys embedded.
+Operators must inspect flags, dimensions, classification and revisions, source rights, coverage and completeness; never treat HS330290 as fragrance oil retail revenue or a precise market-size proxy. Public view serves approved rows only. No API keys embedded.
 
 ## Private native H6 pilot
 
@@ -33,3 +33,39 @@ category describes source eligibility, regardless of later editorial decisions.
 The website, REST and MCP interfaces use only public_trade_indicators. The API accepts
 reporter (ISO alpha-3), year, flow (M or X), classification (H0–H6) and page. Follow
 has_more for pages of 24. Internal rights notes and reviewer identifiers are excluded.
+
+## Review before release
+
+Use the migration service in the dedicated Fragrancepedia project.
+
+```sh
+docker compose run --rm -T --no-deps migrate python trade_review.py
+docker compose run --rm -T --no-deps migrate python trade_review.py --reporter ARE --year 2025 --flow M --details
+```
+
+The audit uses a read-only transaction. It revalidates the source URL and dimensions,
+takes the newest response for each planned cell and prints counts. A missing fetch
+returns exit status 1. The optional private worklist adds batch IDs and reporter labels.
+Keep the output in the restricted operator environment. No values, credentials, names
+or rights notes are printed.
+
+Eligibility is a source check. It does not track publication decisions. Flags may overlap.
+An aggregate can be legitimate for world trade. Unknown flags indicate missing metadata.
+Estimated net weight says nothing about whether the USD value was estimated.
+Inspect missing and zero weights separately. The screen compares adjacent years only for
+the same reporter code, flow and native H6 scope. A doubling or halving in either value
+or weight prompts inspection, as does movement from zero. These are editorial thresholds.
+Review the original release, units, territory and revisions before drawing conclusions.
+No command here grants approval. Keep the batch private until independent review and
+documented rights cover all intended outputs, including derived comparisons.
+
+## Comparing reviewed observations
+
+Use /trade-statistics/compare or GET /api/v1/trade-statistics/compare with reporter=ARE,
+year=2025, flow=M and classification=H6. The MCP tool compare_trade_years takes the
+same four required strings. Only the reviewed public view is queried. The later year
+is 1991 through 2100. The response includes the source queries and methodology.
+A matched pair gives a nominal USD difference and a percentage rounded to two decimal
+places, both as decimal strings. With zero_base the percentage is null. With
+missing_observation or ambiguous_reporter both changes are null. Neither changes
+in purchasing power nor overlapping customs territories are adjusted for.

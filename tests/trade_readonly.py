@@ -43,3 +43,17 @@ mcp = json.loads(read("/api/mcp", dict(jsonrpc="2.0", id=1, method="tools/call",
 result = json.loads(mcp["result"]["content"][0]["text"])["data"]
 assert result["observations"] == filtered["data"] and result["filters"] == args
 print("Health, trade page, sitemap, filters, REST and MCP passed. Public first page size", len(public["data"]))
+suffix = "/compare?reporter=ARE&year=2024&flow=M&classification=H6"
+pair = json.loads(read(API+suffix))
+assert pair["filters"] == args
+for row in pair["observations"]:
+    assert not set(row).intersection({"rights_note","payload","reviewer","operator"})
+comparison_html = read("/trade-statistics"+suffix)
+assert "Compare annual trade values" in comparison_html and "noindex" in comparison_html
+if not public["data"]:
+    assert pair["status"] == "missing_observation" and pair["change_percent"] is None
+    assert "No reviewed observation" in comparison_html
+comparison_mcp = json.loads(read("/api/mcp", dict(jsonrpc="2.0", id=2, method="tools/call",
+                             params=dict(name="compare_trade_years", arguments=args))))
+assert json.loads(comparison_mcp["result"]["content"][0]["text"])["data"] == pair
+print("Comparison page, REST and MCP agree.")

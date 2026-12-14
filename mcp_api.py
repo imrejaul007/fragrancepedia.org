@@ -27,6 +27,11 @@ TOOLS.extend([
 ])
 TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
 TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name or formula. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
+TRADE_PAIR = ["reporter", "year", "flow", "classification"]
+TOOLS.append({"name":"compare_trade_years",
+              "description":"Compare reviewed nominal USD values for one HS 330290 reporter and the previous year. Use ISO alpha-3, later year, M or X and H0 to H6. Check status before interpreting change.",
+              "inputSchema":{"type":"object","properties":{key:STR for key in TRADE_PAIR},
+                             "required":TRADE_PAIR,"additionalProperties":False}})
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -77,6 +82,12 @@ def handle(h,msg):
         from reference_data import GUIDE_DATA
         data=GUIDE_DATA.get(args.get("slug",""))
         if data:data=dict(data,url=SITE+"/guides/"+args["slug"],status="educational editorial guide; not independently tested")
+    elif name=="compare_trade_years":
+        from trade_compare import compare
+        try:
+            data=compare(args)
+        except ValueError as exc:
+            return err(-32602,str(exc))
     elif name=="get_trade_statistics":
         from trade_explorer import results
         try:
@@ -106,8 +117,11 @@ def openapi():
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
         ("/api/v1/trade-statistics","Reviewed HS 330290 trade statistics, 24 rows per page",["reporter","year","flow","classification","page"]),
+        ("/api/v1/trade-statistics/compare","Compare with the prior year in nominal USD for one reporter, flow and HS revision",TRADE_PAIR),
         ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
+    for field in paths["/api/v1/trade-statistics/compare"]["get"]["parameters"]:
+        field["required"]=True
     paths["/api/v1/materials/{slug}"]["get"]["responses"]["404"]={"description":"Unknown compound"}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}

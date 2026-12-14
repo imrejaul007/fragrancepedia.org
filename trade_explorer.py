@@ -55,7 +55,7 @@ def render(result):
     body = ['<span class="eyebrow">UN Comtrade · HS 330290</span>',
             '<h1>Imports and exports of odoriferous mixtures</h1>',
             '<p>'+e(NOTE)+'</p>',
-            '<p><a href="/guides/trade-statistics-guide">How to interpret trade figures</a> · '
+            '<p><a href="/trade-statistics/compare">Compare two years</a> · <a href="/guides/trade-statistics-guide">How to interpret trade figures</a> · '
             '<a href="https://comtrade.un.org/en/data-availability">Check source coverage</a></p>',
             '<form action="/trade-statistics" class="grid" method="get">']
     for key, label, hint in [("reporter","Reporter code (ISO alpha-3)","ARE"),
@@ -79,11 +79,16 @@ def render(result):
             flow = "Imports" if row["flow"] == "M" else "Exports"
             weight = row["net_weight_kg"]
             mass = "Unavailable" if weight is None else f"{weight:,} kg"
+            link = ""
+            if int(row["year"]) > 1990:
+                params = dict(reporter=row["reporter_iso"], year=row["year"], flow=row["flow"],
+                              classification=row["classification"])
+                link = f'<p><a href="{PATH}/compare?{e(urlencode(params))}">Compare with {int(row["year"])-1}</a></p>'
             body.append(f'''<article class="tile"><span class="eyebrow">{flow} · {e(row["classification"])}</span>
                 <h2>{e(row["reporter_iso"])} · {e(row["year"])}</h2>
                 <strong>USD {row["value_usd"]:,}</strong><p>Net weight · {mass}</p>
                 <p>{e(row["methodology"])}</p><p>Reviewed {e(str(row["reviewed_at"])[:10])}</p>
-                <a href="{e(row["source_url"])}">UN Comtrade query</a></article>''')
+                <a href="{e(row["source_url"])}">UN Comtrade query</a>{link}</article>''')
         body.append('</div>')
     page = result["page"]
     body.append('<nav class="actions" aria-label="Trade results">')
@@ -96,7 +101,8 @@ def render(result):
 
 def get(h, path, args):
     if path not in (PATH, API):
-        return False
+        from trade_compare import get as compare_get
+        return compare_get(h, path, args)
     try:
         if any(len(v)!=1 for v in args.values()):
             raise ValueError("Repeated filter")
