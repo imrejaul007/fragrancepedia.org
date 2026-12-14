@@ -66,7 +66,7 @@ def footer():
 
 FEATURES = [
     ('guides','book','Reference guides','Learn to source oils, read documents and evaluate samples.'),
-    ('materials','flowers','Aroma compounds','Look up a CAS number or compare molecular formulas.'),
+    ('materials','flowers','Aroma compounds','Search {count} profiles by CAS number, name or molecular formula.'),
     ('calculators','lab','Calculators','Work out fragrance load, dilution and batch costs.'),
     ('trade-statistics','globe','Trade statistics','Compare reported imports and exports by year.'),
 ]
@@ -90,9 +90,10 @@ def directory():
     return f'<section id="directory" class="wrap block"><h2>Topic directory</h2><div class="columns">{columns}</div></section>'
 
 def home():
+    from materials import DATA
     features = ''.join(f"""
         <a href="/{slug}" class="feature"><div class="frame"><img src="/art/{art}.webp" alt="" width="760" height="504"></div>
-        <h3>{label}{ARROW}</h3><p>{copy}</p></a>""" for slug, art, label, copy in FEATURES)
+        <h3>{label}{ARROW}</h3><p>{copy.format(count=len(DATA))}</p></a>""" for slug, art, label, copy in FEATURES)
     reads = ''.join(f"""
         <a href="/guides/{slug}" class="feature"><div class="frame"><img loading="lazy" src="/art/{art}.webp" alt="" width="760" height="504"></div>
         <span class="eyebrow">{label}</span><h3>{title}</h3></a>""" for slug, art, label, title in READS)
@@ -145,7 +146,10 @@ def illustrate(path,body):
         picture = GUIDE_ART[slug]
     elif section == 'materials' and slug != 'compare':
         picture = {'geraniol':'rose','phenethyl-alcohol':'rose','linalool':'lavender',
-                   'nerol':'citrus','linalyl-acetate':'lavender','benzyl-acetate':'jasmine'}.get(slug,'lab')
+                   'nerol':'citrus','linalyl-acetate':'lavender','benzyl-acetate':'jasmine',
+                   'd-limonene':'orange','l-limonene':'citrus','citronellol':'rose','menthol':'mint',
+                   'l-menthol':'mint','cis-jasmone':'jasmine','methyl-dihydrojasmonate':'jasmine',
+                   'methyl-jasmonate':'jasmine','alpha-terpineol':'lavender','eucalyptol':'cardamom'}.get(slug,'lab')
     elif path in ('/calculators','/country-directory','/trade-statistics','/about','/sources','/tools'):
         picture = {'calculators':'lab','country-directory':'globe','trade-statistics':'globe',
                    'about':'flowers','sources':'book','tools':'oil'}[section]

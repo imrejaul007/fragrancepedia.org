@@ -210,3 +210,29 @@ form>label{display:block;margin:12px 0}textarea,select{width:100%;font:inherit;p
  .feature p{font-size:13px}
  .section-head svg{display:none}
 }
+
+/* Long scientific identifiers and editorial references */
+.article-body{font-size:17px;line-height:1.8;margin-block:25px}
+.substances .tile h2{overflow-wrap:anywhere}
+.substances .tile h2 a:after{content:'';position:absolute;inset:0}
+.pair select,.pair input{min-height:52px;margin-top:5px}
+.inner .reference-body dd{overflow-wrap:anywhere}
+.inner .reference-body dt{margin-top:14px}
+.inner .reference-body dl{border-left:3px solid #39786b;padding:5px 20px;background:#f1f5ef;border-radius:8px}
+.inner .reference-body h1{overflow-wrap:anywhere}
+@media(max-width:740px){.inner .pair label{flex-basis:100%}.inner .pair button{width:100%}}
+@media(min-width:1081px) and (max-width:1350px){
+  .mast nav{font-size:14px;gap:14px}
+  .mast .brand{font-size:26px}
+  .mast .brand img{width:42px}
+  .mast .contribute{padding-inline:12px}
+  .mast,.utilities{gap:9px}
+}
+@media(min-width:1081px){.mast nav a{white-space:nowrap}}
+.material-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:20px 0;border-block:1px solid var(--line)}
+.material-picks a{display:flex;align-items:center;gap:12px;font:20px/1.15 var(--serif);text-decoration:none}
+.material-picks a:hover{text-decoration:underline}
+.material-picks img{border-radius:50%}
+.material-picks small{display:block;font:13px/1.7 system-ui,sans-serif;color:var(--copy)}
+@media(max-width:1050px){.material-picks{grid-template-columns:1fr 1fr}.material-picks a{font-size:18px}}
+@media(max-width:600px){.material-picks img{width:40px}.material-picks a{gap:8px;font-size:16px}.material-picks small{font-size:12px}.material-picks{grid-template-columns:1fr}}

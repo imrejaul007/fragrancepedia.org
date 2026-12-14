@@ -177,8 +177,8 @@ class Handler(BaseHTTPRequestHandler):
                 from materials import search as compounds, cards as compound_cards
                 hits = compounds(q)
                 if hits:
-                    guide_results = ('<h2>Aroma compounds</h2>' + compound_cards(hits if q else hits[:4])
-                                     + '<p><a href="/materials">Browse and compare compounds</a></p>' + guide_results)
+                    guide_results = ('<h2>Aroma compounds</h2>' + compound_cards(hits[:12] if q else hits[:4])
+                                     + '<p><a href="/materials' + ('?q='+quote(q) if q else '') + '">Browse and compare compounds ('+str(len(hits))+')</a></p>' + guide_results)
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'
@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             r=details(*parts)
             if r:
                 from platform_ext import profile_extras
-                body='<span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+' · FP-'+str(r["id"])+'</span><h1>'+e(r["title"])+'</h1><p>'+e(r["summary"])+'</p><div class="article-body">'+e(r["body"])+'</div><aside><strong>Evidence:</strong> '+e(r["evidence_status"])+'<br>Reviewed by '+e(r["reviewer"])+' · '+e(r["reviewed_at"])+'<br>Source: <a href="'+e(r["source_url"])+'">'+e(r["source_title"])+'</a></aside>'
+                body='<span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+' · FP-'+str(r["id"])+'</span><h1>'+e(r["title"])+'</h1><p>'+e(r["summary"])+'</p><div class="article-body">'+e(r["body"])+'</div><aside><strong>Evidence:</strong> '+e(r["evidence_status"])+'<br>Reviewed by '+e(r["reviewer"])+' · '+e(r["reviewed_at"].date())+'<br>Source: <a href="'+e(r["source_url"])+'">'+e(r["source_title"])+'</a></aside>'
                 from profile_claims import ORG_KINDS
                 from platform_ext import enabled
                 if r["kind"] in ORG_KINDS and enabled():body+='<p><a href="/claim-profile?slug='+quote(r["slug"])+'">Represent this business? Request verification</a></p>'

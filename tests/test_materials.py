@@ -28,19 +28,22 @@ class MaterialTests(unittest.TestCase):
         return req.body
 
     def test_identifiers(self):
-        self.assertEqual(len(materials.DATA), 36)
+        self.assertEqual(len(materials.DATA), 536)
         self.assertEqual(len({r["cas"] for r in materials.DATA.values()}), len(materials.DATA))
         for row in materials.DATA.values():
             digits = row["cas"].replace("-", "")
             check = sum(i*int(x) for i,x in enumerate(digits[-2::-1], 1))
             self.assertEqual(check % 10, int(digits[-1]))
             self.assertEqual(materials.search("CAS RN " + digits), [row])
-            self.assertIn(row, materials.search(row["aliases"][0]))
+            self.assertIn(row, materials.search(row["name"]))
+            for alias in row["aliases"]:
+                self.assertIn(row, materials.search(alias))
             self.assertIn(row["compare_with"], materials.DATA)
             self.assertIn(row["cas"], row["source_url"])
 
     def test_disambiguation(self):
-        self.assertEqual({r["slug"] for r in materials.search("C₁₀H₁₈O")}, {"linalool","geraniol","nerol"})
+        self.assertEqual({r["slug"] for r in materials.search("C₁₀H₁₈O")}, {k for k,r in materials.DATA.items() if r["formula"]=="C10H18O"})
+        self.assertTrue({"linalool","geraniol","nerol","eucalyptol"} <= {r["slug"] for r in materials.search("C10H18O")})
         self.assertEqual(materials.search("vanillin")[0]["slug"], "vanillin")
         self.assertEqual(materials.search("ethyl vanillin")[0]["cas"], "121-32-4")
         self.assertEqual(materials.search("CAS 106-24-2"), [])
@@ -102,7 +105,7 @@ class MaterialTests(unittest.TestCase):
                 result = check(dict(name=name, cas=row["cas"]))
                 self.assertEqual(result["status"], "match", name)
                 self.assertEqual(result["by_name"], row)
-        self.assertEqual({r["name"] for r in materials.search("C8H8O3")}, {"Vanillin","Methyl salicylate"})
+        self.assertEqual({r["name"] for r in materials.search("C8H8O3")}, {"Vanillin","Methyl salicylate","Methyl p-hydroxybenzoate"})
         self.assertEqual(materials.search("12-133-5"), [])
 
     def test_check_states(self):
@@ -134,3 +137,17 @@ class MaterialTests(unittest.TestCase):
             result = json.loads(json.loads(req.body)["result"]["content"][0]["text"])["data"]
             self.assertEqual(result,json.loads(self.get(path+"?name="+name+"&cas=106-25-2")))
         self.assertIn("/materials/check", self.get("/llms.txt"))
+
+    def test_expanded_reference(self):
+        self.assertEqual(sum("survey_page" in r for r in materials.DATA.values()),500)
+        self.assertEqual([x["slug"] for x in materials.search("(-)-Limonene")],["l-limonene"])
+        self.assertEqual(materials.DATA["d-limonene"]["compare_with"],"l-limonene")
+        self.assertEqual(materials.DATA["d-limonene"]["molar_mass_g_mol"],136.238)
+        self.assertEqual(materials.search("1,8-Cineole")[0]["cas"], "470-82-6")
+        self.assertIn("2016 IFRA Transparency List",self.get("/materials/d-limonene"))
+        self.assertIn("Next page",self.get("/materials?family=Ester"))
+        self.assertIn("Previous page",self.get("/materials?page=2"))
+        self.get("/materials?page=300",404)
+        self.get("/materials?family=bad",404)
+        self.assertEqual(json.loads(self.get("/api/v1/materials"))["count"],536)
+        self.assertEqual(json.loads(self.get("/api/v1/materials?family=Ester"))["count"],materials.FAMILIES['Ester'])

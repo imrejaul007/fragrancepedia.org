@@ -26,7 +26,7 @@ TOOLS.extend([
  {"name":"get_trade_statistics","description":"Read reviewed HS 330290 trade. Use ISO alpha-3, year, M or X, H0 to H6 and a page number.","inputSchema":{"type":"object","properties":{"reporter":STR,"year":STR,"flow":STR,"classification":STR,"page":STR},"additionalProperties":False}}
 ])
 TOOLS.append({"name":"find_fragrance_profiles","description":"Find reviewed fragrance mixture profiles; not stock or safety certification.","inputSchema":{"type":"object","properties":{"q":STR,"application":STR,"family":STR,"country":STR},"additionalProperties":False}})
-TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name, formula or full Standard InChIKey. Includes NIST source links. Does not describe mixtures or product suitability.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
+TOOLS.append({"name":"search_aroma_compounds","description":"Look up an individual compound by CAS number, name, formula or full Standard InChIKey. Includes NIST source links. Returns 24 per page starting at page 1. For identity only.","inputSchema":{"type":"object","properties":{"q":STR,"page":STR,"family":STR},"additionalProperties":False}})
 TOOLS.append({"name":"check_compound_identity",
               "description":"Cross-check one exact chemical name or alias against a CAS number. Unknown entries are inconclusive. Never use this to authenticate a batch.",
               "inputSchema":{"type":"object","properties":{"name":STR,"cas":STR},
@@ -85,8 +85,11 @@ def handle(h,msg):
             return err(-32602,str(exc))
     elif name=="search_aroma_compounds":
         from materials import search
-        if set(args)-{"q"}:return err(-32602,"Only q is supported")
-        data=search(args.get("q",""))
+        page=args.get("page","1")
+        if set(args)-{"q","family","page"} or not page.isascii() or not page.isdecimal() or not 1<=int(page)<=1000:
+            return err(-32602,"Use q, family and a positive page.")
+        start=(int(page)-1)*24
+        data=[r for r in search(args.get("q","")) if not args.get("family") or r["chemical_class"]==args["family"]][start:start+24]
     elif name=="search_reference_guides":
         from reference_library import search
         data=search(args.get("q",""))
@@ -133,7 +136,7 @@ def openapi():
         ("/api/v1/buyers","Find opted-in buyer profiles",["q","country"]),
         ("/api/v1/rankings","Published supplier comparisons",["group"]),
         ("/api/v1/reviews","Moderated customer experiences",["supplier"]),
-        ("/api/v1/materials","Look up compounds by name, CAS number, molecular formula or Standard InChIKey",["q"]),
+        ("/api/v1/materials","Look up compounds by name, CAS number, molecular formula or Standard InChIKey",["q","family"]),
         ("/api/v1/materials/check","Check an exact chemical name or alias and a CAS number",["name","cas"]),
         ("/api/v1/materials/{slug}","Get a compound identity with NIST source",["slug"]),
         ("/api/v1/glossary","Search editorial definitions",["q"]),

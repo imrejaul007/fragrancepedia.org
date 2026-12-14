@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "what-is-fragrance-oil",
+    "kind": "encyclopedia",
+    "title": "What is a fragrance oil?",
+    "summary": "A fragrance oil is a blend chosen to give a product a particular smell. A scent name alone tells you very little about what is in the bottle.",
+    "body": "Take two bottles labelled rose. One might be a concentrate for a candle maker and the other a diluted perfume oil. The name describes the intended smell. It leaves open the choice of ingredients, the carrier and how much concentrate the bottle contains.\n\nAsk for the supplier’s product code, revision and intended application. Check those against the sample label and specification before comparing two quotations. A difference in the carrier can make two similarly named products unsuitable for the same process.\n\nA single aroma compound has a chemical identity. A blend needs its own specification. Neither a floral name nor the word oil establishes botanical origin, water solubility or suitability for skin contact.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA ingredient overview",
+    "original_sha256": "88bce15e660d82b6c87f6995752bf371aa50c066188f5f7d9d44a7d269410472"
+  },
+  {
+    "slug": "ifra-conformity",
+    "kind": "documentation",
+    "title": "How to read an IFRA conformity certificate",
+    "summary": "Start by matching the certificate to the exact fragrance mixture and the finished product you plan to make.",
+    "body": "The company formulating a fragrance mixture prepares the certificate. IFRA publishes the standards. A logo on the document cannot establish who issued it, so check the issuer and product reference.\n\nMatch the mixture number to your order. Then locate the intended end use, the amendment referenced and the date of issue. If you plan to use one scent in a perfume and a diffuser, check each intended application separately.\n\nAsk the supplier to resolve any missing category or inconsistent code in writing. Keep that answer with the relevant formulation revision. Conformity for an intended use does not replace a finished-product safety assessment.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance",
+    "original_sha256": "ab78d7e25da0d9663814dafe0db5a83ca4759c08abe4c84ecc99f35efb05a56e"
+  },
+  {
+    "slug": "ifra-standards-scope",
+    "kind": "regulations",
+    "title": "What do the IFRA Standards cover?",
+    "summary": "The IFRA Standards address the use of fragrance materials. The applicable standard depends on the ingredient, the product and the version you are checking.",
+    "body": "When reviewing a formula, start with the identity of each material and the actual end use. A trade name can refer to a blend, while a standard may address a particular component. Ask the compounder which version of the standards their statement covers.\n\nSeparate three questions in your file. What does the current standard say about the material? What has the supplier confirmed about this particular mixture? Which requirements apply in the destination market?\n\nKeep a dated copy or reference for each answer. Recheck when the formula or use changes. The standards are voluntary industry measures and do not replace applicable law or a qualified product assessment.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards",
+    "original_sha256": "7f8097947aa07d39479a44b73df2a2177108679df51260a0f279c996678dde86"
+  },
+  {
+    "slug": "fragrance-ingredient-inventory",
+    "kind": "ingredients",
+    "title": "How to use the IFRA Transparency List",
+    "summary": "Use the inventory to investigate an ingredient name and its reported role in the fragrance industry.",
+    "body": "Look up the full ingredient name and CAS number together. When the search returns several similar entries, compare the entire name, including any indication of a specific isomer. For a botanical material, compare the plant part and preparation with the supplier’s description.\n\nThe list reflects a survey period. A historical entry can explain a name in older paperwork, but it cannot confirm that a material remains in a particular product. Record the edition you consulted.\n\nFor a blend, ask the supplier which entry relates to the material in question. Inclusion in an industry inventory does not establish permission to use it in a particular market.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA Transparency List",
+    "original_sha256": "3c7be9470d1ff75d387bd76310ffe4839f0d1db983746cf1aac31f3fbb65313c"
+  },
+  {
+    "slug": "functional-ingredients",
+    "kind": "encyclopedia",
+    "title": "Why fragrance blends contain functional ingredients",
+    "summary": "Some components contribute scent. Others help keep a fragrance mixture stable or make it easier to handle.",
+    "body": "A perfumer may select an ingredient for its smell or for its effect on an unwanted odour. A formulator may also use a solvent to carry ingredients, a diluent to adjust strength or an antioxidant to support stability.\n\nThis distinction matters when comparing offers. If one sample is supplied diluted and the other is a concentrate, a price per kilogram of liquid alone cannot tell you which delivers more of the fragrance concentrate.\n\nAsk both suppliers to identify the basis of the quoted concentration and whether the same carrier is used for the sample and the commercial order. Treat the functional role and the safety assessment as separate questions.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA Transparency List",
+    "original_sha256": "ef44efe4dc78e1aaa79b25cf6a3669987870ca336c088e8fe86d6d2ca9a0a925"
+  },
+  {
+    "slug": "chemical-source-provenance",
+    "kind": "chemicals",
+    "title": "Tracing a chemical identity back to its source",
+    "summary": "PubChem distinguishes the information submitted by a contributor from a standardized chemical structure. Knowing which record you are reading helps resolve conflicting names.",
+    "body": "A Substance ID identifies a submitted description. A Compound ID refers to a standardized structure. Several submitted descriptions may therefore lead to one compound record.\n\nWhen a label and a database use different names, record the supplier’s spelling, the CAS number and the full structure identifier where available. Follow the source for the specific property in question. A synonym alone cannot establish which isomer a supplier delivered.\n\nSave the source link and retrieval date. If the product is a mixture, keep its specification separate from the individual compound records. One structure cannot establish a blend’s proportions or batch purity.",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4702940/",
+    "source_title": "Kim et al., PubChem Substance and Compound databases",
+    "original_sha256": "6e5798a65c5387a349b57be25032d081252f5ece53cad0cab2b7d9a95d500ab5"
+  },
+  {
+    "slug": "safety-data-sheets",
+    "kind": "documentation",
+    "title": "How to read a safety data sheet for fragrance oil",
+    "summary": "A safety data sheet communicates workplace hazards. First check that the sheet belongs to the product you actually received.",
+    "body": "Match the product identifier and supplier against the container. Check the revision date and the market the document covers. The US OSHA hazard communication framework uses a 16-section safety data sheet.\n\nUse the hazard identification section to locate the stated hazards. Refer to the relevant handling, storage and exposure control sections with your workplace safety lead. If the identifier or revision differs from your order, request clarification from the supplier.\n\nKeep the sheet alongside the specification and any batch certificate. A safety data sheet does not demonstrate scent retention, finished-product compatibility or the quality of a particular batch.",
+    "source_url": "https://www.osha.gov/hazcom/",
+    "source_title": "OSHA Hazard Communication",
+    "original_sha256": "823948ca4fe55b441e12914632268ad1e71b60ce3e7ac67fbfdba8459d1580e9"
+  },
+  {
+    "slug": "eu-fragrance-allergen-labelling",
+    "kind": "regulations",
+    "title": "Finding the EU fragrance allergen labelling amendment",
+    "summary": "Commission Regulation (EU) 2023/1545 amended the EU cosmetics regulation on fragrance allergen labelling.",
+    "body": "Start with the amending text to identify what changed. Next, check the current consolidated version of Regulation (EC) No 1223/2009 and the relevant annex entry. Record the version and the date you checked.\n\nA commercial fragrance name may cover several substances. Ask for an allergen declaration corresponding to the actual mixture revision. Keep the finished formula, product type and intended market with that declaration.\n\nHave a qualified reviewer check the applicable conditions, exceptions and transition dates before approving artwork. This reference explains where to look. It does not determine whether a particular product label complies.",
+    "source_url": "https://eur-lex.europa.eu/eli/reg/2023/1545/oj/eng",
+    "source_title": "EUR-Lex, Commission Regulation (EU) 2023/1545",
+    "original_sha256": "604d77197b41d9f2e0f49f3294b04981e71459abe9d2c4a7131a5f5166dc2b16"
+  },
+  {
+    "slug": "trade-hs-330290",
+    "kind": "market-intelligence",
+    "title": "What HS 330290 can tell you about fragrance trade",
+    "summary": "HS 330290 covers a wider group of industrial materials than fragrance oils sold to perfumers. Treat its trade figures as a broad indicator.",
+    "body": "The United Nations classification separates materials for food or drink industries under 330210 from the other industrial uses covered by 330290. The latter group can include several kinds of odoriferous preparations.\n\nFor a year-to-year comparison, hold the reporting economy, trading partner, classification revision and trade direction constant. Keep monetary value and net weight in separate columns and flag missing observations.\n\nA higher import value could reflect different quantities, prices or product mix. It cannot by itself establish retail fragrance oil sales, the number of buyers or demand for a particular scent.",
+    "source_url": "https://unstats.un.org/unsd/classifications/Econ/Detail/EN/32/3302",
+    "source_title": "United Nations Statistics Division classification",
+    "original_sha256": "3ee491fb65cf3783daf0c141e500df8e7095b7b4fbbf78cc894636dfc920291d"
+  },
+  {
+    "slug": "candle-sourcing-checklist",
+    "kind": "applications",
+    "title": "Choosing a fragrance oil for candle trials",
+    "summary": "A meaningful candle trial compares fragrance samples under recorded conditions. Start with the wax system and vessel you intend to use.",
+    "body": "Ask the supplier for the sample code and documentation covering the intended candle application. Keep a record of the wax, wick, vessel and fragrance lot so that a second person can identify the same materials.\n\nFor the purchasing comparison, record how the supplier expresses the fragrance load. A percentage of wax mass and a percentage of total batch mass use different denominators. Resolve that difference before comparing cost or performance.\n\nKeep the sample evaluation separate from professional burn and safety testing. The IFRA reference addresses fragrance standards. These purchasing questions are editorial suggestions and do not provide a burn protocol or a universal use rate.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards",
+    "original_sha256": "4c5b8dabef518ade254d5989c3e0991c330b9958751bd0cdacb771d9a30bdf15"
+  },
+  {
+    "slug": "perfume-sourcing-checklist",
+    "kind": "applications",
+    "title": "Choosing a concentrate for fine fragrance",
+    "summary": "Request a sample and documentation for the same concentrate revision. Compare samples in the intended finished base.",
+    "body": "Record the supplier code, sample lot, carrier and concentration basis. A concentrate offered neat and one supplied in a solvent can smell similar on a strip but represent different purchase costs.\n\nAsk for conformity information for the intended fine fragrance use. Check that the issuer and mixture reference match the material under consideration. Record the amendment and retain any written clarification.\n\nFor the separate performance review, request stability observations for the intended base and packaging. Treat a longevity claim as unconfirmed until the supplier explains the conditions and measurement method.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance",
+    "original_sha256": "3145c13706ec18acd04e6cd19e867f6fc90d52555f1f6562b40ed6d73e993e6e"
+  },
+  {
+    "slug": "laundry-sourcing-checklist",
+    "kind": "applications",
+    "title": "Comparing fragrance oils for laundry products",
+    "summary": "Ask when a reported scent was assessed. A fragrance on wet fabric, freshly dried fabric and fabric after storage represents three different observations.",
+    "body": "Specify the intended product format and washing method when requesting a sample. A result for a liquid detergent may not transfer to a powder or a fabric conditioner. Ask the supplier which end use their documentation addresses.\n\nFor each reported trial, request the fabric type, base formulation reference, dose basis, wash programme and drying method. Record when each assessment took place and whether an unfragranced control was included.\n\nCompare only results collected under similar conditions. These are suggested evidence checks for buyers. IFRA conformity information addresses fragrance use and cannot substantiate a particular retention time.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards",
+    "original_sha256": "d0ee1a844acad990d40478349f0c567d7dfd724df5810a0d91dbd349a852f753"
+  },
+  {
+    "slug": "diffuser-sourcing-checklist",
+    "kind": "applications",
+    "title": "Selecting a fragrance for a reed diffuser",
+    "summary": "A diffuser uses a fragrance, a carrier, a container and a delivery system together. Assess the complete assembly when comparing samples.",
+    "body": "Ask the supplier to identify the proposed base and the fragrance code. Request separate information about compatibility with the intended reeds, closure and vessel. A sample that stays clear in the bottle still needs evaluation in the full assembly.\n\nFor a performance claim, ask how the supplier recorded elapsed time, room conditions, liquid loss and perceived fragrance. Note the number and material of the reeds used for each comparison.\n\nReview the relevant safety documentation separately. OSHA’s hazard communication guidance explains the workplace purpose of safety data sheets. It does not validate diffuser performance or establish a finished-product formulation.",
+    "source_url": "https://www.osha.gov/hazcom/",
+    "source_title": "OSHA Hazard Communication",
+    "original_sha256": "3096e05fc4abc629cbf7b7d5f0605e7200eb399dbfeb7207f423d9222f24de7c"
+  },
+  {
+    "slug": "supplier-document-checklist",
+    "kind": "encyclopedia",
+    "title": "What to check before choosing a fragrance oil supplier",
+    "summary": "Compare what each supplier can document for the same product, quantity and destination. Keep commercial claims separate from evidence of product identity.",
+    "body": "Request the legal selling entity, product code, sample lot and specification revision. Ask which company manufactures the mixture and which dispatches it. A shipping address alone cannot establish manufacturing origin.\n\nFor the intended application, match the conformity document to the mixture and issuer. Record which claims come from the supplier and which were checked independently. An IFRA document covers a specific scope and cannot establish a company’s overall reliability.\n\nBefore comparing quotes, reconcile currency, unit mass, minimum order, packaging and delivery terms. Keep unconfirmed items visible in the comparison instead of assigning them an assumed score.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance",
+    "original_sha256": "7ae37ce53700e360ab7aed594e7d23e405aa98858c0fabecb0a0876e2f70cbd2"
+  }
+]

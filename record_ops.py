@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 import csv,io,json,re
 from urllib.parse import urlsplit
 from content import SECTIONS
@@ -42,14 +43,14 @@ def save_rows(rows,actor):
         for r in rows:
             x=c.execute("""INSERT INTO records(slug,kind,title,summary,body,country_code,source_url,source_title,public_data) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb) RETURNING id,to_jsonb(records) AS snapshot""",(r["slug"],r["kind"],r["title"],r["summary"],r["body"],r["country_code"] or None,r["source_url"],r["source_title"],json.dumps(r["public_data"]))).fetchone()
             audit(c,x,actor,"import")
-def edit_draft(r,actor):
+def edit_draft(r,actor,*,connection=None):
     r=clean_record(r)
-    with db() as c:
+    with (nullcontext(connection) if connection is not None else db()) as c:
         x=c.execute("""UPDATE records SET kind=%s,title=%s,summary=%s,body=%s,country_code=%s,source_url=%s,source_title=%s,public_data=%s::jsonb,updated_at=now() WHERE slug=%s AND status='draft' RETURNING id,to_jsonb(records) AS snapshot""",(r["kind"],r["title"],r["summary"],r["body"],r["country_code"] or None,r["source_url"],r["source_title"],json.dumps(r["public_data"]),r["slug"])).fetchone()
         if not x:raise ValueError("Draft not found")
         audit(c,x,actor,"edit")
-def transition(slug,actor,action,consent=False):
-    with db() as c:
+def transition(slug,actor,action,consent=False,*,connection=None):
+    with (nullcontext(connection) if connection is not None else db()) as c:
         old=c.execute("SELECT kind,status FROM records WHERE slug=%s FOR UPDATE",(slug,)).fetchone()
         if not old:raise ValueError("Record not found")
         if action=="publish":

@@ -6,6 +6,9 @@ from urllib.parse import urlencode
 from server import SITE, e, json_safe, shell
 
 from compound_data import ROWS
+from material_index import expand, CLASSES, WEIGHTS_URL
+from collections import Counter
+from identity_check import label
 
 TITLE = "Aroma compound reference"
 INTRO = "Look up a compound by name, CAS number, molecular formula or InChIKey. Compare identities across labels, quotations and technical documents."
@@ -19,11 +22,23 @@ for name, cas, formula, inchikey, family, first, second, note, related in ROWS:
                       source_url="https://webbook.nist.gov/cgi/cbook.cgi?ID=" + cas)
 
 
+DATA = expand(DATA, SITE)
+FAMILIES = Counter(r['chemical_class'] for r in DATA.values())
+PAGE_SIZE = 24
+
 def normalize(value):
     return " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", value).casefold()))
 
 
+INDEX = {r["slug"]:(set(normalize(n) for n in [r["name"], *r["aliases"]]),
+                     set(normalize(" ".join([r["name"], *r["aliases"], r["slug"], r["formula"], r["chemical_class"]])).split()))
+         for r in DATA.values()}
+
 def search(query=""):
+    if not query.strip():
+        return list(DATA.values())
+    if any(mark in query for mark in ("(+)", "(-)", "(−)", "(±)")):
+        return [r for r in DATA.values() if label(query) in {label(n) for n in [r["name"],*r["aliases"]]}]
     key = re.sub(r"^INCHIKEY\s*[:=]?\s*", "", query.strip().upper())
     if re.fullmatch("[A-Z]{14}-[A-Z]{10}-[A-Z]", key):
         return [row for row in DATA.values() if row["inchikey"] == key]
@@ -43,14 +58,12 @@ def search(query=""):
             return []
         return [row for row in DATA.values() if number == row["cas"]]
     matches = []
+    normalized = normalize(query)
     for row in DATA.values():
-        names = [row["name"], *row["aliases"]]
-        tokens = normalize(" ".join(names + [row["cas"], row["cas"].replace("-", ""),
-                                            row["formula"], row["chemical_class"]])).split()
-        if all(any(word == term or (term.isalpha() and word.startswith(term)) for word in tokens)
-               for term in terms):
-            exact = normalize(query) in [normalize(n) for n in names]
-            matches.append((not exact, row))
+        names,tokens=INDEX[row["slug"]]
+        if normalized in names or all(any(word == term or (term.isalpha() and word.startswith(term))
+                                           for word in tokens) for term in terms):
+            matches.append((normalized not in names,row))
     return [row for _, row in sorted(matches, key=lambda item: item[0])]
 
 
@@ -70,7 +83,7 @@ def cards(rows):
     return '<div class="grid substances">' + ''.join(
         f'<article class="tile"><span class="eyebrow">{r["chemical_class"]}</span>'
         f'<h2>{link(r)}</h2><p>CAS {r["cas"]} · {r["formula"]}</p>'
-        f'<p>{e(r["aliases"][0])}</p></article>' for r in rows) + '</div>'
+        f'<p>{r["molar_mass_g_mol"]:.3f} g/mol</p></article>' for r in rows) + '</div>'
 
 
 def selector(field, label, chosen):
@@ -108,8 +121,21 @@ def compare(h, args):
 def facts(r):
     return ('<dl><dt>CAS number</dt><dd>' + r["cas"] + '</dd><dt>Molecular formula</dt><dd>' +
             r["formula"] + '</dd><dt>Chemical class</dt><dd>' + r["chemical_class"] +
-            '</dd><dt>Standard InChIKey</dt><dd>' + r["inchikey"] +
-            '</dd><dt>Also listed as</dt><dd>' + ' · '.join(map(e, r["aliases"])) + '</dd></dl>')
+            f'</dd><dt>Calculated molar mass</dt><dd>{r["molar_mass_g_mol"]:.3f} g/mol</dd>'
+            '<dt>Standard InChIKey</dt><dd>' + r["inchikey"] + '</dd>' +
+            ('<dt>Also listed as</dt><dd>' + ' · '.join(map(e, r["aliases"])) + '</dd>' if r["aliases"] else '') + '</dl>')
+
+
+def evidence(row):
+    html = '<h2>Identity source</h2><p>' + source_link(row) + '</p>'
+    if row.get('survey_url'):
+        html += (f'<p>CAS {row["cas"]} appears in the <a href="{e(row["survey_url"])}">'
+                 f'2016 IFRA Transparency List, page {row["survey_page"]}</a>, covering reported use in 2015. '
+                 'This historical reference does not establish current use, approval or a safe concentration.</p>')
+    atoms = " + ".join(f"{n} × {k}" for k,n in row['atoms'].items())
+    return html + (f'<p>We calculated the molar mass from {atoms} using '
+                   f'<a href="{WEIGHTS_URL}">CIAAW abridged atomic weights</a>. '
+                   'The value applies to the formula shown, excluding any carrier.</p>')
 
 
 def profile(h, path, r):
@@ -117,19 +143,23 @@ def profile(h, path, r):
     desc = f'{name} is listed under CAS {r["cas"]} with the molecular formula {r["formula"]}.'
     other = DATA[r["compare_with"]]
     checker = "/materials/check?" + urlencode({"name":name,"cas":r["cas"]})
-    related = [s for s in DATA.values() if s != r and (s["formula"] == r["formula"] or s == other)]
+    related = [other] + [s for s in DATA.values() if s not in (r,other) and s["formula"] == r["formula"]]
+    family = r['chemical_class']
+    context = CLASSES.get(family,"")
     body = (f'<article class="reference-body"><span class="eyebrow">Compound identity</span>'
             f'<h1>{e(name)}</h1><p class="answer">{e(desc)}</p>{facts(r)}'
             f'<p><a href="{e(checker)}">Check this name and CAS number</a></p>'
             f'<h2>How to distinguish it</h2><p>{e(r["note"])}</p>'
             f'<p><a href="{e(compare_url(r["slug"],other["slug"]))}">Compare {e(name)} and {e(other["name"])}</a></p>'
-            f'<h2>Identity source</h2><p>{source_link(r)}</p><aside>{SCOPE}</aside>'
+            f'<p>{e(context)}</p>{evidence(r)}<aside>{SCOPE}</aside>'
             '<p><a href="/guides/ingredient-identity">Check an ingredient specification</a> · '
             '<a href="/guides/fragrance-oil-documents">Request supplier documents</a></p></article>'
-            '<h2 class="section-title">Related compounds</h2>' + cards(related))
+            '<h2 class="section-title">Related compounds</h2>' + cards(related[:8]) +
+            f'<div class="actions"><a href="/materials?{urlencode({"q":r["formula"]})}">Look up {e(r["formula"])}</a>'
+            f'<a href="/materials?{urlencode({"family":family})}">Browse the {e(family.lower())} group</a></div>')
     schema = {"@type":"MolecularEntity","name":name,"alternateName":r["aliases"],
               "identifier":{"@type":"PropertyValue","propertyID":"CAS RN","value":r["cas"]},
-              "inChIKey":r["inchikey"],"molecularFormula":r["formula"],"sameAs":r["source_url"],"description":desc}
+              "inChIKey":r["inchikey"],"molecularWeight":str(r["molar_mass_g_mol"])+" g/mol","molecularFormula":r["formula"],"sameAs":r["source_url"],"description":desc}
     h.reply(200, shell(f'{name} · CAS {r["cas"]} and molecular formula', desc, path, body, schema=schema,
                        crumbs=[("Home", "/"), (TITLE, "/materials"), (name, path)]))
 
@@ -158,22 +188,58 @@ def get(h, path, args):
             profile(h, path, r)
     else:
         q = args.get("q", [""])[0][:150].strip()
-        rows = search(q)
+        family=args.get("family",[""])[0]
+        rows=[r for r in search(q) if not family or r["chemical_class"]==family]
         if api:
             h.reply(200, json_safe({"materials":rows,"count":len(rows),"scope":SCOPE}), "application/json")
         else:
-            body = (f'<span class="eyebrow">NIST Chemistry WebBook · Identity index</span><h1>{TITLE}</h1><p>{INTRO}</p>'
-                    '<form action="/materials"><label for="compound">Compound search</label><div class="search">'
-                    f'<input id="compound" name="q" maxlength="150" value="{e(q)}" placeholder="Try vanillin, 106-24-1 or C10H18O">'
-                    '<button>Search</button></div></form>'
-                    '<p><a href="/materials/check">Check a name against a CAS number</a></p>'
-                    '<details class="compare-picker"><summary>Compare two compounds</summary>' + compare_form() + '</details>' +
-                    f'<h2 class="section-title">Results ({len(rows)})</h2>')
-            if q:
-                body += '<p><a href="/materials">Show all compounds</a></p>'
-            body += cards(rows) if rows else '<p>No match in this collection. Try a CAS number or a shorter name.</p>'
-            node = {"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i,
-                    "url":r["url"],"name":r["name"]} for i,r in enumerate(rows, 1)]}
-            h.reply(200, shell(TITLE, INTRO, path, body + f'<aside>{SCOPE}</aside>', bool(q), node,
-                               [("Home", "/"), (TITLE, path)]))
+            page_text=args.get("page",["1"])[0]
+            page=int(page_text) if re.fullmatch("[1-9][0-9]{0,3}",page_text) else 0
+            if page<1 or page>1 and (page-1)*PAGE_SIZE>=len(rows) or family and family not in FAMILIES:
+                h.reply(404,shell("Reference page unavailable",INTRO,path,
+                        '<h1>Page not found</h1><a href="/materials">Browse compounds</a>',True))
+                return True
+            render_index(h, q, family, rows, page)
     return True
+
+
+def render_index(h,q,family,rows,page):
+    start=(page-1)*PAGE_SIZE
+    visible=rows[start:start+PAGE_SIZE]
+    def href(n):
+        params={k:v for k,v in (("q",q),("family",family),("page",n if n>1 else "")) if v}
+        return "/materials"+("?" + urlencode(params) if params else "")
+    options=''.join(f'<option value="{e(k)}"{" selected" if family==k else ""}>{e(k)} ({n})</option>'
+                    for k,n in FAMILIES.most_common())
+    highlights=''
+    if not (q or family) and page==1:
+        picks=[('d-limonene','orange'),('citronellol','rose'),('menthol','mint'),('methyl-dihydrojasmonate','jasmine')]
+        highlights='<section class="material-picks" aria-label="Featured compounds">'+''.join(
+            f'<a href="/materials/{key}"><img width="56" height="56" src="/art/{art}.webp" alt=""><span>{e(DATA[key]["name"])}<small>{DATA[key]["cas"]}</small></span></a>'
+            for key,art in picks)+'</section>'
+    body=f"""<span class="eyebrow">NIST Chemistry WebBook · Identity index</span>
+    <h1>{TITLE}</h1><p>{INTRO}</p>
+    <form action="/materials" class="filter pair">
+    <label for="compound">Compound search<input id="compound" name="q" maxlength="150" value="{e(q)}" placeholder="Name, CAS, formula or InChIKey"></label>
+    <label>Compound group<select name="family"><option value="">All groups ({len(DATA)})</option>{options}</select></label>
+    <button>Search</button></form>
+    <div class="actions"><a href="/materials/check">Check a name against a CAS number</a>
+    <a href="/materials/compare">Compare two compounds</a></div>
+    {highlights}<h2 class="section-title">Results ({len(rows)})</h2>"""
+    if q or family:
+        body+='<p><a href="/materials">Show all compounds</a></p>'
+    if visible:
+        body+=f'<p>Showing {start+1}–{start+len(visible)} of {len(rows)}</p>'+cards(visible)
+        body+='<nav class="actions" aria-label="Compound pages">'
+        if page>1:
+            body+=f'<a rel="prev" href="{e(href(page-1))}">Previous page</a>'
+        if start+PAGE_SIZE<len(rows):
+            body+=f'<a rel="next" href="{e(href(page+1))}">Next page</a>'
+        body+='</nav>'
+    else:
+        body+='<p>No match in this collection. Try a CAS number or a shorter name.</p>'
+    node={"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i,
+          "url":r["url"],"name":r["name"]} for i,r in enumerate(visible,start+1)]}
+    title=TITLE+(f" · Page {page}" if page>1 else "")
+    h.reply(200,shell(title,INTRO,href(page),body+f'<aside>{SCOPE}</aside>',bool(q or family),node,
+                      [("Home","/"),(TITLE,"/materials")]))
