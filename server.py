@@ -3,6 +3,7 @@ from urllib.parse import urlsplit, parse_qs, quote
 from html import escape
 import json, os, re, logging
 from content import SECTIONS, SOURCES, POLICIES
+import ui
 
 SITE = os.environ.get("SITE_URL","https://fragrancepedia.org").rstrip("/")
 def db():
@@ -34,26 +35,25 @@ def cards(rows):
 def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     from discovery import graph,meta,breadcrumb_html
     public=not path.startswith(("/admin","/exchange","/submit"))
+    if public and not noindex:body=ui.illustrate(path,body)
     if crumbs:body=breadcrumb_html(crumbs)+body
     extra=meta(title,desc,path,noindex)
     if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
-    nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
-    nav = '<a href="/materials">Aroma compounds</a>' + nav
-    menu = '<details class="mobile-nav"><summary>Menu</summary><nav>'+nav+'</nav></details>'
-    footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
     structured=graph(path,title,desc,schema,crumbs)
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav>'+menu+'</header><main id="main">'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a><a href="/languages">Languages</a><a href="/trade-statistics">Trade statistics</a><a href="/calculators">Calculator library</a><a href="/guides">Reference guides</a><a href="/catalogue">Fragrance catalogue</a></div></footer></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
-    tiles=''.join('<a class="tile" href="/'+k+'"><span class="eyebrow">Explore</span><h2>'+e(t)+'</h2><p>'+e(d)+'</p><span class="arrow">↗</span></a>' for k,(t,d) in SECTIONS.items())
-    return shell("The global fragrance oil knowledge network","Research, education, fragrance oil suppliers, buyers and evidence.","/",'<section class="hero"><span class="eyebrow">A GLOBAL NONPROFIT INITIATIVE</span><h1>A field guide to<br>fragrance oils.</h1><p>Identify aroma compounds, compare supplier documents and plan a sample evaluation.</p><form action="/search"><label for="q">Search Fragrancepedia</label><div class="search"><input id="q" name="q" maxlength="150" placeholder="Try geraniol, 121-33-5 or candle trials"><button>Search</button></div></form><div class="actions"><a href="/materials">Identify a compound ↗</a><a href="/materials/check">Check a CAS number ↗</a><a href="/materials/compare">Compare two compounds ↗</a><a href="/guides">Read reference guides ↗</a></div></section><aside>Looking at a supplier specification? <a href="/materials/compare?first=geraniol&amp;second=nerol">Compare geraniol and nerol</a> to see why a formula alone can leave multiple matches.</aside><h2 class="section-title">Explore the knowledge network</h2><div class="grid">'+tiles+'</div><h2 class="section-title">Start with authoritative sources</h2><div class="grid">'+source_cards()+'</div>')
+    return shell("The global fragrance oil knowledge network",
+                 "Explore fragrance oil guides, aroma compounds, formulation calculators and international trade data.",
+                 "/",ui.home())
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
-        payload=body.encode("utf-8")
+        payload=body if isinstance(body,bytes) else body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
         if self.path.startswith(("/api/","/admin","/exchange","/submit","/healthz")):self.send_header("X-Robots-Tag","noindex")
-        self.send_header("Cache-Control","no-store" if self.path.startswith(("/admin","/submit","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        self.send_header("Cache-Control","public, max-age=86400" if status==200 and typ.startswith("image/") else "no-store" if self.path.startswith(("/admin","/submit","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(payload)
@@ -77,6 +77,7 @@ class Handler(BaseHTTPRequestHandler):
         u=urlsplit(self.path);p=u.path.rstrip("/") or "/"
         if u.path!=p and u.path.startswith("/") and not u.path.startswith("//"):
             self.send_response(308);self.send_header("Location",SITE+p+("?" + u.query if u.query else ""));self.send_header("Content-Length","0");self.end_headers();return
+        if ui.serve_art(self,p):return
         a=parse_qs(u.query,max_num_fields=50);q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
@@ -168,7 +169,8 @@ class Handler(BaseHTTPRequestHandler):
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'
-            return self.reply(200,shell(t,d,canonical,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+guide_results+'<h2>Directory and encyclopedia records</h2><div class="grid">'+cards(rs[:24])+'</div><div class="actions">'+links+'</div>',noindex,crumbs=[("Home","/"),(t,p)]))
+            records = ('<h2>Directory and encyclopedia records</h2><div class="grid">'+cards(rs[:24])+'</div>') if rs or not guide_results else ''
+            return self.reply(200,shell(t,d,canonical,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+guide_results+records+'<div class="actions">'+links+'</div>',noindex,crumbs=[("Home","/"),(t,p)]))
         parts=p.strip("/").split("/")
         if len(parts)==2 and parts[0] in SECTIONS:
             r=details(*parts)

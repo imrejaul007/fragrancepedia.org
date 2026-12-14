@@ -9,7 +9,8 @@ def get(h,p,a):
         q=a.get("q",[""])[0][:150]
         h.reply(200,json_safe({"guides":search(q)}),"application/json");return True
     if p=="/guides":
-        body='<h1>Fragrance oil reference library</h1><p>Practical sourcing and documentation checklists, with primary references. Educational editorial guidance, not independently tested product claims.</p><div class="grid">'+''.join('<article class="tile"><h2><a href="/guides/'+k+'">'+e(v["title"])+'</a></h2><p>'+e(v["answer"])+'</p></article>' for k,v in GUIDE_DATA.items())+'</div>'
+        from ui import guide_index
+        body=guide_index(GUIDE_DATA)
         h.reply(200,shell("Fragrance oil reference guides","Practical fragrance oil sourcing and documentation guidance",p,body,crumbs=[("Home","/"),("Reference guides",p)]));return True
     if not p.startswith(("/guides/","/api/v1/guide/")):return False
     slug=p.split("/")[-1];v=GUIDE_DATA.get(slug)

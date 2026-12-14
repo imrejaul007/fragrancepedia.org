@@ -7,7 +7,7 @@ ORG=SITE+"/#organization"
 WEB=SITE+"/#website"
 PRIVATE=("/admin","/exchange","/submit","/healthz")
 def organization():
-    return {"@type":"Organization","@id":ORG,"name":"Fragrancepedia","url":SITE+"/","description":"Nonprofit initiative for fragrance oil education, research and trade discovery."}
+    return {"@type":"Organization","@id":ORG,"name":"Fragrancepedia","logo":SITE+"/art/mark.svg","url":SITE+"/","description":"Nonprofit initiative for fragrance oil education, research and trade discovery."}
 def graph(path,title,description,node=None,crumbs=None):
     website={"@type":"WebSite","@id":WEB,"url":SITE+"/","name":"Fragrancepedia","publisher":{"@id":ORG}}
     page={"@type":"WebPage","@id":SITE+path+"#webpage","url":SITE+path,"name":title,"description":description,"isPartOf":{"@id":WEB}}
@@ -45,13 +45,11 @@ def robots():
     if os.getenv("FP_ALLOW_TRAINING")!="1":text+="\nUser-agent: GPTBot\nDisallow: /\n"
     return text+"\nSitemap: "+SITE+"/sitemap.xml\n"
 def meta(title,description,path,noindex):
-    return '<meta property="og:type" content="website"><meta property="og:site_name" content="Fragrancepedia"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(description[:160])+'"><meta property="og:url" content="'+e(SITE+path)+'"><meta name="twitter:card" content="summary"><link rel="alternate" type="application/rss+xml" title="Fragrancepedia updates" href="/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+    return '<meta property="og:type" content="website"><meta property="og:site_name" content="Fragrancepedia"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(description[:160])+'"><meta property="og:url" content="'+e(SITE+path)+'"><meta property="og:image" content="'+e(SITE)+'/art/fragrance.webp"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="Fragrancepedia updates" href="/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
 def indexnow_key():
     k=os.getenv("FP_INDEXNOW_KEY","")
     return k if re.fullmatch("[A-Za-z0-9-]{8,128}",k) else ""
 def get(h,p,a):
-    if p=="/favicon.svg":
-        h.reply(200,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#153f36"/><circle cx="32" cy="32" r="24" fill="none" stroke="#e7d6a8" stroke-width="2"/><path d="M32 12C22 28 20 33 20 40a12 12 0 0 0 24 0c0-7-2-12-12-28Z" fill="#e7d6a8"/></svg>',"image/svg+xml");return True
     key=indexnow_key()
     if key and p=="/"+key+".txt":h.reply(200,key,"text/plain");return True
     if p=="/feed.xml":
