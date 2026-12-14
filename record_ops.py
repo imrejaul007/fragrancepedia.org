@@ -56,7 +56,7 @@ def transition(slug,actor,action,consent=False):
             if old["status"]!="draft":raise ValueError("Only drafts can be published")
             if old["kind"] in ("rankings","reviews"):raise ValueError("Independent review and ranking governance not yet enabled")
             if old["kind"]=="buyers" and not consent:raise ValueError("Documented buyer consent required")
-            x=c.execute("""UPDATE records SET status='published',reviewer=%s,reviewed_at=now(),evidence_status='source-reviewed',public_consent=%s,updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(actor,consent,slug)).fetchone()
+            x=c.execute("""UPDATE records SET status='published',reviewer=%s,reviewed_at=now(),evidence_status='source-reviewed',public_consent=%s,first_published_at=COALESCE(first_published_at,now()),updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(actor,consent,slug)).fetchone()
         elif action in ("withdraw","reopen"):
             target="withdrawn" if action=="withdraw" else "draft"
             if action=="withdraw" and old["status"]!="published":raise ValueError("Only published records can be withdrawn")

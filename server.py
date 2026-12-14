@@ -31,11 +31,16 @@ def details(kind,slug):
         return c.execute("""SELECT id,slug,kind,title,summary,body,country_code,source_url,source_title,evidence_status,reviewer,reviewed_at,updated_at FROM records WHERE status='published' AND kind=%s AND slug=%s""",(kind,slug)).fetchone()
 def cards(rows):
     return "".join('<article class="tile"><span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+'</span><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["summary"])+'</p><small>'+e(r["evidence_status"])+' · '+e(r["country_code"] or "Global")+'</small></article>' for r in rows) or '<div class="empty">No published records match yet. Records appear only after evidence review.</div>'
-def shell(title,desc,path,body,noindex=False,schema=None):
+def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
+    from discovery import graph,meta,breadcrumb_html
+    public=not path.startswith(("/admin","/exchange","/submit"))
+    if crumbs:body=breadcrumb_html(crumbs)+body
+    extra=meta(title,desc,path,noindex)
+    if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
     nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
     footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
-    structured=schema or {"@context":"https://schema.org","@type":"WebSite","name":"Fragrancepedia","url":SITE}
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a><a href="/languages">Languages</a><a href="/trade-statistics">Trade statistics</a><a href="/calculators">Calculator library</a></div></footer></body></html>'
+    structured=graph(path,title,desc,schema,crumbs)
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main id="main">'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a><a href="/exchange">Private trade exchange</a><a href="/languages">Languages</a><a href="/trade-statistics">Trade statistics</a><a href="/calculators">Calculator library</a><a href="/guides">Reference guides</a></div></footer></body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
@@ -45,6 +50,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
+        if self.path.startswith(("/api/","/admin","/exchange","/submit","/healthz")):self.send_header("X-Robots-Tag","noindex")
         self.send_header("Cache-Control","no-store" if self.path.startswith(("/admin","/submit","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
@@ -66,10 +72,17 @@ class Handler(BaseHTTPRequestHandler):
             logging.exception("POST failed")
             self.reply(503,"Request could not be completed","text/plain")
     def route(self):
-        u=urlsplit(self.path);p=u.path.rstrip("/") or "/";a=parse_qs(u.query);q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
+        u=urlsplit(self.path);p=u.path.rstrip("/") or "/"
+        if u.path!=p and u.path.startswith("/") and not u.path.startswith("//"):
+            self.send_response(308);self.send_header("Location",SITE+p+("?" + u.query if u.query else ""));self.send_header("Content-Length","0");self.end_headers();return
+        a=parse_qs(u.query,max_num_fields=50);q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from discovery import get as discovery_get
+        if discovery_get(self,p,a):return
+        from reference_library import get as reference_get
+        if reference_get(self,p,a):return
         from professional_tools import get as calculator_get
         if calculator_get(self,p,a):return
         from data_sources import get as data_get
@@ -85,8 +98,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,'{"status":"ok"}',"application/json")
         if p=="/style.css":
             with open("style.css") as f:return self.reply(200,f.read(),"text/css; charset=utf-8")
-        if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /exchange\nDisallow: /submit\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
-        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Evidence-based fragrance oil knowledge initiative.\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/encyclopedia\n","text/plain")
+        if p=="/robots.txt":
+            from discovery import robots
+            return self.reply(200,robots(),"text/plain")
+        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
             paths=["/sitemaps/core.xml"]+["/sitemaps/records-"+str(x["chunk"])+".xml" for x in chunks]
@@ -104,12 +119,15 @@ class Handler(BaseHTTPRequestHandler):
                     kinds=c.execute("SELECT DISTINCT kind FROM records WHERE status='published'").fetchall()
                     countries=c.execute("SELECT DISTINCT country_code FROM records WHERE status='published' AND country_code IS NOT NULL").fetchall()
                     paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/languages","/calculators"]
+                    from reference_library import GUIDE_DATA
+                    paths += ["/guides"]+["/guides/"+k for k in GUIDE_DATA]
                     from professional_tools import TOOLS
                     paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+x["kind"] for x in kinds]+["/country-directory/"+x["country_code"].lower() for x in countries]
                 else:
                     n=int(p.split("-")[-1].split(".")[0])
-                    rs=c.execute("SELECT kind,slug FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
+                    rs=c.execute("SELECT kind,slug,updated_at FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
                     paths=["/"+r["kind"]+"/"+r["slug"] for r in rs]
+                    return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+ "".join("<url><loc>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</loc><lastmod>"+e(r["updated_at"].isoformat())+"</lastmod></url>" for r in rs)+"</urlset>","application/xml")
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
         if p=="/":return self.reply(200,homepage())
         if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
@@ -123,18 +141,22 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/search" or p[1:] in SECTIONS:
             kind=None if p=="/search" else p[1:];t,d=SECTIONS.get(kind,("Search","Search the reviewed knowledge base"));rs=listing(kind,q,country,page)
             form='<form class="filter" method="get"><label>Search <input name="q" value="'+e(q)+'" maxlength="150"></label><label>Country code <input name="country" maxlength="2" value="'+e(country)+'" placeholder="AE"></label><button>Filter</button></form>'
-            links="";base="?q="+quote(q)+"&amp;country="+quote(country)+"&amp;page="
+            from discovery import pagination
+            canonical,noindex=pagination(p,page,q,country,bool(rs))
+            if page>1 and not rs:return self.reply(404,shell("Page not found","No more records",p,"<h1>No more records</h1>",True))
+            links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'
-            return self.reply(200,shell(t,d,p,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+'<div class="grid">'+cards(rs[:24])+'</div><div class="actions">'+links+'</div>',not rs or bool(q or country or page>1 or not kind)))
+            return self.reply(200,shell(t,d,canonical,'<span class="eyebrow">Fragrancepedia directory</span><h1>'+e(t)+'</h1><p>'+e(d)+'</p>'+form+'<div class="grid">'+cards(rs[:24])+'</div><div class="actions">'+links+'</div>',noindex,crumbs=[("Home","/"),(t,p)]))
         parts=p.strip("/").split("/")
         if len(parts)==2 and parts[0] in SECTIONS:
             r=details(*parts)
             if r:
                 from platform_ext import profile_extras
                 body='<span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+' · FP-'+str(r["id"])+'</span><h1>'+e(r["title"])+'</h1><p>'+e(r["summary"])+'</p><div class="article-body">'+e(r["body"])+'</div><aside><strong>Evidence:</strong> '+e(r["evidence_status"])+'<br>Reviewed by '+e(r["reviewer"])+' · '+e(r["reviewed_at"])+'<br>Source: <a href="'+e(r["source_url"])+'">'+e(r["source_title"])+'</a></aside>'
+                from discovery import record_node
                 from localization import alternates
                 alt,lang_links=alternates(r["id"],r["kind"],r["slug"])
-                return self.reply(200,shell(r["title"],r["summary"],p,lang_links+body+profile_extras(r["id"]),schema={"@context":"https://schema.org","@type":"WebPage","name":r["title"],"url":SITE+p,"description":r["summary"],"dateModified":str(r["updated_at"]),"citation":r["source_url"]}).replace("</head>",alt+"</head>"))
+                return self.reply(200,shell(r["title"],r["summary"],p,lang_links+body+profile_extras(r["id"]),schema=record_node(r,p),crumbs=[("Home","/"),(SECTIONS[r["kind"]][0],"/"+r["kind"]),(r["title"],p)]).replace("</head>",alt+"</head>"))
         return self.reply(404,shell("Not found","Record not found.",p,"<h1>Page not found</h1><a href='/'>Return home</a>",True))
 if __name__=="__main__":ThreadingHTTPServer(("0.0.0.0",8080),Handler).serve_forever()

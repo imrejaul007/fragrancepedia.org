@@ -1,0 +1,68 @@
+"""Public discovery, entity metadata and crawler policy. No fabricated credentials."""
+import os,re
+from urllib.parse import urlencode,urlsplit
+from datetime import datetime
+from server import SITE,e,json_safe
+ORG=SITE+"/#organization"
+WEB=SITE+"/#website"
+PRIVATE=("/admin","/exchange","/submit","/healthz")
+def organization():
+    return {"@type":"Organization","@id":ORG,"name":"Fragrancepedia","url":SITE+"/","description":"Nonprofit initiative for fragrance oil education, research and trade discovery."}
+def graph(path,title,description,node=None,crumbs=None):
+    website={"@type":"WebSite","@id":WEB,"url":SITE+"/","name":"Fragrancepedia","publisher":{"@id":ORG}}
+    page={"@type":"WebPage","@id":SITE+path+"#webpage","url":SITE+path,"name":title,"description":description,"isPartOf":{"@id":WEB}}
+    nodes=[organization(),website,page]
+    if node:
+        node=dict(node);node.pop("@context",None)
+        node.setdefault("@id",SITE+path+"#entity")
+        if node.get("@type")=="WebPage":page.update({k:v for k,v in node.items() if k not in ("@id","@type")})
+        else:
+            page["mainEntity"]={"@id":node["@id"]};nodes.append(node)
+    if crumbs:
+        bc={"@type":"BreadcrumbList","@id":SITE+path+"#breadcrumbs","itemListElement":[{"@type":"ListItem","position":i,"name":t,"item":SITE+p} for i,(t,p) in enumerate(crumbs,1)]}
+        page["breadcrumb"]={"@id":bc["@id"]};nodes.append(bc)
+    return {"@context":"https://schema.org","@graph":nodes}
+def breadcrumb_html(crumbs):
+    return '<nav class="breadcrumbs" aria-label="Breadcrumb">'+ ' / '.join('<a href="'+e(p)+'">'+e(t)+'</a>' if i<len(crumbs)-1 else '<span aria-current="page">'+e(t)+'</span>' for i,(t,p) in enumerate(crumbs))+'</nav>'
+def record_node(r,path):
+    from content import SECTIONS
+    typ="Organization" if r["kind"] in ("suppliers","manufacturers","buyers") else ("Brand" if r["kind"]=="brands" else ("DefinedTerm" if r["kind"] in ("ingredients","chemicals") else "WebPage"))
+    node={"@type":typ,"name":r["title"],"description":r["summary"],"identifier":"FP-"+str(r["id"])}
+    if typ=="WebPage":
+        node.update({"dateModified":r["updated_at"].isoformat(),"citation":r["source_url"]})
+    return node
+def pagination(path,page,q,country,has_rows):
+    args={}
+    if q:args["q"]=q
+    if country:args["country"]=country
+    if page>1:args["page"]=page
+    canonical=path+("?" + urlencode(args) if args else "")
+    return canonical,not has_rows or path=="/search" or bool(q or country)
+def robots():
+    rules="Allow: /\nDisallow: /admin\nDisallow: /exchange\nDisallow: /submit\nDisallow: /healthz\n"
+    # Search discovery and training preferences are separate. Default training opt-out.
+    text="User-agent: *\n"+rules+"\nUser-agent: OAI-SearchBot\n"+rules+"\n"
+    if os.getenv("FP_ALLOW_TRAINING")!="1":text+="\nUser-agent: GPTBot\nDisallow: /\n"
+    return text+"\nSitemap: "+SITE+"/sitemap.xml\n"
+def meta(title,description,path,noindex):
+    return '<meta property="og:type" content="website"><meta property="og:site_name" content="Fragrancepedia"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(description[:160])+'"><meta property="og:url" content="'+e(SITE+path)+'"><meta name="twitter:card" content="summary"><link rel="alternate" type="application/rss+xml" title="Fragrancepedia updates" href="/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+def indexnow_key():
+    k=os.getenv("FP_INDEXNOW_KEY","")
+    return k if re.fullmatch("[A-Za-z0-9-]{8,128}",k) else ""
+def get(h,p,a):
+    if p=="/favicon.svg":
+        h.reply(200,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#153f36"/><circle cx="32" cy="32" r="24" fill="none" stroke="#e7d6a8" stroke-width="2"/><path d="M32 12C22 28 20 33 20 40a12 12 0 0 0 24 0c0-7-2-12-12-28Z" fill="#e7d6a8"/></svg>',"image/svg+xml");return True
+    key=indexnow_key()
+    if key and p=="/"+key+".txt":h.reply(200,key,"text/plain");return True
+    if p=="/feed.xml":
+        from server import db
+        from email.utils import format_datetime
+        with db() as c:rows=c.execute("SELECT kind,slug,title,summary,updated_at FROM records WHERE status='published' ORDER BY updated_at DESC,id DESC LIMIT 50").fetchall()
+        items="".join("<item><title>"+e(r["title"])+"</title><link>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</link><guid>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</guid><description>"+e(r["summary"])+"</description><pubDate>"+e(format_datetime(r["updated_at"]))+"</pubDate></item>" for r in rows)
+        h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Fragrancepedia updates</title><link>'+e(SITE+"/")+'</link><description>Reviewed public records</description>'+items+'</channel></rss>',"application/rss+xml");return True
+    if p=="/.well-known/fragrancepedia.json":
+        h.reply(200,json_safe({"name":"Fragrancepedia","website":SITE,"openapi":SITE+"/openapi.json","mcp":{"url":SITE+"/api/mcp","status":"experimental read-only"},"sitemap":SITE+"/sitemap.xml","feed":SITE+"/feed.xml","editorialPolicy":SITE+"/editorial","referenceLibrary":SITE+"/guides","disclosure":SITE+"/transparency"}),"application/json");return True
+    if p=="/webmcp.js":
+        with open("webmcp.js") as f:h.reply(200,f.read(),"application/javascript; charset=utf-8")
+        return True
+    return False

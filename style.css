@@ -2,3 +2,5 @@
 
 /* Editorial forms and data displays */
 form>label{display:block;margin:12px 0}textarea,select{width:100%;font:inherit;padding:12px;border:1px solid #a9bcb3;border-radius:7px;background:white;color:#203c34}input[type=checkbox]{width:auto}form:not(.filter){max-width:780px}dt{font-weight:700}dd{margin:0 0 14px;overflow-wrap:anywhere}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+.skip-link{position:absolute;left:1rem;top:-100px;background:#fff;color:#153f36;padding:12px;z-index:10}.skip-link:focus{top:1rem}.breadcrumbs{font-size:.88rem;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}.reference-body{max-width:78ch}.reference-body h2{font:600 25px Georgia,serif;margin-top:30px}.reference-body li{margin:8px 0}

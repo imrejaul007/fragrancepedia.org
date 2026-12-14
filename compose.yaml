@@ -25,6 +25,8 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?set a strong secret}
       FP_RUNTIME_PASSWORD: ${FP_RUNTIME_PASSWORD:?set a separate runtime secret}
       FP_GOVERNANCE_ENABLED: ${FP_GOVERNANCE_ENABLED:-0}
+      FP_INDEXNOW_KEY: ${FP_INDEXNOW_KEY:-}
+      FP_INDEXNOW_ENABLED: ${FP_INDEXNOW_ENABLED:-0}
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +39,8 @@ services:
       PGPASSWORD: ${FP_RUNTIME_PASSWORD:?set a separate runtime secret}
       SITE_URL: https://fragrancepedia.org
       FP_ADMIN_ENABLED: ${FP_ADMIN_ENABLED:-0}
+      FP_ALLOW_TRAINING: ${FP_ALLOW_TRAINING:-0}
+      FP_WEBMCP_ENABLED: ${FP_WEBMCP_ENABLED:-0}
       FP_EXCHANGE_ENABLED: ${FP_EXCHANGE_ENABLED:-0}
       FP_SUBMISSIONS_ENABLED: ${FP_SUBMISSIONS_ENABLED:-0}
       FP_CONTACT_EMAIL: ${FP_CONTACT_EMAIL:-}
