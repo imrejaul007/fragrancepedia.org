@@ -1,6 +1,6 @@
 {
   "as_of": "2026-12-14",
-  "method": "Market terminology observed in public commercial pages; query phrases are editorial candidates, not observed user searches or measured keyword volumes. Sources are not endorsements.",
+  "method": "Commercial source pages illustrate supplier terminology or destination coverage; query phrases are editorial candidates, not observed user searches or measured keyword volumes. Sources are not endorsements. Exporter coverage does not establish local supply or local demand.",
   "countries": [
     {
       "code": "us",
@@ -188,6 +188,125 @@
       "question": "Can I obtain a small sample and a written delivered quote for larger production quantities?",
       "source": "https://tppsaromatic.com.au/",
       "source_title": "TPPS Aromatic wholesale FAQ"
+    },
+    {
+      "code": "sa",
+      "country": "Saudi Arabia",
+      "currency": "SAR",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية مركزة بالجملة",
+        "مستلزمات صناعة العطور جدة",
+        "زيوت عطرية الرياض",
+        "زيوت للشموع والصابون",
+        "سعر كيلو الزيت العطري"
+      ],
+      "advice": "Separate fine-fragrance concentrates from diffuser and incense oils. Ask whether stock is held in the Kingdom, and request documentation for the intended use and a delivered quotation.",
+      "question": "Can you supply a repeatable production batch with local delivery and applicable product documentation?",
+      "source": "https://sa.linkedin.com/company/perfumestime",
+      "source_title": "Saudi wholesaler public company profile"
+    },
+    {
+      "code": "kw",
+      "country": "Kuwait",
+      "currency": "KWD",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة الكويت",
+        "دهن عود بالجملة الكويت",
+        "مخلطات عطرية مركزة",
+        "مستلزمات صناعة العطور الكويت",
+        "سعر كيلو زيت العطر"
+      ],
+      "advice": "For oud and mukhallat sourcing, distinguish natural agarwood distillates from compounded accords. Ask for origin evidence, batch sample and delivered cost in KWD.",
+      "question": "Is the material a natural distillate or a fragrance composition, and where is it dispatched?",
+      "source": "https://www.baytaloudbkk.com/wholesale-enquire",
+      "source_title": "Exporter wholesale programme naming Kuwait"
+    },
+    {
+      "code": "qa",
+      "country": "Qatar",
+      "currency": "QAR",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة قطر",
+        "زيوت عطرية مركزة الدوحة",
+        "مستلزمات صناعة العطور قطر",
+        "دهن عود بالجملة قطر",
+        "زيوت بخور بالجملة"
+      ],
+      "advice": "Compare locally available stock with imported concentrates. For a Doha retail or manufacturing business, ask about repeat supply, shipping restrictions and sample delivery before placing a bulk order.",
+      "question": "Can you quote samples and repeat orders separately, including delivery to Qatar?",
+      "source": "https://www.baytaloudbkk.com/wholesale-enquire",
+      "source_title": "Exporter wholesale programme naming Qatar"
+    },
+    {
+      "code": "om",
+      "country": "Oman",
+      "currency": "OMR",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة عمان",
+        "مستلزمات صناعة العطور مسقط",
+        "دهن عود بالجملة عمان",
+        "زيوت البخور",
+        "زيوت عطرية مركزة مسقط"
+      ],
+      "advice": "Distinguish frankincense essential oil, oud distillate and compounded incense fragrance. Ask for botanical identity and extraction method for natural materials, and intended-use documentation for blends.",
+      "question": "What evidence identifies the natural material or compounded fragrance, and what is the delivered cost in Oman?",
+      "source": "https://www.baytaloudbkk.com/wholesale-enquire",
+      "source_title": "Exporter wholesale programme naming Oman"
+    },
+    {
+      "code": "bh",
+      "country": "Bahrain",
+      "currency": "BHD",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة البحرين",
+        "زيوت عطرية مركزة المنامة",
+        "مستلزمات صناعة العطور البحرين",
+        "زيوت الشموع بالجملة",
+        "زيوت أجهزة التعطير"
+      ],
+      "advice": "For small production runs, compare mixed-scent minimums with minimums per fragrance. Ask whether the supplier dispatches from Bahrain or another GCC country and which charges are excluded.",
+      "question": "Can I combine several scents in one shipment and obtain a written landed-cost estimate?",
+      "source": "https://sa.linkedin.com/company/perfumestime",
+      "source_title": "Saudi wholesaler profile naming Bahrain as destination"
+    },
+    {
+      "code": "pk",
+      "country": "Pakistan",
+      "currency": "PKR",
+      "language": "ur",
+      "queries": [
+        "عطر ہول سیل",
+        "پرفیوم آئل ہول سیل",
+        "perfume oil price per kg Pakistan",
+        "attar wholesale Karachi",
+        "perfume making supplies Pakistan"
+      ],
+      "advice": "Compare attar resale oils with concentrates intended for spray perfumes. Local sellers advertise sample and kilogram packs; request batch continuity and compare mass-based pricing, payment terms and freight.",
+      "question": "Can I test a 100 ml sample before buying a kilogram of the same composition?",
+      "source": "https://oudalaziz.pk/pages/wholesale",
+      "source_title": "Pakistan wholesale supplier page"
+    },
+    {
+      "code": "bd",
+      "country": "Bangladesh",
+      "currency": "BDT",
+      "language": "bn",
+      "queries": [
+        "আতর পাইকারি",
+        "পারফিউম অয়েল পাইকারি",
+        "attar wholesale Bangladesh",
+        "perfume oil supplier Dhaka",
+        "perfume making supplies Bangladesh"
+      ],
+      "advice": "Compare local attar wholesalers with exporters targeting Bangladesh. Ask for the actual dispatch country, sample availability and landed cost in taka; an export landing page is not evidence of domestic stock.",
+      "question": "Can you confirm whether the order ships from Bangladesh or abroad and quote the complete delivered cost?",
+      "source": "https://oudalaziz.pk/pages/wholesale",
+      "source_title": "Pakistan exporter page naming Bangladesh"
     }
   ]
 }

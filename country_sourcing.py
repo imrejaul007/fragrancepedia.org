@@ -15,9 +15,11 @@ def get(h,p,a):
         result = [COUNTRIES[code]] if code else list(COUNTRIES.values())
         h.reply(200,json_safe({"as_of":DATA["as_of"],"method":DATA["method"],"countries":[dict(r,url=SITE+ROOT+"/"+r["code"]) for r in result]}),"application/json");return True
     if p == ROOT:
-        tiles = "".join('<article class="tile"><h2><a href="'+ROOT+'/'+e(code)+'">'+e(r["country"])+'</a></h2><p>'+e(r["queries"][0])+'</p><p>'+e(r["advice"])+'</p></article>' for code,r in sorted(COUNTRIES.items(),key=lambda x:x[1]["country"]))
-        body = '<h1>Where to source fragrance oils by country</h1><p>Choose a market to learn its trade terminology, prepare supplier inquiries and compare purchasing conditions. These are editorial research guides, not verified supplier rankings.</p><div class="grid">'+tiles+'</div><p><a href="/country-directory">Reviewed country directory</a> · <a href="/api/v1/sourcing">Machine-readable research</a></p>'
-        h.reply(200,shell("Fragrance oil sourcing by country","Country-specific wholesale fragrance oil buying guidance, search terminology and supplier inquiry checklists.",p,body,crumbs=[("Home","/"),("Sourcing",p)]));return True
+        query = a.get("q",[""])[0][:100].strip().casefold()
+        matches = {k:r for k,r in COUNTRIES.items() if not query or query in (r["country"]+" "+k+" "+" ".join(r["queries"])).casefold()}
+        tiles = "".join('<article class="tile"><h2><a href="'+ROOT+'/'+e(code)+'">'+e(r["country"])+'</a></h2><p>'+e(r["queries"][0])+'</p><p>'+e(r["advice"])+'</p></article>' for code,r in sorted(matches.items(),key=lambda x:x[1]["country"]))
+        body = '<h1>Where to source fragrance oils by country</h1><p>Choose a market to learn its trade terminology, prepare supplier inquiries and compare purchasing conditions. These are editorial research guides, not verified supplier rankings.</p><form method="get" action="/sourcing"><label>Find a country or search term <input name="q" maxlength="100" value="'+e(query)+'"></label><button>Search</button></form><div class="grid">'+(tiles or "<p>No matching country guide yet.</p>")+'</div><p><a href="/country-directory">Reviewed country directory</a> · <a href="/api/v1/sourcing">Machine-readable research</a></p>'
+        h.reply(200,shell("Fragrance oil sourcing by country","Country-specific wholesale fragrance oil buying guidance, search terminology and supplier inquiry checklists.",p,body,noindex=bool(query),crumbs=[("Home","/"),("Sourcing",p)]));return True
     if not p.startswith(ROOT+"/"):return False
     code = p[len(ROOT)+1:]
     r = COUNTRIES.get(code)

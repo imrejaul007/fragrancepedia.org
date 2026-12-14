@@ -6,7 +6,7 @@ class Handler:
         self.status,self.body,self.content_type=status,body,content_type
 class CountrySourcingTests(unittest.TestCase):
     def test_pages(self):
-        self.assertEqual(len(COUNTRIES),11)
+        self.assertEqual(len(COUNTRIES),18)
         for path in sitemap_paths():
             h=Handler()
             self.assertTrue(get(h,path,{}))
@@ -20,6 +20,11 @@ class CountrySourcingTests(unittest.TestCase):
         self.assertEqual(r["countries"][0]["country"],"Indonesia")
         self.assertIn("not observed user searches",r["method"])
         self.assertEqual(len(r["countries"][0]["queries"]),5)
+    def test_filter(self):
+        h=Handler();get(h,"/sourcing",{"q":["Pakistan"]})
+        self.assertIn("/sourcing/pk",h.body)
+        self.assertNotIn("/sourcing/us",h.body)
+        self.assertIn("noindex,follow",h.body)
     def test_invalid(self):
         for path,a in [("/sourcing/no-such-country",{}),("/api/v1/sourcing",{"country":["zz"]})]:
             h=Handler();get(h,path,a);self.assertEqual(h.status,404)
