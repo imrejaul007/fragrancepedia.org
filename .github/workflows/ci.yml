@@ -26,6 +26,7 @@ jobs:
           python tests/editorial_integration.py
           python tests/exchange_integration.py
           python tests/localization_integration.py
+          python tests/data_integration.py
       - if: failure()
         run: docker compose logs --no-color --tail=100 app db
       - if: always()

@@ -1,0 +1,5 @@
+# Private evidence archive
+Operator-only archive supports PDF, PNG and JPEG up to 10 MB with SHA-256, rights and retention metadata. Application database role has no SELECT permission. No HTTP download or upload routes. Before production use: enable encrypted storage and encrypted backups, secure operator access, file malware scanning, legal/privacy review and documented access/erasure process. Archive does not verify a file's truth or authenticity. Do not put evidence files in Git.
+Use migration service with read-only mounted input: python evidence_vault.py put /secure/file.pdf --title TITLE --rights BASIS --until YYYY-MM-DD --slug OPTIONAL_RECORD --actor NAME.
+Export via controlled terminal: python evidence_vault.py get ID /secure-output/new-file.pdf --actor NAME (exclusive create, 0600 mode). Log retrieval, control output access and delete temporary copies.
+Retention: python evidence_vault.py purge-expired --actor NAME --confirm. Run only after retention review and legal-hold checks; backup retention must be managed separately. No automatic deletion schedule configured.
