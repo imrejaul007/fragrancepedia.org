@@ -58,9 +58,14 @@ def reviewed_rows(payload):
 def approve(batch,reviewer,methodology,rights):
     if not all(x.strip() for x in (reviewer,methodology,rights)):raise ValueError("Named review, methodology and reuse rights required")
     with db() as c:
-        r=c.execute("SELECT payload,operator FROM data_import_batches WHERE id=%s AND provider='un-comtrade'",(batch,)).fetchone()
+        r=c.execute("SELECT payload,operator,source_url FROM data_import_batches WHERE id=%s AND provider='un-comtrade'",(batch,)).fetchone()
         if not r or r["operator"].strip().casefold()==reviewer.strip().casefold():raise ValueError("Separate reviewer required")
-        rows=reviewed_rows(r["payload"])
+        if "scope" in r["payload"]:
+            from trade_pilot import inspect_snapshot
+            eligible, _ = inspect_snapshot(r["source_url"], r["payload"])
+            rows = reviewed_rows({"data": eligible})
+        else:
+            rows=reviewed_rows(r["payload"])
         if not rows:raise ValueError("No eligible records")
         for x in rows:c.execute("""INSERT INTO trade_indicators(batch_id,reporter_code,reporter_iso,year,classification,commodity_code,flow,value_usd,net_weight_kg,is_reported,is_aggregate,reviewer,methodology,rights_note) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",(batch,*x,reviewer,methodology,rights))
 def public_trade():
