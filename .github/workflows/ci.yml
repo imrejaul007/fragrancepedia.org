@@ -31,8 +31,8 @@ jobs:
           python tests/localization_integration.py
           python tests/data_integration.py
           python tests/catalogue_integration.py
-          docker compose run --rm -T migrate python tests/profile_claims_integration.py
-          docker compose run --rm -T migrate python tests/research_registry_integration.py
+          docker compose run --rm -T -e PYTHONPATH=/app migrate python tests/profile_claims_integration.py
+          docker compose run --rm -T -e PYTHONPATH=/app migrate python tests/research_registry_integration.py
           docker compose run --rm -T migrate python scripts/verify_database.py
       - if: failure()
         run: docker compose logs --no-color --tail=100 app db
