@@ -391,3 +391,6 @@ GUIDE_DATA = {
     ]
   }
 }
+
+from application_guides import APPLICATION_GUIDES
+GUIDE_DATA.update(APPLICATION_GUIDES)

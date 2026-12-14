@@ -7,3 +7,5 @@ Discovery release: public educational reference library (12 guides), explicit or
 Catalogue release: reviewed fragrance mixture profiles, laboratory/equipment/packaging directories, application and family filters, MCP catalogue search and isolated VPS database provisioning script. Actual data imports and authenticated Hostinger execution remain required.
 
 Starter evidence: 12 additional source-linked editorial and company drafts; idempotent sequential starter import, no automatic publication. No live dataset coverage claims.
+
+Application authority phase: 12 additional source-linked guides (24 total), search/API/MCP discoverability inherited from reference library; non-destructive directory quality review and duplicate candidate report. Actual company data and independent review remain required.
