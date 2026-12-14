@@ -1,0 +1,160 @@
+[
+  {
+    "slug": "givaudan-fragrance-beauty",
+    "kind": "manufacturers",
+    "title": "Givaudan — Fragrance & Beauty",
+    "summary": "Givaudan describes activities in fine fragrances, consumer products and fragrance ingredients.",
+    "body": "Company-published description, not an independently tested supplier endorsement. Before publication, verify the legal entity, manufacturing sites, relevant business model, procurement channel and product-specific capabilities. No MOQ, current stock, price, independent quality score or shipping promise has been established.",
+    "source_url": "https://www.givaudan.com/fragrance-beauty",
+    "source_title": "Official company fragrance business page",
+    "public_data": {
+      "website": "https://www.givaudan.com",
+      "applications": "fine fragrance, consumer products",
+      "limitations": "Company-published activity only. Manufacturing origin and commercial terms not verified."
+    }
+  },
+  {
+    "slug": "dsm-firmenich-perfumery",
+    "kind": "manufacturers",
+    "title": "dsm-firmenich — Perfumery & Beauty",
+    "summary": "The company's perfumery division describes fragrance creation, consumer applications and fragrance ingredients.",
+    "body": "Company-published description, not an independently tested supplier endorsement. Before publication, verify the legal entity, manufacturing sites, relevant business model, procurement channel and product-specific capabilities. No MOQ, current stock, price, independent quality score or shipping promise has been established.",
+    "source_url": "https://www.dsm-firmenich.com/en/businesses/perfumery-beauty.html",
+    "source_title": "Official company fragrance business page",
+    "public_data": {
+      "website": "https://www.dsm-firmenich.com",
+      "applications": "fine fragrance, consumer products",
+      "limitations": "Company-published activity only. Manufacturing origin and commercial terms not verified."
+    }
+  },
+  {
+    "slug": "iff-scent",
+    "kind": "manufacturers",
+    "title": "IFF — Scent",
+    "summary": "IFF's Scent business describes fine fragrance, home care, fabric care, beauty care and fragrance ingredients.",
+    "body": "Company-published description, not an independently tested supplier endorsement. Before publication, verify the legal entity, manufacturing sites, relevant business model, procurement channel and product-specific capabilities. No MOQ, current stock, price, independent quality score or shipping promise has been established.",
+    "source_url": "https://www.iff.com/scent/",
+    "source_title": "Official company fragrance business page",
+    "public_data": {
+      "website": "https://www.iff.com",
+      "applications": "fine fragrance, home care, fabric care, beauty care",
+      "limitations": "Company-published activity only. Manufacturing origin and commercial terms not verified."
+    }
+  },
+  {
+    "slug": "takasago-fragrances",
+    "kind": "manufacturers",
+    "title": "Takasago — Fragrances",
+    "summary": "Takasago describes fine and consumer fragrance creation.",
+    "body": "Company-published description, not an independently tested supplier endorsement. Before publication, verify the legal entity, manufacturing sites, relevant business model, procurement channel and product-specific capabilities. No MOQ, current stock, price, independent quality score or shipping promise has been established.",
+    "source_url": "https://www.takasago.com/en/fragrances",
+    "source_title": "Official company fragrance business page",
+    "public_data": {
+      "website": "https://www.takasago.com",
+      "applications": "fine fragrance, consumer products",
+      "limitations": "Company-published activity only. Manufacturing origin and commercial terms not verified."
+    }
+  },
+  {
+    "slug": "mane-fragrance-creation",
+    "kind": "manufacturers",
+    "title": "MANE — Fragrance creation",
+    "summary": "MANE showcases fragrance creations for perfumery.",
+    "body": "Company-published description, not an independently tested supplier endorsement. Before publication, verify the legal entity, manufacturing sites, relevant business model, procurement channel and product-specific capabilities. No MOQ, current stock, price, independent quality score or shipping promise has been established.",
+    "source_url": "https://www.mane.com/our-creations",
+    "source_title": "Official company fragrance business page",
+    "public_data": {
+      "website": "https://www.mane.com",
+      "applications": "fine fragrance",
+      "limitations": "Company-published activity only. Manufacturing origin and commercial terms not verified."
+    }
+  },
+  {
+    "slug": "us-fda-fragrance-cosmetics",
+    "kind": "regulations",
+    "title": "United States: FDA fragrance ingredients in cosmetics",
+    "summary": "Official FDA reference for fragrance ingredients in cosmetic products.",
+    "body": "Review product classification, current labeling rules, ingredient declarations, safety obligations and any applicable federal or state requirements. Do not apply cosmetic rules automatically to candles or industrial mixtures.",
+    "source_url": "https://www.fda.gov/cosmetics/cosmetic-ingredients/fragrances-cosmetics",
+    "source_title": "Official source reference",
+    "country_code": "US",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "us-fda-cosmetic-allergens",
+    "kind": "regulations",
+    "title": "United States: FDA cosmetic allergen reference",
+    "summary": "FDA provides information about allergens associated with cosmetic products.",
+    "body": "Use the current FDA reference to identify relevant safety questions. Do not treat a historical allergen list as the complete present-day legal labeling requirements for every jurisdiction.",
+    "source_url": "https://www.fda.gov/cosmetics/cosmetic-ingredients/allergens-cosmetics",
+    "source_title": "Official source reference",
+    "country_code": "US",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "gb-cosmetic-market-guidance",
+    "kind": "regulations",
+    "title": "Great Britain: cosmetic market requirements",
+    "summary": "Official government guidance for making cosmetics available in England, Scotland and Wales.",
+    "body": "Review responsible-person, safety-assessment, product-information, labeling and notification obligations for the actual finished cosmetic. Northern Ireland has a separate regime; do not assume this guidance applies there.",
+    "source_url": "https://www.gov.uk/guidance/making-cosmetic-products-available-to-consumers-in-great-britain",
+    "source_title": "Official source reference",
+    "country_code": "GB",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "india-cosmetics-rules",
+    "kind": "regulations",
+    "title": "India: Cosmetics Rules reference",
+    "summary": "The CDSCO provides official access to India's Cosmetics Rules, 2020.",
+    "body": "Review the current rules and amendments for the relevant finished product, manufacturing or importing role and licensing obligations. Product-specific legal advice and current official notices are necessary.",
+    "source_url": "https://cdsco.gov.in/opencms/opencms/en/Acts-and-rules/Cosmetics-Rules/",
+    "source_title": "Official source reference",
+    "country_code": "IN",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "eu-cosing-reference",
+    "kind": "regulations",
+    "title": "EU: cosmetic ingredient database",
+    "summary": "CosIng is the European Commission's information database on cosmetic ingredients and substances.",
+    "body": "Use CosIng for ingredient identity and context. Database inclusion does not establish legal authorization; consult the applicable consolidated Cosmetics Regulation and annexes.",
+    "source_url": "https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en",
+    "source_title": "Official source reference",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "ifra-ingredient-inventory-reference",
+    "kind": "ingredients",
+    "title": "IFRA fragrance and functional ingredient inventory",
+    "summary": "The IFRA Transparency List provides an industry inventory of fragrance and functional ingredients.",
+    "body": "Distinguish odor-related ingredients from ingredients used for functions such as stability or dilution. The inventory is not a list of approved finished mixtures or a complete regulatory safety assessment.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "Official source reference",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  },
+  {
+    "slug": "pubchem-property-retrieval",
+    "kind": "chemicals",
+    "title": "PubChem compound property retrieval",
+    "summary": "PubChem PUG REST provides a programmatic method for retrieving compound properties.",
+    "body": "Record compound identifiers, retrieval dates, source attribution and data rights. Chemical identity or molecular weight alone does not establish fragrance mixture composition, supplier quality or product-specific safe use.",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST.html",
+    "source_title": "Official source reference",
+    "public_data": {
+      "limitations": "Editorial research draft; qualified review required before publication."
+    }
+  }
+]

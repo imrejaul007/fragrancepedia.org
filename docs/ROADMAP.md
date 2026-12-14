@@ -5,3 +5,5 @@ Still required: deployment and independent security review, verified nonprofit r
 Discovery release: public educational reference library (12 guides), explicit organization and entity graph, pagination and crawler fixes, RSS, read-only browser tools behind opt-in, IndexNow queue and API/MCP reference discovery. Actual search performance, external client interoperability, content expert review and live indexing remain unverified.
 
 Catalogue release: reviewed fragrance mixture profiles, laboratory/equipment/packaging directories, application and family filters, MCP catalogue search and isolated VPS database provisioning script. Actual data imports and authenticated Hostinger execution remain required.
+
+Starter evidence: 12 additional source-linked editorial and company drafts; idempotent sequential starter import, no automatic publication. No live dataset coverage claims.
