@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "what-is-fragrance-oil",
+    "kind": "encyclopedia",
+    "title": "What is fragrance oil?",
+    "summary": "A commercial fragrance oil is a mixture designed for an intended odor or application; composition and carrier vary by product.",
+    "body": "Request the mixture identity, application suitability, hazard information and concentration basis. Do not infer skin safety, natural origin or water solubility from the term fragrance oil.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA ingredient overview"
+  },
+  {
+    "slug": "ifra-conformity",
+    "kind": "documentation",
+    "title": "Understanding IFRA conformity certificates",
+    "summary": "A fragrance mixture supplier provides intended-use conformity information.",
+    "body": "A conformity certificate is not a safety assessment or universal approval. Confirm the precise mixture, amendment, use category and finished-product requirements.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance"
+  },
+  {
+    "slug": "ifra-standards-scope",
+    "kind": "regulations",
+    "title": "Scope of the IFRA Standards",
+    "summary": "IFRA Standards are industry risk-management standards; local laws still apply.",
+    "body": "Consult current applicable amendments and qualified safety assessment. Never apply a generic percentage to every mixture or application.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards"
+  },
+  {
+    "slug": "fragrance-ingredient-inventory",
+    "kind": "ingredients",
+    "title": "Fragrance ingredient inventory",
+    "summary": "The IFRA Transparency List describes fragrance and functional ingredients reported in industry use.",
+    "body": "It is not a list of permitted finished products or a guarantee of safety. Review data reuse terms before bulk ingestion.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA Transparency List"
+  },
+  {
+    "slug": "functional-ingredients",
+    "kind": "encyclopedia",
+    "title": "Functional ingredients in fragrance mixtures",
+    "summary": "Ingredients can contribute to odor or to non-odor functions such as stability and dilution.",
+    "body": "Distinguish the role of each material from its hazard profile and suitability for the intended product.",
+    "source_url": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+    "source_title": "IFRA Transparency List"
+  },
+  {
+    "slug": "chemical-source-provenance",
+    "kind": "chemicals",
+    "title": "Chemical records and data provenance",
+    "summary": "Chemical information should be attributed to its originating dataset and contributor.",
+    "body": "A database name or synonym does not prove the composition of a commercial mixture. Confirm identity with the supplier and applicable analytical evidence.",
+    "source_url": "https://pubchem.ncbi.nlm.nih.gov/docs/data-sources",
+    "source_title": "PubChem data sources"
+  },
+  {
+    "slug": "safety-data-sheets",
+    "kind": "documentation",
+    "title": "Reading a Safety Data Sheet",
+    "summary": "A safety data sheet communicates chemical hazards and handling information.",
+    "body": "In the United States OSHA hazard communication guidance describes a 16-section format. Check the jurisdiction, identity and revision date. An SDS does not establish product performance.",
+    "source_url": "https://www.osha.gov/hazcom/",
+    "source_title": "OSHA Hazard Communication"
+  },
+  {
+    "slug": "eu-fragrance-allergen-labelling",
+    "kind": "regulations",
+    "title": "EU fragrance allergen labelling",
+    "summary": "Commission Regulation (EU) 2023/1545 amends cosmetics allergen labelling requirements.",
+    "body": "Use the legal text and consolidated cosmetics regulation to identify applicable restrictions, conditions, dates and exceptions. Seek a qualified regulatory review for the particular product.",
+    "source_url": "https://eur-lex.europa.eu/eli/reg/2023/1545/oj",
+    "source_title": "EUR-Lex Regulation (EU) 2023/1545"
+  },
+  {
+    "slug": "trade-hs-330290",
+    "kind": "market-intelligence",
+    "title": "Interpreting HS 330290 trade statistics",
+    "summary": "HS 330290 includes non-food industrial odoriferous substances and mixtures.",
+    "body": "Do not interpret all trade value under this heading as consumer fragrance oil sales. Report HS revision, reporter, partner, year, units and missing data.",
+    "source_url": "https://unstats.un.org/unsd/classifications/Econ/Detail/EN/32/3302",
+    "source_title": "United Nations Statistics Division classification"
+  },
+  {
+    "slug": "candle-sourcing-checklist",
+    "kind": "applications",
+    "title": "Candle fragrance sourcing checklist",
+    "summary": "Select oils based on evidence for the specific wax system and intended use.",
+    "body": "Request supplier-specific documentation and run controlled compatibility and burn tests before sale. Record wax, wick, vessel, fragrance mass basis and evaluation conditions. No universal load recommendation.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards"
+  },
+  {
+    "slug": "perfume-sourcing-checklist",
+    "kind": "applications",
+    "title": "Fine fragrance sourcing checklist",
+    "summary": "Evaluate fragrance mixtures for intended finished products, including carrier compatibility and relevant safety documents.",
+    "body": "Ask for product-specific technical information, intended-use conformity and actual stability evidence. Avoid unsupported longevity or concentration claims.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance"
+  },
+  {
+    "slug": "laundry-sourcing-checklist",
+    "kind": "applications",
+    "title": "Laundry fragrance sourcing checklist",
+    "summary": "Laundry applications require compatibility and performance evidence for the intended product.",
+    "body": "Request test conditions, fabric type, wash process, dose basis and retention evidence. Assess safety and regulatory obligations separately.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards",
+    "source_title": "IFRA Standards"
+  },
+  {
+    "slug": "diffuser-sourcing-checklist",
+    "kind": "applications",
+    "title": "Diffuser fragrance sourcing checklist",
+    "summary": "Evaluate oils with the intended diffuser base and delivery system.",
+    "body": "Document carrier compatibility, package materials, test conditions and relevant hazard communication. A general fragrance oil label does not establish suitability.",
+    "source_url": "https://www.osha.gov/hazcom/",
+    "source_title": "OSHA Hazard Communication"
+  },
+  {
+    "slug": "supplier-document-checklist",
+    "kind": "encyclopedia",
+    "title": "How to evaluate fragrance oil suppliers",
+    "summary": "Check the identity, commercial terms, documented origin, intended use and appropriate technical evidence.",
+    "body": "Distinguish independently verified evidence from supplier claims; confirm samples and batch-specific records before large orders. Do not rank suppliers from unsupported marketing claims.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance"
+  }
+]

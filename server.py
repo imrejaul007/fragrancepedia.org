@@ -35,7 +35,7 @@ def shell(title,desc,path,body,noindex=False,schema=None):
     nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
     footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
     structured=schema or {"@context":"https://schema.org","@type":"WebSite","name":"Fragrancepedia","url":SITE}
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a></div></footer></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a><a href="/match">Match suppliers</a><a href="/supplier-evaluations">Evaluation methodology</a><a href="/market-data">Market data</a></div></footer></body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
@@ -78,8 +78,19 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /submit\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Evidence-based fragrance oil knowledge initiative.\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/encyclopedia\n","text/plain")
         if p=="/sitemap.xml":
-            with db() as c:rs=c.execute("SELECT kind,slug FROM records WHERE status='published' ORDER BY id LIMIT 45000").fetchall()
-            paths=["/","/developers","/tools","/market-data","/sources","/country-directory"]+["/"+k for k in POLICIES]+["/"+k for k in SECTIONS]+["/"+r["kind"]+"/"+r["slug"] for r in rs]
+            with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
+            paths=["/sitemaps/core.xml"]+["/sitemaps/records-"+str(x["chunk"])+".xml" for x in chunks]
+            return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<sitemap><loc>"+e(SITE+x)+"</loc></sitemap>" for x in paths)+"</sitemapindex>","application/xml")
+        if p=="/sitemaps/core.xml" or re.fullmatch(r"/sitemaps/records-[0-9]{1,12}\.xml",p):
+            with db() as c:
+                if p=="/sitemaps/core.xml":
+                    kinds=c.execute("SELECT DISTINCT kind FROM records WHERE status='published'").fetchall()
+                    countries=c.execute("SELECT DISTINCT country_code FROM records WHERE status='published' AND country_code IS NOT NULL").fetchall()
+                    paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations"]+["/"+k for k in POLICIES]+["/"+x["kind"] for x in kinds]+["/country-directory/"+x["country_code"].lower() for x in countries]
+                else:
+                    n=int(p.split("-")[-1].split(".")[0])
+                    rs=c.execute("SELECT kind,slug FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
+                    paths=["/"+r["kind"]+"/"+r["slug"] for r in rs]
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
         if p=="/":return self.reply(200,homepage())
         if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))

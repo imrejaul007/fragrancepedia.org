@@ -47,6 +47,11 @@ def profile_extras(id):
     html=profile_data(x["public_data"] if x else {})
     if refs:html+='<h2>Claim-level sources</h2>'+''.join('<p><a href="'+e(r["url"])+'">'+e(r["title"])+'</a> — '+e(r["claim"])+' <small>'+e(r["publisher"] or "")+' · '+e(r["accessed_at"])+'</small></p>' for r in refs)
     if related:html+='<h2>Related records</h2>'+''.join('<p>'+e(r["relation"])+' → <a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></p>' for r in related)
+    from reputation import reviews
+    with db() as c:identity=c.execute("SELECT slug FROM records WHERE id=%s AND status='published'",(id,)).fetchone()
+    if identity:
+        rr=reviews(identity["slug"])
+        if rr:html+='<h2>Moderated customer experiences</h2>'+''.join('<article class="tile"><h3>'+e(x["public_alias"])+' · '+e(x["rating"])+'/5</h3><p>'+e(x["experience"])+'</p><p>'+e(x["verification"])+' · '+e(x["conflict_disclosure"])+'</p></article>' for x in rr)
     if docs:html+='<h2>Reviewed document metadata</h2>'+''.join('<p>'+e(d["document_type"])+' · '+e(d["issuer"])+' · '+e(d["verification"])+'</p>' for d in docs)
     return html
 def get_record(kind,slug):
@@ -61,7 +66,7 @@ def matching(application,country):
         return c.execute("""SELECT id,kind,slug,title,summary,country_code,source_url,source_title,evidence_status,public_data->>'applications' AS applications FROM records WHERE status='published' AND kind IN ('suppliers','manufacturers') AND (%s='' OR EXISTS (SELECT 1 FROM regexp_split_to_table(lower(coalesce(public_data->>'applications','')), '\\s*[,;]\\s*') AS apps(value) WHERE trim(value)=lower(%s))) AND (%s='' OR country_code=%s OR EXISTS (SELECT 1 FROM regexp_split_to_table(upper(coalesce(public_data->>'export_markets','')), '\\s*[,;]\\s*') AS markets(value) WHERE trim(value)=%s)) ORDER BY title,id LIMIT 50""",(application,application,country,country,country)).fetchall()
 def observations():
     with db() as c:
-        return c.execute("""SELECT country_code,application,terms,count(*) AS observations,count(DISTINCT lower(source_organization)) AS sources,round(avg(price_usd_per_kg),2) AS mean_usd_per_kg,min(price_usd_per_kg) AS low,max(price_usd_per_kg) AS high,min(observed_on) AS period_start,max(observed_on) AS period_end FROM market_observations WHERE reviewed_at IS NOT NULL AND public_permission AND observed_on BETWEEN CURRENT_DATE-90 AND CURRENT_DATE GROUP BY country_code,application,terms HAVING count(DISTINCT lower(source_organization))>=3 ORDER BY country_code,application,terms LIMIT 200""").fetchall()
+        return c.execute("""SELECT country_code,application,terms,count(*) AS observations,count(DISTINCT lower(source_organization)) AS sources,jsonb_agg(DISTINCT jsonb_build_object('url',source_url,'title',source_title)) AS sources_cited,round(avg(price_usd_per_kg),2) AS mean_usd_per_kg,min(price_usd_per_kg) AS low,max(price_usd_per_kg) AS high,min(observed_on) AS period_start,max(observed_on) AS period_end FROM market_observations WHERE reviewed_at IS NOT NULL AND public_permission AND observed_on BETWEEN CURRENT_DATE-90 AND CURRENT_DATE GROUP BY country_code,application,terms HAVING count(DISTINCT lower(source_organization))>=3 ORDER BY country_code,application,terms LIMIT 200""").fetchall()
 def calculate(mode,mass,pct,price=0):
     if not all(math.isfinite(x) for x in (mass,pct,price)) or not 0<mass<=1e9 or not 0<=pct<=100 or not 0<=price<=1e9:raise ValueError("Enter valid positive mass and percentage between 0 and 100")
     if mode=="finished":fr=mass*pct/100;base=mass-fr
@@ -102,6 +107,18 @@ def admin_page(h,a):
     return page(h,"Editorial administration",body,"/admin",True)
 def get_extra(h,p,a):
     if p=="/admin":return admin_page(h,a)
+    if p=="/supplier-evaluations":
+        from reputation import rankings,WEIGHTS,VERSION
+        group=one(a,"group")[:100];rs=rankings(group)
+        body='<h1>Supplier evaluation methodology</h1><p>Proposed version '+e(VERSION)+'. Compare only a defined group with all criteria evidenced. No ranking without independent governance and at least three assessed suppliers.</p>'+profile_data({})+'<dl>'+''.join('<dt>'+e(k.replace("_"," "))+'</dt><dd>'+str(w)+' / 100</dd>' for k,w in WEIGHTS.items())+'</dl><form method="get">'+field("group",group)+'<button>Compare</button></form>'
+        body+=''.join('<article class="tile"><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a> · '+e(r["score"])+'/100</h2><p>'+e(r["conflict_disclosure"])+'</p><details><summary>Criteria and evidence</summary>'+''.join('<p>'+e(k)+': '+e(v)+' · '+' '.join('<a href="'+e(u)+'">Source</a>' for u in r["evidence"][k])+'</p>' for k,v in r["criteria"].items())+'</details></article>' for r in rs) or '<p>No eligible comparison published.</p>'
+        return page(h,"Supplier evaluation methodology",body,p,bool(group))
+    if p=="/api/v1/rankings":
+        from reputation import rankings
+        return api(h,{"group":one(a,"group")[:100],"assessments":rankings(one(a,"group")[:100])})
+    if p=="/api/v1/reviews":
+        from reputation import reviews
+        return api(h,{"reviews":reviews(one(a,"supplier")[:160])})
     if p.startswith("/admin/"):h.reply(404,"Not found","text/plain");return True
     if p=="/submit":
         if not enabled():return page(h,"Contribute","<h1>Contribute to Fragrancepedia</h1><p>Submissions are not yet enabled. We are establishing the official contact and moderation processes.</p>",p,True)
@@ -116,6 +133,7 @@ def get_extra(h,p,a):
         rs=listing(country=code)
         body='<h1>Fragrance oils in '+e(name)+'</h1><p>Reviewed local records and sourcing resources. Country code '+code+'.</p><p class="actions"><a href="/suppliers?country='+code+'">Suppliers</a><a href="/buyers?country='+code+'">Buyers</a><a href="/manufacturers?country='+code+'">Manufacturers</a><a href="/regulations?country='+code+'">Regulations</a></p><div class="grid">'+cards(rs[:24])+'</div>'
         return page(h,"Fragrance oils in "+name,body,p,not rs)
+    if p=="/api/v1/buyers":return api(h,{"buyers":listing("buyers",one(a,"q")[:150],one(a,"country").upper()[:2])[:24]})
     if p=="/match":
         app=one(a,"application")[:100].strip();country=one(a,"country").upper()[:2];rs=matching(app,country) if app or country else []
         body='<h1>Find a supplier</h1><p>Exact application and market matching from reviewed company profiles. Not a ranking or guarantee of availability.</p><form method="get" class="filter">'+field("application",app)+field("country",country)+'<button>Find</button></form><div class="grid">'+cards(rs)+'</div><p><a href="/submit">Submit private sourcing request</a></p>'

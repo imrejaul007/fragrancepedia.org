@@ -9,6 +9,17 @@ TOOLS=[
  {"name":"get_record","description":"Retrieve a published record with source attribution and public profile data.","inputSchema":{"type":"object","properties":{"kind":{"type":"string","enum":list(SECTIONS)},"slug":STR},"required":["kind","slug"],"additionalProperties":False}},
  {"name":"get_market_observations","description":"Get aggregated reviewed wholesale observations, not fabricated market estimates.","inputSchema":{"type":"object","properties":{},"additionalProperties":False}}
 ]
+for name,desc,kind in [
+    ("find_fragrance_buyers","Find explicitly opted-in published buyer profiles.","buyers"),
+    ("get_ingredient_profiles","Search reviewed fragrance ingredient records.","ingredients"),
+    ("get_research_evidence","Search source-reviewed research, not unpublished studies.","research"),
+    ("lookup_regulations","Search reviewed regulatory records; not legal advice.","regulations"),
+    ("get_documentation","Search reviewed technical documentation records.","documentation")]:
+    TOOLS.append({"name":name,"description":desc,"inputSchema":{"type":"object","properties":{"q":STR,"country":STR},"additionalProperties":False}})
+TOOLS.extend([
+ {"name":"get_supplier_evaluations","description":"Get published evidence-based comparisons, if governance gate permits.","inputSchema":{"type":"object","properties":{"group":STR},"required":["group"],"additionalProperties":False}},
+ {"name":"get_customer_experiences","description":"Retrieve moderated public reviews without private customer details.","inputSchema":{"type":"object","properties":{"supplier":STR},"required":["supplier"],"additionalProperties":False}}
+])
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -39,6 +50,15 @@ def handle(h,msg):
         if args.get("kind") not in SECTIONS or not args.get("slug"):return err(-32602,"Missing record identity")
         data=get_record(args["kind"],args["slug"])
     elif name=="get_market_observations":data=observations()
+    elif name in ("find_fragrance_buyers","get_ingredient_profiles","get_research_evidence","lookup_regulations","get_documentation"):
+        kinds={"find_fragrance_buyers":"buyers","get_ingredient_profiles":"ingredients","get_research_evidence":"research","lookup_regulations":"regulations","get_documentation":"documentation"}
+        data=listing(kinds[name],args.get("q",""),args.get("country","").upper())[:24]
+    elif name=="get_supplier_evaluations":
+        from reputation import rankings
+        data=rankings(args.get("group",""))
+    elif name=="get_customer_experiences":
+        from reputation import reviews
+        data=reviews(args.get("supplier",""))
     else:return err(-32602,"Unknown tool")
     return send({"content":[{"type":"text","text":json_safe({"data":data,"notice":"Source rights apply; no endorsement or safety certification."})}],"isError":False})
 def openapi():
@@ -48,7 +68,10 @@ def openapi():
         ("/api/v1/record/{kind}/{slug}","Get reviewed record",["kind","slug"]),
         ("/api/v1/export","Cursor-based public metadata export",["after"]),
         ("/api/v1/match","Supplier profile matching",["application","country"]),
-        ("/api/v1/market","Aggregate market observations",[])
+        ("/api/v1/market","Aggregate market observations",[]),
+        ("/api/v1/buyers","Find opted-in buyer profiles",["q","country"]),
+        ("/api/v1/rankings","Published supplier comparisons",["group"]),
+        ("/api/v1/reviews","Moderated customer experiences",["supplier"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}
