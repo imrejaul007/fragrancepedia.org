@@ -1,0 +1,16 @@
+classification,hs_code,scope,phase,limitation
+H6,330290,Industrial odoriferous mixtures other than food or drink,1,Not retail fragrance oil market
+H6,330210,Food or drink odoriferous preparations,Separate,Exclude from fragrance oil demand
+H6,330112,Orange essential oil,2,Multiple end uses
+H6,330113,Lemon essential oil,2,Multiple end uses
+H6,330119,Other citrus essential oils,2,Multiple end uses
+H6,330124,Peppermint oil,2,Multiple end uses
+H6,330125,Other mint essential oils,2,Multiple end uses
+H6,330129,Other non-citrus essential oils,2,Not oud-specific
+H6,330130,Resinoids,2,Multiple end uses
+H6,330190,Other products under heading 3301,2,Broad category
+H6,330300,Perfumes and toilet waters,3,Finished goods
+H6,330741,Burning fragrance preparations,3,Finished preparation
+H6,330749,Other room fragrance preparations,3,Finished goods
+H6,29,Selected aroma chemicals,4,Use substance-specific HS6 codes only
+H6,340600,Candles and similar articles,4,Includes unscented candles
