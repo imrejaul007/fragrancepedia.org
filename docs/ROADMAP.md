@@ -13,3 +13,5 @@ Application authority phase: 12 additional source-linked guides (24 total), sear
 Knowledge discovery release: 40 curated definitions, lexical reference retrieval with insufficient-coverage response, website/API/MCP integration. Not an LLM chatbot, full semantic search or independently verified scientific advice.
 
 Business verification release: private claim intake, reviewer decisions and revocation, authenticated partner correction proposals, private audit events. Account provisioning and public editorial decisions remain separately controlled. No actual businesses verified by this software release.
+
+Research registry release: operator-managed protocol preregistration, sample/observation records, independent review gates, public protocol/result projection, withdrawal, study search API/MCP. No actual laboratory study, accreditation, peer review or real measurements supplied by the code.

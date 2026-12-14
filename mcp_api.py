@@ -37,6 +37,7 @@ TOOLS.append({"name":"compare_trade_years",
               "inputSchema":{"type":"object","properties":{key:STR for key in TRADE_PAIR},
                              "required":TRADE_PAIR,"additionalProperties":False}})
 TOOLS.extend([{"name":"search_fragrance_glossary","description":"Retrieve editorial fragrance terminology with source links.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}},{"name":"find_referenced_answers","description":"Retrieve relevant existing excerpts; no generated answer or supplier safety judgment.","inputSchema":{"type":"object","properties":{"q":STR},"required":["q"],"additionalProperties":False}}])
+TOOLS.append({"name":"search_research_studies","description":"Find registered protocols and reviewed public research summaries. Protocols alone are not findings.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}})
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -116,6 +117,9 @@ def handle(h,msg):
         from knowledge import answer
         try:data=answer(args.get("q",""))
         except ValueError as exc:return err(-32602,str(exc))
+    elif name=="search_research_studies":
+        from research_registry import search
+        data=search(args.get("q",""))
     else:return err(-32602,"Unknown tool")
     return send({"content":[{"type":"text","text":json_safe({"data":data,"notice":"Source rights apply; no endorsement or safety certification."})}],"isError":False})
 def openapi():
@@ -135,6 +139,8 @@ def openapi():
         ("/api/v1/glossary","Search editorial definitions",["q"]),
         ("/api/v1/glossary/{slug}","Get one source-linked definition",["slug"]),
         ("/api/v1/answers","Retrieve existing reference excerpts",["q"]),
+        ("/api/v1/studies","Search public study registry",["q","page"]),
+        ("/api/v1/studies/{slug}","Retrieve registered protocol or reviewed results",["slug"]),
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),

@@ -11,7 +11,7 @@ def main():
         if name!="fragrancepedia":raise RuntimeError("Wrong database")
         role=c.execute("SELECT rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname='fp_runtime'").fetchone()
         if not role or any(role.values()):raise RuntimeError("Unsafe runtime privileges")
-        for table in ("private_evidence","data_import_batches","evidence_access_events"):
+        for table in ("private_evidence","data_import_batches","evidence_access_events","research_protocols","research_samples","research_observations","research_registry_events"):
             if c.execute("SELECT has_table_privilege('fp_runtime',%s,'SELECT') AS ok",(table,)).fetchone()["ok"]:raise RuntimeError("Private table exposed")
         total=c.execute("SELECT count(*) AS n FROM records WHERE status='published'").fetchone()["n"]
     print(json.dumps({"database":name,"migrations":len(applied),"published_records":total,"runtime_role_restricted":True,"private_evidence_access_denied":True}))

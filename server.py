@@ -83,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from research_registry import get as studies_get
+        if studies_get(self,p,a):return
         from profile_claims import get as claim_get
         if claim_get(self,p,a):return
         from knowledge import get as knowledge_get
@@ -133,6 +135,7 @@ class Handler(BaseHTTPRequestHandler):
                     paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/languages","/calculators"]
                     if c.execute("SELECT 1 FROM public_trade_indicators LIMIT 1").fetchone():
                         paths.append("/trade-statistics")
+                    paths += ["/studies"] + ["/studies/"+r["slug"] for r in c.execute("SELECT slug FROM public_research_protocols ORDER BY slug").fetchall()]
                     from glossary_data import TERMS
                     paths += ["/glossary","/answers"]+["/glossary/"+k for k in TERMS]
                     from reference_library import GUIDE_DATA
