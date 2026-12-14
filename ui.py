@@ -50,10 +50,10 @@ def footer():
     groups = {
         'Library': [('guides','Reference guides'), ('materials','Aroma compounds'),
                     ('calculators','Calculators'), ('tools','Tools'), ('catalogue','Fragrance catalogue'),
-                    ('languages','Languages'), ('sources','Sources')],
+                    ('languages','Languages'), ('sources','Sources'), ('glossary','Glossary'), ('answers','Referenced answers')],
         'Industry': [('country-directory','Countries'), ('trade-statistics','Trade statistics'),
                      ('market-data','Market data'), ('match','Match suppliers'),
-                     ('supplier-evaluations','Evaluation methodology'), ('exchange','Private trade exchange'),
+                     ('supplier-evaluations','Evaluation methodology'), ('exchange','Private trade exchange'), ('exchange/profile','Suggest profile changes'),
                      ('developers','Open data & API')],
         'Fragrancepedia': [(k,v[0]) for k,v in POLICIES.items()] + [('submit','Contribute')],
     }

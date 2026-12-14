@@ -52,8 +52,8 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body if isinstance(body,bytes) else body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
-        if self.path.startswith(("/api/","/admin","/exchange","/submit","/healthz")):self.send_header("X-Robots-Tag","noindex")
-        self.send_header("Cache-Control","public, max-age=86400" if status==200 and typ.startswith("image/") else "no-store" if self.path.startswith(("/admin","/submit","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        if self.path.startswith(("/api/","/admin","/exchange","/submit","/claim-profile","/healthz")):self.send_header("X-Robots-Tag","noindex")
+        self.send_header("Cache-Control","public, max-age=86400" if status==200 and typ.startswith("image/") else "no-store" if self.path.startswith(("/admin","/submit","/claim-profile","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(payload)
@@ -67,8 +67,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         from platform_ext import post
         from exchange import post as exchange_post
+        from profile_claims import post as claim_post
         try:
-            if not exchange_post(self):post(self)
+            if not claim_post(self) and not exchange_post(self):post(self)
         except (BrokenPipeError,ConnectionResetError): pass
         except Exception:
             logging.exception("POST failed")
@@ -82,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from profile_claims import get as claim_get
+        if claim_get(self,p,a):return
         from knowledge import get as knowledge_get
         if knowledge_get(self,p,a):return
         from materials import get as materials_get
@@ -184,6 +187,9 @@ class Handler(BaseHTTPRequestHandler):
             if r:
                 from platform_ext import profile_extras
                 body='<span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+' · FP-'+str(r["id"])+'</span><h1>'+e(r["title"])+'</h1><p>'+e(r["summary"])+'</p><div class="article-body">'+e(r["body"])+'</div><aside><strong>Evidence:</strong> '+e(r["evidence_status"])+'<br>Reviewed by '+e(r["reviewer"])+' · '+e(r["reviewed_at"])+'<br>Source: <a href="'+e(r["source_url"])+'">'+e(r["source_title"])+'</a></aside>'
+                from profile_claims import ORG_KINDS
+                from platform_ext import enabled
+                if r["kind"] in ORG_KINDS and enabled():body+='<p><a href="/claim-profile?slug='+quote(r["slug"])+'">Represent this business? Request verification</a></p>'
                 from discovery import record_node
                 from localization import alternates
                 alt,lang_links=alternates(r["id"],r["kind"],r["slug"])

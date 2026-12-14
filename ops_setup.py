@@ -23,6 +23,8 @@ def setup():
         c.execute("GRANT SELECT ON public_trade_indicators TO fp_runtime")
         c.execute("GRANT SELECT,INSERT,UPDATE ON partner_notifications TO fp_runtime")
         c.execute("GRANT INSERT,UPDATE,SELECT ON discovery_queue TO fp_runtime")
+        c.execute("GRANT SELECT,INSERT,UPDATE ON profile_claims,profile_suggestions TO fp_runtime")
+        c.execute("GRANT INSERT ON profile_claim_events TO fp_runtime")
         c.execute("GRANT SELECT ON schema_migrations TO fp_runtime")
         c.execute("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO fp_runtime")
 if __name__=="__main__":

@@ -11,3 +11,5 @@ Starter evidence: 12 additional source-linked editorial and company drafts; idem
 Application authority phase: 12 additional source-linked guides (24 total), search/API/MCP discoverability inherited from reference library; non-destructive directory quality review and duplicate candidate report. Actual company data and independent review remain required.
 
 Knowledge discovery release: 40 curated definitions, lexical reference retrieval with insufficient-coverage response, website/API/MCP integration. Not an LLM chatbot, full semantic search or independently verified scientific advice.
+
+Business verification release: private claim intake, reviewer decisions and revocation, authenticated partner correction proposals, private audit events. Account provisioning and public editorial decisions remain separately controlled. No actual businesses verified by this software release.

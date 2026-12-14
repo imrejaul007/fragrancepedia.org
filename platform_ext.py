@@ -74,7 +74,7 @@ def admin_page(h,a):
     if not admin_ok(h):return True
     tab=one(a,"tab","records")
     if tab in ("inbox","market") and h.staff["role"]=="editor":h.reply(403,"Reviewer access required","text/plain");return True
-    nav='<p class="actions"><a href="/admin">Records</a><a href="/admin?tab=import">Import</a><a href="/admin?tab=inbox">Private inbox</a><a href="/admin?tab=market">Market data</a><a href="/admin?tab=evidence">Evidence</a></p>'
+    nav='<p class="actions"><a href="/admin">Records</a><a href="/admin?tab=import">Import</a><a href="/admin?tab=inbox">Private inbox</a><a href="/admin?tab=market">Market data</a><a href="/admin?tab=evidence">Evidence</a> <a href="/admin/profile-claims">Profile claims</a></p>'
     body='<h1>Editorial administration</h1>'+nav
     if tab=="import":
         body+='<h2>Bulk import drafts</h2><p>Paste JSON array or CSV. XLSX supported via operator CLI. 1–1,000 rows; duplicate slugs fail the complete transaction.</p><form method="post" action="/admin/import">'+hidden(h)+'<label>Format<select name="format"><option>json</option><option>csv</option></select></label>'+field("data","",True)+'<button>Import drafts</button></form>'
