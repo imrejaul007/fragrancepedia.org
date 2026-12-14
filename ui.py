@@ -31,7 +31,7 @@ MENU = icon('<path d="M2 6h20M2 12h20M2 18h20"/>')
 BRAND = ('<a class="brand" href="/"><img src="/art/mark.svg" width="50" height="50" alt="">'
          'Fragrancepedia</a>')
 NAV = [('/', 'Home'), ('/guides', 'Guides'), ('/glossary', 'Glossary'), ('/materials', 'Compounds'),
-       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/trade-statistics', 'Trade data'), ('/about', 'About')]
+       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/sourcing', 'Sourcing'), ('/trade-statistics', 'Trade data'), ('/about', 'About')]
 
 def header(path):
     links = ''
@@ -51,7 +51,7 @@ def footer():
         'Library': [('guides','Reference guides'), ('materials','Aroma compounds'),
                     ('calculators','Calculators'), ('tools','Tools'), ('catalogue','Fragrance catalogue'),
                     ('languages','Languages'), ('sources','Sources'), ('studies','Study registry'), ('glossary','Glossary'), ('answers','Referenced answers')],
-        'Industry': [('country-directory','Countries'), ('trade-statistics','Trade statistics'),
+        'Industry': [('country-directory','Countries'), ('sourcing','Country sourcing guides'), ('trade-statistics','Trade statistics'),
                      ('market-data','Market data'), ('match','Match suppliers'),
                      ('supplier-evaluations','Evaluation methodology'), ('exchange','Private trade exchange'), ('exchange/profile','Suggest profile changes'),
                      ('developers','Open data & API')],

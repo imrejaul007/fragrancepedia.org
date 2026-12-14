@@ -1,0 +1,193 @@
+{
+  "as_of": "2026-12-14",
+  "method": "Market terminology observed in public commercial pages; query phrases are editorial candidates, not observed user searches or measured keyword volumes. Sources are not endorsements.",
+  "countries": [
+    {
+      "code": "us",
+      "country": "United States",
+      "currency": "USD",
+      "language": "en",
+      "queries": [
+        "wholesale fragrance oils USA",
+        "bulk fragrance oils for candles",
+        "fragrance oils for soap making",
+        "custom fragrance manufacturer",
+        "fragrance oil samples and SDS"
+      ],
+      "advice": "Separate candle, soap and fine-fragrance grades before requesting samples. Ask for performance in your wax or soap base and compare quotes in pounds versus kilograms.",
+      "question": "Is the quoted price per pound or per kilogram, and does it include domestic ground freight?",
+      "source": "https://info.afi-usa.com/faqs/",
+      "source_title": "AFI supplier FAQ"
+    },
+    {
+      "code": "gb",
+      "country": "United Kingdom",
+      "currency": "GBP",
+      "language": "en",
+      "queries": [
+        "fragrance oil suppliers UK",
+        "wax melt fragrance oils wholesale",
+        "reed diffuser fragrance oil supplier",
+        "fragrance oil CLP information",
+        "bulk candle fragrance oils"
+      ],
+      "advice": "Request documents applicable to the actual product and destination. Ask for wax melt and reed diffuser compatibility separately and compare VAT-inclusive and exclusive quotations on the same basis.",
+      "question": "Can the seller provide the relevant safety, allergen and classification information for my finished-product assessment?",
+      "source": "https://amideresearch.co.uk/sourcing/",
+      "source_title": "AMIDE sourcing service"
+    },
+    {
+      "code": "ae",
+      "country": "United Arab Emirates",
+      "currency": "AED",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة",
+        "زيوت عطرية مركزة دبي",
+        "عطور زيتية بالجملة",
+        "wholesale perfume oils Dubai",
+        "perfume compound supplier UAE"
+      ],
+      "advice": "Distinguish concentrate for alcohol-based perfume from finished roll-on oil and natural oud. Ask whether the seller manufactures, compounds or redistributes, and identify the actual origin and dispatch location.",
+      "question": "Is this a concentrate for manufacturing or a finished product, and can I obtain a batch-specific quotation in AED per kg?",
+      "source": "https://aljaaf.ae/fragrance-oils-wholesale",
+      "source_title": "Al Jaaf wholesale page"
+    },
+    {
+      "code": "in",
+      "country": "India",
+      "currency": "INR",
+      "language": "en",
+      "queries": [
+        "perfume compound manufacturers India",
+        "attar wholesale",
+        "fragrance oil price per kg",
+        "bulk perfume oil samples",
+        "perfume oil supplier Hyderabad"
+      ],
+      "advice": "Ask whether a quoted attar is a traditional distillation, a perfume compound or a diluted retail oil. Compare batch samples, manufacturing location, taxes and inland freight rather than name alone.",
+      "question": "Can I buy a small production sample before a one-kilogram order, with the same formula and batch traceability?",
+      "source": "https://www.bakhoorhouseperfumes.com/wholesale/",
+      "source_title": "Bakhoor House wholesale page"
+    },
+    {
+      "code": "ng",
+      "country": "Nigeria",
+      "currency": "NGN",
+      "language": "en",
+      "queries": [
+        "undiluted perfume oils wholesale Nigeria",
+        "oil perfume business Lagos",
+        "perfume oil suppliers Lagos",
+        "bulk oil perfume for resellers",
+        "perfume oil price per kg Nigeria"
+      ],
+      "advice": "For resale, distinguish an undiluted fragrance concentrate from a ready-to-wear roll-on. Ask for the safe intended use, batch documents and the landed cost in naira including transport and packaging.",
+      "question": "What is the actual cost per sellable bottle after dilution where appropriate, bottle costs, delivery and losses?",
+      "source": "https://bulksuppliers.com.ng/products/2231",
+      "source_title": "Bulk Suppliers marketplace listing"
+    },
+    {
+      "code": "ke",
+      "country": "Kenya",
+      "currency": "KES",
+      "language": "en",
+      "queries": [
+        "perfume oil wholesale Kenya",
+        "perfume refill oils Nairobi",
+        "concentrated perfume oil supplier Kenya",
+        "bulk fragrance oil Mombasa",
+        "perfume oil samples Kenya"
+      ],
+      "advice": "Refill businesses should check whether oils are intended for spray formulation or finished roll-ons. Compare locally held stock with imported stock, lead times and total cost in Kenyan shillings.",
+      "question": "Does the seller hold stock in Kenya or ship from overseas, and what import and transport costs are excluded?",
+      "source": "https://www.bakhoorhouseperfumes.com/perfume-oil-wholesale-kenya/",
+      "source_title": "Kenya-targeted exporter page"
+    },
+    {
+      "code": "de",
+      "country": "Germany",
+      "currency": "EUR",
+      "language": "de",
+      "queries": [
+        "Duftöl Großhandel",
+        "Duftöle für Kerzen",
+        "Parfümöl Großhandel",
+        "Duftstoffe für Seifen",
+        "IFRA Bescheinigung Duftöl"
+      ],
+      "advice": "Compare fragrance compositions (Duftkompositionen) by intended application, not scent name alone. Request current safety data, allergen information and product-specific IFRA documentation as appropriate; confirm whether offers include VAT.",
+      "question": "Are samples available by weight, and does the documentation correspond to the exact formulation and application?",
+      "source": "https://shop.aromanova.de/en/pages/duftol-grosshandel-deutschland-duftstoffe-fur-hersteller-marken",
+      "source_title": "Aroma Nova B2B page"
+    },
+    {
+      "code": "mx",
+      "country": "Mexico",
+      "currency": "MXN",
+      "language": "es",
+      "queries": [
+        "esencias para perfumes por mayoreo",
+        "fragancias concentradas por kilo",
+        "esencias para velas",
+        "esencias para jabón artesanal",
+        "proveedor de esencias aromáticas"
+      ],
+      "advice": "Use application-specific terms when seeking quotations: perfumería, velas, jabones or productos de limpieza. Ask about sample sets, minimum quantity per scent, IVA and delivery in pesos.",
+      "question": "Is the quote for concentrated fragrance sold by weight, and can I test it in my actual product before buying bulk?",
+      "source": "https://esenciasselectas.com/esencias-para-cosmeticos",
+      "source_title": "Esencias Selectas application page"
+    },
+    {
+      "code": "fr",
+      "country": "France",
+      "currency": "EUR",
+      "language": "fr",
+      "queries": [
+        "grossiste parfums de Grasse",
+        "parfum pour bougies",
+        "fragrances pour savons",
+        "concentré parfumé au kilo",
+        "fournisseur parfum FDS IFRA"
+      ],
+      "advice": "Differentiate concentrated compositions from finished fragrances and private-label manufacturing. For claims of Grasse origin, request the actual manufacturing location and traceability; request the appropriate FDS and application-specific documentation.",
+      "question": "Is the quoted composition manufactured in Grasse, compounded elsewhere, or merely marketed under a regional name?",
+      "source": "https://www.codeoils.com/collections/parfums-de-grasse-bougies-savons-codeoils",
+      "source_title": "CODE OILS fragrance collection"
+    },
+    {
+      "code": "id",
+      "country": "Indonesia",
+      "currency": "IDR",
+      "language": "id",
+      "queries": [
+        "bibit parfum grosir",
+        "bibit parfum murni",
+        "supplier bibit parfum",
+        "bibit parfum isi ulang",
+        "harga bibit parfum per gram"
+      ],
+      "advice": "For a refill shop, ask whether bibit parfum means fine-fragrance concentrate rather than laundry perfume. Compare grams with millilitres using the stated density, and request intended-use evidence before dilution or resale.",
+      "question": "Is this a fine-fragrance concentrate suitable for my formulation, and is the quotation per gram or millilitre?",
+      "source": "https://ismailhassan.id/",
+      "source_title": "Ismail Hassan supplier page"
+    },
+    {
+      "code": "au",
+      "country": "Australia",
+      "currency": "AUD",
+      "language": "en",
+      "queries": [
+        "wholesale fragrance oils Australia",
+        "candle fragrance oils Australia",
+        "soap making fragrance oils",
+        "perfume and diffuser supplies",
+        "bulk fragrance oil 5 kg"
+      ],
+      "advice": "For candles and soap, compare test batches in the specific wax and soap process. Check whether inventory is domestic or imported and whether hazardous-goods transport affects the quoted freight.",
+      "question": "Can I obtain a small sample and a written delivered quote for larger production quantities?",
+      "source": "https://tppsaromatic.com.au/",
+      "source_title": "TPPS Aromatic wholesale FAQ"
+    }
+  ]
+}
