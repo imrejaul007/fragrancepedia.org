@@ -10,6 +10,9 @@ def migrate():
             if not c.execute("SELECT 1 FROM schema_migrations WHERE name=%s",(p.name,)).fetchone():
                 c.execute(p.read_text());c.execute("INSERT INTO schema_migrations(name) VALUES (%s)",(p.name,))
 def ingest(path,actor):
+    from record_ops import parse_import,save_rows
+    rows=parse_import(Path(path).read_bytes(),Path(path).suffix.lower().lstrip("."))
+    return save_rows(rows,actor)
     rows=json.loads(Path(path).read_text())
     if not isinstance(rows,list):raise ValueError("Expected JSON array")
     with db() as c:
@@ -21,6 +24,8 @@ def ingest(path,actor):
             (r["slug"],r["kind"],r["title"],r["summary"],r.get("body",""),r.get("country_code"),r["source_url"],r["source_title"])).fetchone()
             c.execute("INSERT INTO revisions(record_id,actor,action,snapshot) VALUES (%s,%s,'import',%s::jsonb)",(row["id"],actor,json.dumps(row["snapshot"],default=str)))
 def publish(slug,actor,consent):
+    from record_ops import transition
+    return transition(slug,actor,"publish",consent)
     with db() as c:
         # Operator must confirm source, permissions, accuracy and buyer consent offline.
         row=c.execute("""UPDATE records SET status='published',evidence_status='source-reviewed',reviewer=%s,reviewed_at=now(),updated_at=now(),public_consent=%s WHERE slug=%s AND status='draft' RETURNING id,to_jsonb(records) AS snapshot""",(actor,consent,slug)).fetchone()

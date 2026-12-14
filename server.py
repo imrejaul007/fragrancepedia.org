@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs, quote
 from html import escape
-import json, os, re
+import json, os, re, logging
 from content import SECTIONS, SOURCES, POLICIES
 
 SITE = os.environ.get("SITE_URL","https://fragrancepedia.org").rstrip("/")
@@ -35,7 +35,7 @@ def shell(title,desc,path,body,noindex=False,schema=None):
     nav=''.join('<a href="/'+k+'">'+e(SECTIONS[k][0])+'</a>' for k in ["encyclopedia","suppliers","buyers","research","regulations","countries"])
     footer=''.join('<a href="/'+k+'">'+e(v[0])+'</a>' for k,v in POLICIES.items())
     structured=schema or {"@context":"https://schema.org","@type":"WebSite","name":"Fragrancepedia","url":SITE}
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a></div></footer></body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">'+json_safe(structured)+'</script></head><body><header><a class="brand" href="/">◉ Fragrancepedia<small>OPEN KNOWLEDGE · GLOBAL INDUSTRY</small></a><nav>'+nav+'</nav></header><main>'+body+'</main><footer><strong>Fragrancepedia.org</strong><p>Nonprofit initiative · knowledge, evidence and connection.</p><div>'+footer+'<a href="/developers">Open data & API</a><a href="/tools">Tools</a><a href="/submit">Contribute</a><a href="/country-directory">Countries</a></div></footer></body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage():
@@ -45,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         payload=body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
-        self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        self.send_header("Cache-Control","no-store" if self.path.startswith(("/admin","/submit","/api/mcp")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
         if self.command!="HEAD":self.wfile.write(payload)
@@ -54,25 +54,35 @@ class Handler(BaseHTTPRequestHandler):
         try:self.route()
         except (BrokenPipeError,ConnectionResetError):pass
         except Exception:
+            logging.exception("GET failed")
             self.reply(503,shell("Temporarily unavailable","Please retry later.","/",'<h1>Temporarily unavailable</h1><p>The knowledge database cannot be reached right now.</p>',True))
+    def do_POST(self):
+        from platform_ext import post
+        try: post(self)
+        except (BrokenPipeError,ConnectionResetError): pass
+        except Exception:
+            logging.exception("POST failed")
+            self.reply(503,"Request could not be completed","text/plain")
     def route(self):
         u=urlsplit(self.path);p=u.path.rstrip("/") or "/";a=parse_qs(u.query);q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from platform_ext import get_extra
+        if get_extra(self,p,a): return
         if p=="/healthz":
             with db() as c:c.execute("SELECT count(*) FROM records").fetchone()
             return self.reply(200,'{"status":"ok"}',"application/json")
         if p=="/style.css":
             with open("style.css") as f:return self.reply(200,f.read(),"text/css; charset=utf-8")
-        if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
+        if p=="/robots.txt":return self.reply(200,"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /submit\nDisallow: /search\nSitemap: "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Evidence-based fragrance oil knowledge initiative.\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/encyclopedia\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c:rs=c.execute("SELECT kind,slug FROM records WHERE status='published' ORDER BY id LIMIT 45000").fetchall()
-            paths=["/","/developers"]+["/"+k for k in POLICIES]+["/"+k for k in SECTIONS]+["/"+r["kind"]+"/"+r["slug"] for r in rs]
+            paths=["/","/developers","/tools","/market-data","/sources","/country-directory"]+["/"+k for k in POLICIES]+["/"+k for k in SECTIONS]+["/"+r["kind"]+"/"+r["slug"] for r in rs]
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
         if p=="/":return self.reply(200,homepage())
-        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. MCP and bulk dataset releases are planned, not active.</p>'))
+        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
         if p in ["/"+k for k in POLICIES]:
             t,d=POLICIES[p[1:]];return self.reply(200,shell(t,d,p,"<h1>"+e(t)+"</h1><p>"+e(d)+"</p>"))
         if p=="/api/v1/records":
@@ -91,7 +101,8 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts)==2 and parts[0] in SECTIONS:
             r=details(*parts)
             if r:
+                from platform_ext import profile_extras
                 body='<span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+' · FP-'+str(r["id"])+'</span><h1>'+e(r["title"])+'</h1><p>'+e(r["summary"])+'</p><div class="article-body">'+e(r["body"])+'</div><aside><strong>Evidence:</strong> '+e(r["evidence_status"])+'<br>Reviewed by '+e(r["reviewer"])+' · '+e(r["reviewed_at"])+'<br>Source: <a href="'+e(r["source_url"])+'">'+e(r["source_title"])+'</a></aside>'
-                return self.reply(200,shell(r["title"],r["summary"],p,body,schema={"@context":"https://schema.org","@type":"WebPage","name":r["title"],"url":SITE+p,"description":r["summary"],"dateModified":str(r["updated_at"]),"citation":r["source_url"]}))
+                return self.reply(200,shell(r["title"],r["summary"],p,body+profile_extras(r["id"]),schema={"@context":"https://schema.org","@type":"WebPage","name":r["title"],"url":SITE+p,"description":r["summary"],"dateModified":str(r["updated_at"]),"citation":r["source_url"]}))
         return self.reply(404,shell("Not found","Record not found.",p,"<h1>Page not found</h1><a href='/'>Return home</a>",True))
 if __name__=="__main__":ThreadingHTTPServer(("0.0.0.0",8080),Handler).serve_forever()

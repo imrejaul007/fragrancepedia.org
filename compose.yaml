@@ -9,24 +9,47 @@ services:
     volumes:
       - fp_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fragrancepedia -d fragrancepedia"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U fragrancepedia -d fragrancepedia -h 127.0.0.1"]
+      interval: 3s
       timeout: 4s
       retries: 20
     restart: unless-stopped
-  app:
+  migrate:
     build: .
+    profiles: ["ops"]
+    command: ["python","ops_setup.py","setup"]
     environment:
       PGHOST: db
       PGDATABASE: fragrancepedia
       PGUSER: fragrancepedia
       PGPASSWORD: ${POSTGRES_PASSWORD:?set a strong secret}
+      FP_RUNTIME_PASSWORD: ${FP_RUNTIME_PASSWORD:?set a separate runtime secret}
+    depends_on:
+      db:
+        condition: service_healthy
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: fragrancepedia
+      PGUSER: fp_runtime
+      PGPASSWORD: ${FP_RUNTIME_PASSWORD:?set a separate runtime secret}
       SITE_URL: https://fragrancepedia.org
+      FP_ADMIN_PASSWORD: ${FP_ADMIN_PASSWORD:-}
+      FP_ADMIN_NAME: ${FP_ADMIN_NAME:-}
+      FP_SUBMISSIONS_ENABLED: ${FP_SUBMISSIONS_ENABLED:-0}
+      FP_CONTACT_EMAIL: ${FP_CONTACT_EMAIL:-}
     ports:
       - "127.0.0.1:${APP_PORT:-18372}:8080"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=4).read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

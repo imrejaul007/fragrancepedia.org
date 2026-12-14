@@ -1,14 +1,4 @@
 # Fragrancepedia.org
-Open knowledge and trade discovery for fragrance oils. A nonprofit initiative; registered status, independent board and affiliations require public confirmation before claiming independence.
-
-## Run locally / Hostinger VPS
-See docs/DEPLOYMENT.md. Python 3.12, PostgreSQL 16, Docker Compose. Public server-rendered read-only site and JSON API; moderation and imports via restricted operator CLI. No fabricated listings, ratings, lab reports or reviews.
-```
-cp .env.example .env
-# Replace POSTGRES_PASSWORD with a long random hexadecimal secret.
-docker compose up -d db
-docker compose run --rm app python manage.py migrate
-docker compose up -d app
-curl -f http://127.0.0.1:18372/healthz
-```
-Public records require a named source, reviewer, review date and explicit publish status. See docs/EDITORIAL.md.
+Nonprofit initiative for evidence-based fragrance oil education and industry discovery.
+See docs/DEPLOYMENT.md for isolated Hostinger setup; no hosting changes have been made. See docs/EDITORIAL.md and docs/SECURITY.md for controlled publication and launch gates.
+Built: 21 public departments, ISO country directory, PostgreSQL migrations, restricted operator dashboard, JSON/CSV/XLSX draft intake, claim sources and relationships, document metadata, private submission queue (disabled default), source-reviewed supplier matching, arithmetic tools, aggregated price observations, public REST and experimental MCP interface. Not a populated encyclopedia or live research institute yet.
