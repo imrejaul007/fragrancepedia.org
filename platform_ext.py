@@ -15,25 +15,21 @@ def one(a,k,default=""):
 def countries():
     import pycountry
     return sorted([(x.alpha_2,x.name) for x in pycountry.countries],key=lambda x:x[1])
-def admin_secret():
-    v=os.getenv("FP_ADMIN_PASSWORD","")
-    return v if len(v)>=32 and os.getenv("FP_ADMIN_NAME","").strip() else ""
-def actor():return os.getenv("FP_ADMIN_NAME","").strip()
-def csrf():
-    return hmac.new(admin_secret().encode(),b"fragrancepedia-admin-v1",hashlib.sha256).hexdigest()
+def actor(h):return h.staff["username"]+" ("+h.staff["display_name"]+")"
+def csrf(h):
+    from staff import token
+    return token(h.staff)
 def admin_ok(h):
-    secret=admin_secret()
-    if not secret:h.reply(404,"Not found","text/plain");return False
-    try:
-        auth=h.headers.get("Authorization","")
-        if not auth.startswith("Basic "):raise ValueError()
-        u,p=base64.b64decode(auth[6:],validate=True).decode().split(":",1)
-        if u=="editor" and hmac.compare_digest(p.encode(),secret.encode()):return True
-    except (ValueError,UnicodeError):pass
+    from staff import authenticate
+    if os.getenv("FP_ADMIN_ENABLED")!="1":h.reply(404,"Not found","text/plain");return False
+    account=authenticate(h.headers.get("Authorization",""))
+    if account:
+        h.staff=account
+        return True
     h.send_response(401);h.send_header("WWW-Authenticate",'Basic realm="Fragrancepedia editorial"');h.send_header("Cache-Control","no-store");h.send_header("Content-Length","0");h.end_headers();return False
 def enabled():
     return os.getenv("FP_SUBMISSIONS_ENABLED")=="1" and bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",os.getenv("FP_CONTACT_EMAIL","")))
-def hidden():return '<input type="hidden" name="csrf" value="'+csrf()+'">'
+def hidden(h):return '<input type="hidden" name="csrf" value="'+csrf(h)+'">'
 def field(name,value="",area=False):
     return '<label>'+e(name.replace("_"," ").title())+(' <textarea name="'+e(name)+'" rows="5">'+e(value)+'</textarea>' if area else ' <input name="'+e(name)+'" value="'+e(value)+'">')+'</label>'
 def profile_data(r):
@@ -77,25 +73,26 @@ def calculate(mode,mass,pct,price=0):
 def admin_page(h,a):
     if not admin_ok(h):return True
     tab=one(a,"tab","records")
+    if tab in ("inbox","market") and h.staff["role"]=="editor":h.reply(403,"Reviewer access required","text/plain");return True
     nav='<p class="actions"><a href="/admin">Records</a><a href="/admin?tab=import">Import</a><a href="/admin?tab=inbox">Private inbox</a><a href="/admin?tab=market">Market data</a><a href="/admin?tab=evidence">Evidence</a></p>'
     body='<h1>Editorial administration</h1>'+nav
     if tab=="import":
-        body+='<h2>Bulk import drafts</h2><p>Paste JSON array or CSV. XLSX supported via operator CLI. 1–1,000 rows; duplicate slugs fail the complete transaction.</p><form method="post" action="/admin/import">'+hidden()+'<label>Format<select name="format"><option>json</option><option>csv</option></select></label>'+field("data","",True)+'<button>Import drafts</button></form>'
+        body+='<h2>Bulk import drafts</h2><p>Paste JSON array or CSV. XLSX supported via operator CLI. 1–1,000 rows; duplicate slugs fail the complete transaction.</p><form method="post" action="/admin/import">'+hidden(h)+'<label>Format<select name="format"><option>json</option><option>csv</option></select></label>'+field("data","",True)+'<button>Import drafts</button></form>'
     elif tab=="inbox":
         with db() as c:rows=c.execute("SELECT * FROM inbox ORDER BY created_at DESC LIMIT 100").fetchall()
         for r in rows:
-            body+='<article class="tile"><h2>'+e(r["type"])+' · '+e(r["status"])+'</h2><p>'+e(r["name"])+' · '+e(r["email"])+' · '+e(r["country_code"] or "")+'</p><p>'+e(r["message"])+'</p><form method="post" action="/admin/inbox">'+hidden()+'<input type="hidden" name="id" value="'+str(r["id"])+'"><select name="status"><option>reviewing</option><option>closed</option></select><button>Update</button></form></article>'
+            body+='<article class="tile"><h2>'+e(r["type"])+' · '+e(r["status"])+'</h2><p>'+e(r["name"])+' · '+e(r["email"])+' · '+e(r["country_code"] or "")+'</p><p>'+e(r["message"])+'</p><form method="post" action="/admin/inbox">'+hidden(h)+'<input type="hidden" name="id" value="'+str(r["id"])+'"><select name="status"><option>reviewing</option><option>closed</option></select><button>Update</button></form></article>'
     elif tab=="market":
-        body+='<h2>Reviewed market observation</h2><p>Only real source-backed prices with consistent terms and permission; aggregated only with three distinct source organizations.</p><form method="post" action="/admin/market">'+hidden()+''.join(field(k) for k in ("country_code","application","price_usd_per_kg","observed_on","source_url","source_title","source_organization","terms"))+'<label><input type="checkbox" name="confirm" value="yes" required> Source, comparability, permission and date reviewed</label><button>Record observation</button></form>'
+        body+='<h2>Reviewed market observation</h2><p>Only real source-backed prices with consistent terms and permission; aggregated only with three distinct source organizations.</p><form method="post" action="/admin/market">'+hidden(h)+''.join(field(k) for k in ("country_code","application","price_usd_per_kg","observed_on","source_url","source_title","source_organization","terms"))+'<label><input type="checkbox" name="confirm" value="yes" required> Source, comparability, permission and date reviewed</label><button>Record observation</button></form>'
     elif tab=="evidence":
-        body+='<h2>Attach claim source</h2><form method="post" action="/admin/source">'+hidden()+''.join(field(k) for k in ("slug","url","title","publisher","license","claim"))+'<label><input type="checkbox" name="confirm" value="yes" required> Source and reuse rights reviewed</label><button>Attach to draft</button></form><h2>Attach relationship</h2><form method="post" action="/admin/relation">'+hidden()+''.join(field(k) for k in ("slug","target_slug","relation","evidence_id"))+'<button>Add to draft</button></form><h2>Document verification metadata</h2><form method="post" action="/admin/document">'+hidden()+''.join(field(k) for k in ("slug","document_type","issuer","batch_reference","source_url","issued_at","expires_at"))+'<label>Verification<select name="verification"><option>unverified</option><option>issuer-confirmed</option><option>independent-reviewed</option></select></label><label><input type="checkbox" name="confirm" value="yes" required> Actual issuer evidence checked; no document generated</label><button>Save metadata</button></form>'
+        body+='<h2>Attach claim source</h2><form method="post" action="/admin/source">'+hidden(h)+''.join(field(k) for k in ("slug","url","title","publisher","license","claim"))+'<label><input type="checkbox" name="confirm" value="yes" required> Source and reuse rights reviewed</label><button>Attach to draft</button></form><h2>Attach relationship</h2><form method="post" action="/admin/relation">'+hidden(h)+''.join(field(k) for k in ("slug","target_slug","relation","evidence_id"))+'<button>Add to draft</button></form><h2>Document verification metadata</h2><form method="post" action="/admin/document">'+hidden(h)+''.join(field(k) for k in ("slug","document_type","issuer","batch_reference","source_url","issued_at","expires_at"))+'<label>Verification<select name="verification"><option>unverified</option><option>issuer-confirmed</option><option>independent-reviewed</option></select></label><label><input type="checkbox" name="confirm" value="yes" required> Actual issuer evidence checked; no document generated</label><button>Save metadata</button></form>'
     elif one(a,"slug"):
         slug=one(a,"slug")
         with db() as c:r=c.execute("SELECT * FROM records WHERE slug=%s",(slug,)).fetchone()
         if not r:return page(h,"Not found",body+"<p>No such record.</p>","/admin",True)
         body+='<h2>'+e(r["title"])+' · '+e(r["status"])+'</h2>'
         if r["status"]=="draft":
-            body+='<form method="post" action="/admin/edit">'+hidden()+'<input type="hidden" name="slug" value="'+e(slug)+'">'+''.join(field(k,r[k] or "",k in ("summary","body")) for k in ("kind","title","summary","body","country_code","source_url","source_title"))+field("public_data",json.dumps(r["public_data"],ensure_ascii=False),True)+'<button>Save draft</button></form>'
+            body+='<form method="post" action="/admin/edit">'+hidden(h)+'<input type="hidden" name="slug" value="'+e(slug)+'">'+''.join(field(k,r[k] or "",k in ("summary","body")) for k in ("kind","title","summary","body","country_code","source_url","source_title"))+field("public_data",json.dumps(r["public_data"],ensure_ascii=False),True)+'<button>Save draft</button></form>'
         with db() as c:rev=c.execute("SELECT actor,action,created_at FROM revisions WHERE record_id=%s ORDER BY id DESC LIMIT 30",(r["id"],)).fetchall()
         body+='<h2>Revision history</h2>'+''.join('<p>'+e(x["actor"])+' · '+e(x["action"])+' · '+e(x["created_at"])+'</p>' for x in rev)
     else:
@@ -103,7 +100,7 @@ def admin_page(h,a):
         body+='<p>Latest 100 records. Review sources and conflicts before publishing; buyer consent required. Rankings and reviews remain locked until independent governance exists.</p>'
         for r in rows:
             action={"draft":"publish","published":"withdraw","withdrawn":"reopen"}[r["status"]]
-            body+='<article class="tile"><h2><a href="/admin?slug='+quote(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["kind"])+' · '+e(r["status"])+'</p><form method="post" action="/admin/transition">'+hidden()+'<input type="hidden" name="slug" value="'+e(r["slug"])+'"><input type="hidden" name="action" value="'+action+'">'+('<label><input type="checkbox" name="confirm" value="yes" required> Evidence, permissions, privacy and conflicts reviewed</label><label><input type="checkbox" name="buyer_consent" value="yes"> Buyer expressly opted in</label>' if action=="publish" else '')+'<button>'+action.title()+'</button></form></article>'
+            body+='<article class="tile"><h2><a href="/admin?slug='+quote(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["kind"])+' · '+e(r["status"])+'</p><form method="post" action="/admin/transition">'+hidden(h)+'<input type="hidden" name="slug" value="'+e(r["slug"])+'"><input type="hidden" name="action" value="'+action+'">'+('<label><input type="checkbox" name="confirm" value="yes" required> Evidence, permissions, privacy and conflicts reviewed</label><label><input type="checkbox" name="buyer_consent" value="yes"> Buyer expressly opted in</label>' if action=="publish" else '')+'<button>'+action.title()+'</button></form></article>'
     return page(h,"Editorial administration",body,"/admin",True)
 def get_extra(h,p,a):
     if p=="/admin":return admin_page(h,a)
@@ -200,23 +197,25 @@ def post(h):
     if origin!=SITE:return h.reply(403,"Origin required","text/plain")
     try:
         r=form(h)
-        if not hmac.compare_digest(r.get("csrf",""),csrf()):return h.reply(403,"CSRF rejected","text/plain")
-        if path=="/admin/import":save_rows(parse_import(r["data"].encode(),r["format"]),actor())
-        elif path=="/admin/edit":edit_draft(r,actor())
+        if not hmac.compare_digest(r.get("csrf",""),csrf(h)):return h.reply(403,"CSRF rejected","text/plain")
+        from staff import may_write
+        if not may_write(h.staff["role"],path,r):return h.reply(403,"Insufficient role","text/plain")
+        if path=="/admin/import":save_rows(parse_import(r["data"].encode(),r["format"]),actor(h))
+        elif path=="/admin/edit":edit_draft(r,actor(h))
         elif path=="/admin/transition":
             if r["action"]=="publish" and r.get("confirm")!="yes":raise ValueError("Review required")
-            transition(r["slug"],actor(),r["action"],r.get("buyer_consent")=="yes")
+            transition(r["slug"],actor(h),r["action"],r.get("buyer_consent")=="yes")
         elif path=="/admin/inbox":
             if r["status"] not in ("reviewing","closed"):raise ValueError("Invalid status")
             with db() as c:
                 x=c.execute("UPDATE inbox SET status=%s WHERE id=%s RETURNING id",(r["status"],int(r["id"]))).fetchone()
                 if not x:raise ValueError("Unknown request")
-                c.execute("INSERT INTO moderation_events(inbox_id,actor,action) VALUES (%s,%s,%s)",(x["id"],actor(),r["status"]))
+                c.execute("INSERT INTO moderation_events(inbox_id,actor,action) VALUES (%s,%s,%s)",(x["id"],actor(h),r["status"]))
         elif path=="/admin/market":
             from decimal import Decimal
             v=Decimal(r["price_usd_per_kg"]);day=date.fromisoformat(r["observed_on"])
             if r.get("confirm")!="yes" or not v.is_finite() or not 0<v<=1e9 or day>date.today() or r["country_code"] not in dict(countries()) or not r["source_url"].startswith("https://") or not all(r[k].strip() for k in ("application","terms","source_title","source_organization")):raise ValueError("Invalid observation")
-            with db() as c:c.execute("""INSERT INTO market_observations(country_code,application,price_usd_per_kg,observed_on,source_url,source_title,source_organization,terms,reviewed_by,reviewed_at,public_permission) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,now(),true)""",(r["country_code"],r["application"][:100],v,day,r["source_url"],r["source_title"],r["source_organization"],r["terms"],actor()))
+            with db() as c:c.execute("""INSERT INTO market_observations(country_code,application,price_usd_per_kg,observed_on,source_url,source_title,source_organization,terms,reviewed_by,reviewed_at,public_permission) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,now(),true)""",(r["country_code"],r["application"][:100],v,day,r["source_url"],r["source_title"],r["source_organization"],r["terms"],actor(h)))
         elif path in ("/admin/source","/admin/relation","/admin/document"):
             with db() as c:
                 x=c.execute("SELECT id FROM records WHERE slug=%s AND status='draft' FOR UPDATE",(r["slug"],)).fetchone()
@@ -231,7 +230,7 @@ def post(h):
                 else:
                     if r.get("confirm")!="yes" or r["verification"] not in ("unverified","issuer-confirmed","independent-reviewed") or not all(r[k].strip() for k in ("issuer","document_type")) or (r["source_url"] and not r["source_url"].startswith("https://")):raise ValueError("Document evidence required")
                     c.execute("INSERT INTO documents(record_id,document_type,issuer,batch_reference,source_url,issued_at,expires_at,verification) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",(x["id"],r["document_type"],r["issuer"],r["batch_reference"],r["source_url"] or None,r["issued_at"] or None,r["expires_at"] or None,r["verification"]))
-                c.execute("INSERT INTO revisions(record_id,actor,action,snapshot) VALUES (%s,%s,%s,%s::jsonb)",(x["id"],actor(),path.split("/")[-1],json.dumps({"record_id":x["id"],"action":path})))
+                c.execute("INSERT INTO revisions(record_id,actor,action,snapshot) VALUES (%s,%s,%s,%s::jsonb)",(x["id"],actor(h),path.split("/")[-1],json.dumps({"record_id":x["id"],"action":path})))
         else:return h.reply(404,"Not found","text/plain")
         return page(h,"Saved","<h1>Saved</h1><a href='/admin'>Return to editorial dashboard</a>","/admin",True)
     except (ValueError,KeyError,ArithmeticError,UnicodeError):return h.reply(400,"Invalid input or publication gate not satisfied","text/plain")
