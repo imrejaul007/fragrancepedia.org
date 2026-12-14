@@ -36,6 +36,7 @@ TOOLS.append({"name":"compare_trade_years",
               "description":"Compare reviewed nominal USD values for one HS 330290 reporter and the previous year. Use ISO alpha-3, later year, M or X and H0 to H6. Check status before interpreting change.",
               "inputSchema":{"type":"object","properties":{key:STR for key in TRADE_PAIR},
                              "required":TRADE_PAIR,"additionalProperties":False}})
+TOOLS.extend([{"name":"search_fragrance_glossary","description":"Retrieve editorial fragrance terminology with source links.","inputSchema":{"type":"object","properties":{"q":STR},"additionalProperties":False}},{"name":"find_referenced_answers","description":"Retrieve relevant existing excerpts; no generated answer or supplier safety judgment.","inputSchema":{"type":"object","properties":{"q":STR},"required":["q"],"additionalProperties":False}}])
 def handle(h,msg):
     def send(result=None,error=None,status=200):
         obj={"jsonrpc":"2.0","id":msg.get("id") if isinstance(msg,dict) else None}
@@ -108,6 +109,13 @@ def handle(h,msg):
     elif name=="find_fragrance_profiles":
         from catalogue import find
         data=find(q=args.get("q",""),application=args.get("application",""),family=args.get("family",""),country=args.get("country","").upper())[:24]
+    elif name=="search_fragrance_glossary":
+        from knowledge import glossary_search
+        data=glossary_search(args.get("q",""))
+    elif name=="find_referenced_answers":
+        from knowledge import answer
+        try:data=answer(args.get("q",""))
+        except ValueError as exc:return err(-32602,str(exc))
     else:return err(-32602,"Unknown tool")
     return send({"content":[{"type":"text","text":json_safe({"data":data,"notice":"Source rights apply; no endorsement or safety certification."})}],"isError":False})
 def openapi():
@@ -124,6 +132,9 @@ def openapi():
         ("/api/v1/materials","Look up compounds by name, CAS number, molecular formula or Standard InChIKey",["q"]),
         ("/api/v1/materials/check","Check an exact chemical name or alias and a CAS number",["name","cas"]),
         ("/api/v1/materials/{slug}","Get a compound identity with NIST source",["slug"]),
+        ("/api/v1/glossary","Search editorial definitions",["q"]),
+        ("/api/v1/glossary/{slug}","Get one source-linked definition",["slug"]),
+        ("/api/v1/answers","Retrieve existing reference excerpts",["q"]),
         ("/api/v1/guides","Search source-linked editorial guides",["q"]),
         ("/api/v1/fragrances","Search source-reviewed fragrance profiles",["q","application","family","country","page"]),
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),

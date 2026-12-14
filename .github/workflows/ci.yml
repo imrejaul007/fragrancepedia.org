@@ -25,6 +25,7 @@ jobs:
           curl --retry 15 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:18372/healthz
           python tests/integration.py
           python tests/discovery_integration.py
+          python tests/knowledge_integration.py
           python tests/editorial_integration.py
           python tests/exchange_integration.py
           python tests/localization_integration.py

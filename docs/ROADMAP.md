@@ -9,3 +9,5 @@ Catalogue release: reviewed fragrance mixture profiles, laboratory/equipment/pac
 Starter evidence: 12 additional source-linked editorial and company drafts; idempotent sequential starter import, no automatic publication. No live dataset coverage claims.
 
 Application authority phase: 12 additional source-linked guides (24 total), search/API/MCP discoverability inherited from reference library; non-destructive directory quality review and duplicate candidate report. Actual company data and independent review remain required.
+
+Knowledge discovery release: 40 curated definitions, lexical reference retrieval with insufficient-coverage response, website/API/MCP integration. Not an LLM chatbot, full semantic search or independently verified scientific advice.

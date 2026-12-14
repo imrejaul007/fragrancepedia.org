@@ -82,6 +82,8 @@ class Handler(BaseHTTPRequestHandler):
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")
+        from knowledge import get as knowledge_get
+        if knowledge_get(self,p,a):return
         from materials import get as materials_get
         if materials_get(self,p,a):return
         from catalogue import get as catalogue_get
@@ -128,6 +130,8 @@ class Handler(BaseHTTPRequestHandler):
                     paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/languages","/calculators"]
                     if c.execute("SELECT 1 FROM public_trade_indicators LIMIT 1").fetchone():
                         paths.append("/trade-statistics")
+                    from glossary_data import TERMS
+                    paths += ["/glossary","/answers"]+["/glossary/"+k for k in TERMS]
                     from reference_library import GUIDE_DATA
                     paths += ["/guides"]+["/guides/"+k for k in GUIDE_DATA]
                     from materials import DATA
@@ -159,7 +163,10 @@ class Handler(BaseHTTPRequestHandler):
             if p=="/search" and q and not country and page==1:
                 from reference_library import search
                 guides=search(q)[:12]
+                from knowledge import glossary_search
+                terms=glossary_search(q)[:6]
                 if guides:guide_results='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
+                if terms:guide_results+='<h2>Glossary</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/glossary/'+e(r["slug"])+'">'+e(r["title"])+'</a></h3><p>'+e(r["definition"])+'</p></article>' for r in terms)+'</div>'
             if not country and page == 1 and (kind in ("chemicals","ingredients","encyclopedia") or (kind is None and q)):
                 from materials import search as compounds, cards as compound_cards
                 hits = compounds(q)

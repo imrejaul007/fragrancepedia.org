@@ -30,8 +30,8 @@ PEN = icon('<path d="m4 16 13-13a3 3 0 0 1 4 4L8 20l-5 1zM15 5l4 4"/>')
 MENU = icon('<path d="M2 6h20M2 12h20M2 18h20"/>')
 BRAND = ('<a class="brand" href="/"><img src="/art/mark.svg" width="50" height="50" alt="">'
          'Fragrancepedia</a>')
-NAV = [('/', 'Home'), ('/guides', 'Guides'), ('/materials', 'Compounds'),
-       ('/calculators', 'Calculators'), ('/trade-statistics', 'Trade data'), ('/about', 'About')]
+NAV = [('/', 'Home'), ('/guides', 'Guides'), ('/glossary', 'Glossary'), ('/materials', 'Compounds'),
+       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/trade-statistics', 'Trade data'), ('/about', 'About')]
 
 def header(path):
     links = ''
