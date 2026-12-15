@@ -62,7 +62,7 @@ def footer():
     for label, entries in groups.items():
         links = ''.join(f'<a href="/{url}">{escape(text)}</a>' for url,text in entries)
         html += f'<div><strong>{label}</strong>{links}</div>'
-    return (f'<footer><div class="wrap"><div>{BRAND}<p>Nonprofit initiative</p>'
+    return (f'<footer><div class="wrap"><div>{BRAND}<p>Free reference project</p>'
             f'<p>Knowledge. Science.<br>Transparency. Connection.</p></div>{html}</div></footer>')
 
 FEATURES = [

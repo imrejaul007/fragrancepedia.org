@@ -34,13 +34,16 @@ def cards(rows):
     return "".join('<article class="tile"><span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+'</span><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["summary"])+'</p><small>'+e(r["evidence_status"])+' · '+e(r["country_code"] or "Global")+'</small></article>' for r in rows) or '<div class="empty">No published records match yet. <a href="/sourcing">Explore country guides</a> or <a href="/guides/supplier-verification">learn how to check a supplier</a>.</div>'
 def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     from discovery import graph,meta,breadcrumb_html
+    from publication import excerpt, note
+    if not noindex:
+        body += note(path)
     public=not path.startswith(("/admin","/exchange","/submit"))
     if public and not noindex:body=ui.illustrate(path,body)
     if crumbs:body=breadcrumb_html(crumbs)+body
     extra=meta(title,desc,path,noindex)
     if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
     structured=graph(path,title,desc,schema,crumbs)
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(excerpt(desc))+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage(published=()):
@@ -180,7 +183,11 @@ class Handler(BaseHTTPRequestHandler):
                     rs=c.execute("SELECT kind,slug,updated_at FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
                     paths=["/"+r["kind"]+"/"+r["slug"] for r in rs]
                     return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+ "".join("<url><loc>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</loc><lastmod>"+e(r["updated_at"].isoformat())+"</lastmod></url>" for r in rs)+"</urlset>","application/xml")
-            return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
+            from publication import REVISED
+            def entry(x):
+                date = "<lastmod>"+REVISED[x]+"</lastmod>" if x in REVISED else ""
+                return "<url><loc>"+e(SITE+x)+"</loc>"+date+"</url>"
+            return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(entry(x) for x in paths)+"</urlset>","application/xml")
         if p == "/":
             try:
                 with db() as c:
@@ -191,7 +198,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,homepage(kinds))
         if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>Use <a href="/api/v2/materials?page=1">paged compound results</a> for 24 identities per request. Follow has_more until false. The <a href="/api/v1/materials">full export</a> includes notes and sources.</p><p>Explore <a href="/api/v1/sourcing?country=ng">sourcing guidance for Nigeria</a>. These are buyer research notes. For calculations, supply every parameter exactly once. See the <a href="/api/v1/calculate/finished-load?finished_g=1234&amp;percent=7">finished mass example</a> and OpenAPI input names.</p><p><a href="/trade-statistics">Trade statistics</a> and <a href="/api/v1/trade-statistics?reporter=ARE&amp;year=2024&amp;flow=M&amp;classification=H6">sample JSON query</a> cover reviewed HS 330290 observations only. Filter by reporter (ISO alpha-3), year, flow (M imports or X exports) and classification (H0 to H6). Start at page 1 and check has_more. Each page holds up to 24 observations. Empty results do not imply zero trade.</p><p><a href="/trade-statistics/compare">Compare consecutive years</a> with <a href="/api/v1/trade-statistics/compare?reporter=ARE&amp;year=2025&amp;flow=M&amp;classification=H6">the comparison API</a> or MCP compare_trade_years. Supply reporter, later year, flow and classification. Check status before using the percentage. Only matched pairs with a nonzero base have one.</p><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number, formula or full Standard InChIKey. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source. <a href="/materials/check">Check a name and CAS number</a> with <a href="/api/v1/materials/check?name=Vanillin&amp;cas=121-33-5">the identity API</a> or MCP check_compound_identity. Pass name and cas as strings. Only match indicates both point to one listed record.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
         if p in ["/"+k for k in POLICIES]:
-            t,d=POLICIES[p[1:]];return self.reply(200,shell(t,d,p,"<h1>"+e(t)+"</h1><p>"+e(d)+"</p>"))
+            from publication import policy_details
+            from platform_ext import enabled
+            t,d=POLICIES[p[1:]]
+            return self.reply(200,shell(t,d,p,"<h1>"+e(t)+"</h1><p>"+e(d)+"</p>"+policy_details(p[1:],enabled())))
         if p=="/api/v1/records":
             kind=a.get("kind",[""])[0]
             if kind and kind not in SECTIONS:return self.reply(400,'{"error":"invalid kind"}',"application/json")

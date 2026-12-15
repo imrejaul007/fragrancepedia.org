@@ -43,14 +43,14 @@ def parse_cas(value):
 
 
 def check(args):
-    from materials import DATA
+    from materials import BY_LABEL, EXACT_CAS
     if set(args) != {"name", "cas"} or any(
             not isinstance(s, str) or not s.strip() or len(s) > 150 for s in args.values()):
         raise ValueError("Provide one chemical name and one CAS number, each up to 150 characters.")
     cas, error = parse_cas(args["cas"])
     name = label(args["name"])
-    names = [r for r in DATA.values() if name in {label(n) for n in [r["name"], *r["aliases"]]}]
-    numbered = next((r for r in DATA.values() if r["cas"] == cas), None)
+    names = BY_LABEL.get(name,[])
+    numbered = EXACT_CAS.get(cas)
     status = (error or ("unknown_cas" if not numbered else "unknown_name" if len(names) != 1
                        else "match" if names[0] == numbered else "mismatch"))
     title, message = MESSAGES[status]

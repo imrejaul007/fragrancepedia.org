@@ -9,7 +9,7 @@ class CoreTests(unittest.TestCase):
         self.assertIn('href="/suppliers"',homepage(["suppliers"]))
         self.assertIn('href="/catalogue"',homepage(["fragrances"]))
         self.assertIn('href="/sourcing"',page)
-        self.assertIn("Nonprofit initiative",page)
+        self.assertIn("Free reference project",page)
     def test_safe_html(self):
         self.assertNotIn("<script>alert",shell("<script>alert","test","/",""))
         self.assertNotIn("</script>",json_safe({"x":"</script>"}))

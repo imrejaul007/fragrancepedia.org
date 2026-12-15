@@ -118,7 +118,7 @@ def get_extra(h,p,a):
         return api(h,{"reviews":reviews(one(a,"supplier")[:160])})
     if p.startswith("/admin/"):h.reply(404,"Not found","text/plain");return True
     if p=="/submit":
-        if not enabled():return page(h,"Contribute","<h1>Contribute to Fragrancepedia</h1><p>Submissions are not yet enabled. We are establishing the official contact and moderation processes.</p>",p,True)
+        if not enabled():return page(h,"Contribute","<h1>Contribute to Fragrancepedia</h1><p>Private submissions are currently closed. <a href='/corrections'>Report a public reference error</a>.</p>",p,True)
         body='<h1>Contribute privately</h1><p>Submit a listing request, buyer requirement, research, correction or genuine review. Nothing is automatically published. Contact '+e(os.getenv("FP_CONTACT_EMAIL"))+' for privacy and removal requests.</p><form method="post" action="/submit"><label>Type<select name="type">'+''.join('<option>'+x+'</option>' for x in ("supplier","buyer","rfq","correction","review","research","document"))+'</select></label>'+''.join(field(k,"",k=="message") for k in ("name","email","country_code","application","message"))+'<label class="honeypot">Leave blank <input name="website" tabindex="-1" autocomplete="off"></label><label><input type="checkbox" name="consent" value="yes" required> I consent to private processing for this request. Publication requires separate approval.</label><button>Submit privately</button></form>'
         return page(h,"Contribute",body,p,True)
     if p == "/country-directory":

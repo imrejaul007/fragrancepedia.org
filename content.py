@@ -34,10 +34,10 @@ SOURCES = [
  ("PubChem data sources","https://pubchem.ncbi.nlm.nih.gov/docs/data-sources","Chemical information with contributor-level provenance and reuse conditions.")
 ]
 POLICIES = {
- "about":("About Fragrancepedia","A global nonprofit initiative for fragrance oil education, research and trade discovery. Formal registration and independent governance are not yet confirmed."),
+ "about":("About Fragrancepedia","Fragrancepedia is a free reference project for fragrance oil buyers, formulators and researchers. Formal nonprofit registration and independent governance remain unconfirmed."),
  "editorial":("Editorial and evidence policy","Every published database record requires a source, named reviewer and review date. Supplier claims must not be represented as independent tests. Unverified records are not public. Corrections and withdrawals must preserve revision history."),
  "transparency":("Funding and conflicts of interest","The founding initiative is affiliated with commercial fragrance businesses. A full ownership and funding disclosure and independent review arrangements are required before comparative rankings are published. Payments must not determine ranking or verification."),
  "privacy":("Privacy","Public buyer listings require explicit publication consent. Private contacts, transaction proof and sourcing requests are not exposed by the public API. Private submissions are enabled only once an official privacy and contact process is configured. Do not include personal data in public records."),
- "corrections":("Corrections","Use the contribution form when enabled to request corrections or listing removal. Operators must retain the prior record and reason for any change."),
+ "corrections":("Corrections","Help correct a public reference. Editors must keep the prior record and document the reason for a change."),
  "methodology":("Methodology","Compare suppliers by application-specific evidence, sample methods, documentation, transparent origins and commercial terms. Insufficient evidence means no rank. Rankings remain unpublished until independent governance and an approved methodology are in place.")
 }

@@ -36,6 +36,10 @@ INDEX = {r["slug"]:(set(normalize(n) for n in [r["name"], *r["aliases"]]),
 
 EXACT_NAMES = {label(r["name"]): r for r in DATA.values()}
 EXACT_CAS = {r["cas"]:r for r in DATA.values()}
+BY_LABEL = {}
+for record in DATA.values():
+    for key in {label(n) for n in [record["name"], *record["aliases"]]}:
+        BY_LABEL.setdefault(key, []).append(record)
 
 
 def question_subject(text):
@@ -147,7 +151,8 @@ def evidence(row):
     if row.get('survey_url'):
         html += (f'<p>CAS {row["cas"]} appears in the <a href="{e(row["survey_url"])}">'
                  f'2016 IFRA Transparency List, page {row["survey_page"]}</a>, covering reported use in 2015. '
-                 'This historical reference does not establish current use, approval or a safe concentration.</p>')
+                 'This third-party archive does not establish current use, approval or a safe concentration. '
+                 '<a href="https://ifrafragrance.org/transparency-list">See the publisher’s current inventory and scope</a>.</p>')
     atoms = " + ".join(f"{n} × {k}" for k,n in row['atoms'].items())
     return html + (f'<p>We calculated the molar mass from {atoms} using '
                    f'<a href="{WEIGHTS_URL}">CIAAW abridged atomic weights</a>. '
@@ -157,7 +162,12 @@ def evidence(row):
 def profile(h, path, r):
     name = r["name"]
     desc = f'{name} is listed under CAS {r["cas"]} with the molecular formula {r["formula"]}.'
-    other = DATA[r["compare_with"]]
+    from publication import EXAMPLES
+    alternative, case = EXAMPLES.get(r["slug"],(r["compare_with"],""))
+    other = DATA[alternative]
+    example = (f'<h2>Check a supplier label</h2><p>{e(case)}</p>'
+               f'<p>{e(name)} · {r["cas"]} / {link(other)} · {other["cas"]}</p>'
+               f'<p><a href="{e(other["source_url"])}">Check the second identity in NIST</a></p>') if case else ""
     checker = "/materials/check?" + urlencode({"name":name,"cas":r["cas"]})
     related = [other] + [s for s in DATA.values() if s not in (r,other) and s["formula"] == r["formula"]]
     family = r['chemical_class']
@@ -167,7 +177,7 @@ def profile(h, path, r):
             f'<p><a href="{e(checker)}">Check this name and CAS number</a></p>'
             f'<h2>How to distinguish it</h2><p>{e(r["note"])}</p>'
             f'<p><a href="{e(compare_url(r["slug"],other["slug"]))}">Compare {e(name)} and {e(other["name"])}</a></p>'
-            f'<p>{e(context)}</p>{evidence(r)}<aside>{SCOPE}</aside>'
+            f'{example}<p>{e(context)}</p>{evidence(r)}<aside>{SCOPE}</aside>'
             '<p><a href="/guides/ingredient-identity">Check an ingredient specification</a> · '
             '<a href="/guides/fragrance-oil-documents">Request supplier documents</a></p></article>'
             '<h2 class="section-title">Related compounds</h2>' + cards(related[:8]) +
@@ -176,6 +186,11 @@ def profile(h, path, r):
     schema = {"@type":"MolecularEntity","name":name,"alternateName":r["aliases"],
               "identifier":{"@type":"PropertyValue","propertyID":"CAS RN","value":r["cas"]},
               "inChIKey":r["inchikey"],"molecularWeight":str(r["molar_mass_g_mol"])+" g/mol","molecularFormula":r["formula"],"sameAs":r["source_url"],"description":desc}
+    schema["citation"] = [r["source_url"], WEIGHTS_URL]
+    if case:
+        schema["citation"].append(other["source_url"])
+    if r.get("survey_url"):
+        schema["citation"].extend([r["survey_url"],"https://ifrafragrance.org/transparency-list"])
     h.reply(200, shell(f'{name} · CAS {r["cas"]} and molecular formula', desc, path, body, schema=schema,
                        crumbs=[("Home", "/"), (TITLE, "/materials"), (name, path)]))
 

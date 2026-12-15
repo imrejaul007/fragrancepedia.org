@@ -72,7 +72,9 @@ def render(result):
     if not result["data"]:
         body.append('<aside><strong>No reviewed observations for this selection.</strong>'
                     '<p>Only figures with completed review and permission to share appear here. '
-                    'A blank result cannot establish whether a country traded these goods.</p></aside>')
+                    'A blank result cannot establish whether a country traded these goods.</p>'
+                    '<p><a href="/guides/trade-statistics-guide">Read the methodology</a> · '
+                    '<a href="https://comtrade.un.org/en/">Explore UN Comtrade at the source</a></p></aside>')
     else:
         body.append('<h2>Reviewed observations</h2><div class="grid">')
         for row in result["data"]:

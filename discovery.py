@@ -7,13 +7,19 @@ ORG=SITE+"/#organization"
 WEB=SITE+"/#website"
 PRIVATE=("/admin","/exchange","/submit","/healthz")
 def organization():
-    return {"@type":"Organization","@id":ORG,"name":"Fragrancepedia","logo":SITE+"/art/mark.svg","url":SITE+"/","description":"Nonprofit initiative for fragrance oil education, research and trade discovery."}
+    return {"@type":"Organization","@id":ORG,"name":"Fragrancepedia","logo":SITE+"/art/mark.svg","url":SITE+"/","description":"Free fragrance oil education, research and trade reference project."}
 def graph(path,title,description,node=None,crumbs=None):
     website={"@type":"WebSite","@id":WEB,"url":SITE+"/","name":"Fragrancepedia","publisher":{"@id":ORG}}
     page={"@type":"WebPage","@id":SITE+path+"#webpage","url":SITE+path,"name":title,"description":description,"isPartOf":{"@id":WEB}}
+    from publication import REVISED
+    if path in REVISED:
+        page["dateModified"] = REVISED[path]
     nodes=[organization(),website,page]
     if node:
         node=dict(node);node.pop("@context",None)
+        for key in ("citation","dateModified"):
+            if key in node:
+                page[key]=node.pop(key)
         node.setdefault("@id",SITE+path+"#entity")
         if node.get("@type")=="WebPage":page.update({k:v for k,v in node.items() if k not in ("@id","@type")})
         else:
@@ -28,8 +34,7 @@ def record_node(r,path):
     from content import SECTIONS
     typ="Organization" if r["kind"] in ("suppliers","manufacturers","buyers","laboratories") else ("Brand" if r["kind"]=="brands" else ("DefinedTerm" if r["kind"] in ("ingredients","chemicals") else "WebPage"))
     node={"@type":typ,"name":r["title"],"description":r["summary"],"identifier":"FP-"+str(r["id"])}
-    if typ=="WebPage":
-        node.update({"dateModified":r["updated_at"].isoformat(),"citation":r["source_url"]})
+    node.update({"dateModified":r["updated_at"].isoformat(),"citation":r["source_url"]})
     return node
 def pagination(path,page,q,country,has_rows):
     args={}
@@ -45,7 +50,20 @@ def robots():
     if os.getenv("FP_ALLOW_TRAINING")!="1":text+="\nUser-agent: GPTBot\nDisallow: /\n"
     return text+"\nSitemap: "+SITE+"/sitemap.xml\n"
 def meta(title,description,path,noindex):
-    return '<meta property="og:type" content="website"><meta property="og:site_name" content="Fragrancepedia"><meta property="og:title" content="'+e(title)+'"><meta property="og:description" content="'+e(description[:160])+'"><meta property="og:url" content="'+e(SITE+path)+'"><meta property="og:image" content="'+e(SITE)+'/art/fragrance.webp"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="Fragrancepedia updates" href="/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+    from publication import excerpt
+    from ui import GUIDE_ART
+    section, _, slug = path.strip("/").partition("/")
+    art = {"calculators":"lab","sourcing":"globe","country-directory":"globe",
+           "trade-statistics":"globe","glossary":"book","materials":"flowers",
+           "documentation":"book","studies":"lab","developers":"lab"}.get(section,"fragrance")
+    if section=="guides":
+        art=GUIDE_ART.get(slug,"book")
+    props = {"type":"website","site_name":"Fragrancepedia","title":title,
+             "description":excerpt(description),"url":SITE+path,"image":SITE+"/art/"+art+".webp"}
+    return ("".join(f'<meta property="og:{k}" content="{e(v)}">' for k,v in props.items())
+            + '<meta name="twitter:card" content="summary_large_image">'
+            '<link rel="alternate" type="application/rss+xml" title="Published database record updates" href="/feed.xml">'
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
 def indexnow_key():
     k=os.getenv("FP_INDEXNOW_KEY","")
     return k if re.fullmatch("[A-Za-z0-9-]{8,128}",k) else ""
@@ -57,7 +75,7 @@ def get(h,p,a):
         from email.utils import format_datetime
         with db() as c:rows=c.execute("SELECT kind,slug,title,summary,updated_at FROM records WHERE status='published' ORDER BY updated_at DESC,id DESC LIMIT 50").fetchall()
         items="".join("<item><title>"+e(r["title"])+"</title><link>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</link><guid>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</guid><description>"+e(r["summary"])+"</description><pubDate>"+e(format_datetime(r["updated_at"]))+"</pubDate></item>" for r in rows)
-        h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Fragrancepedia updates</title><link>'+e(SITE+"/")+'</link><description>Reviewed public records</description>'+items+'</channel></rss>',"application/rss+xml");return True
+        h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Fragrancepedia database record updates</title><link>'+e(SITE+"/")+'</link><description>Latest 50 published database records. Guides, glossary terms and compound revisions are separate.</description>'+items+'</channel></rss>',"application/rss+xml");return True
     if p=="/.well-known/fragrancepedia.json":
         h.reply(200,json_safe({"name":"Fragrancepedia","website":SITE,"openapi":SITE+"/openapi.json","mcp":{"url":SITE+"/api/mcp","status":"experimental read-only"},"sitemap":SITE+"/sitemap.xml","feed":SITE+"/feed.xml","editorialPolicy":SITE+"/editorial","referenceLibrary":SITE+"/guides","compoundReference":SITE+"/materials","identityCheck":SITE+"/materials/check","disclosure":SITE+"/transparency"}),"application/json");return True
     if p=="/webmcp.js":
