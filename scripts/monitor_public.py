@@ -9,9 +9,9 @@ from xml.etree import ElementTree as ET
 ORIGIN = "https://fragrancepedia.org"
 CHECKS = {
     "/": lambda s: "fragrancepedia" in s.lower() and "<h1" in s.lower(),
-    "/healthz": lambda s: json.loads(s).get("status") == "ok",
+    "/api/v1/records": lambda s: isinstance(json.loads(s).get("records"), list),
     "/robots.txt": lambda s: "OAI-SearchBot" in s,
-    "/sitemap.xml": lambda s: any(node.text == ORIGIN + "/sitemap-core.xml"
+    "/sitemap.xml": lambda s: any(node.text in {ORIGIN + "/sitemap-core.xml", ORIGIN + "/sitemaps/core.xml"}
                                  for node in ET.fromstring(s).findall(".//{*}loc")),
 }
 
@@ -40,6 +40,20 @@ def check(path, open_url=urlopen):
     return result
 
 
+def public_summary():
+    # Print only public counters, no record contents or request identifiers.
+    for path, key in (("/api/v1/records", "records"), ("/api/v1/sourcing", "countries"),
+                      ("/api/v1/trade-statistics", "observations")):
+        try:
+            with urlopen(ORIGIN + path, timeout=10) as response:
+                payload = json.load(response)
+                rows = payload.get(key)
+                print(json.dumps({"endpoint": path, "first_page": len(rows) if isinstance(rows, list) else None,
+                                  "more": payload.get("has_more")}))
+        except (OSError, ValueError, AttributeError) as exc:
+            print(json.dumps({"endpoint": path, "error": type(exc).__name__, "http": getattr(exc, "code", None)}))
+
+
 def main():
     failed = []
     for path in CHECKS:
@@ -47,6 +61,7 @@ def main():
         print(json.dumps(result), flush=True)
         if not result["ok"]:
             failed.append(path)
+    public_summary()
     if failed:
         time.sleep(5)
         retries = [check(path) for path in failed]

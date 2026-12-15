@@ -3,10 +3,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
+    - cron: '43 4 * * *'
   push:
     branches: [main]
     paths:
       - '.github/workflows/public-health.yml'
+      - 'scripts/monitor_public.py'
 permissions:
   contents: read
 concurrency:
@@ -22,6 +24,13 @@ jobs:
           persist-credentials: false
       - name: Check homepage, database health and discovery files
         run: python scripts/monitor_public.py
+  published-release:
+    if: github.event_name != 'schedule' || github.event.schedule == '43 4 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Verify published release
-        if: always() && !cancelled()
         run: python scripts/check_public_release.py --origin https://fragrancepedia.org
