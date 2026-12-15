@@ -5,8 +5,12 @@ from glossary_data import TERMS
 from reference_data import GUIDE_DATA
 
 STOP=set("what is are the a an of for how to can i do does please me tell about in and or with my should which where".split())
+PLURALS = {"candles":"candle","oils":"oil","fragrances":"fragrance","suppliers":"supplier",
+           "samples":"sample","certificates":"certificate","soaps":"soap","diffusers":"diffuser",
+           "perfumes":"perfume","sprays":"spray","documents":"document","oudh":"oud"}
 def tokens(value):
-    return set(re.findall(r"\w+",unicodedata.normalize("NFKC",str(value)).casefold()))-STOP
+    words = re.findall(r"\w+",unicodedata.normalize("NFKC",str(value)).casefold())
+    return {PLURALS.get(w,w) for w in words if w not in STOP}
 def glossary_rows():
     return [dict(v,slug=k,url=SITE+"/glossary/"+k,status="editorial definition; not product-specific advice") for k,v in TERMS.items()]
 def score(q,title,aliases,body):
@@ -16,6 +20,8 @@ def score(q,title,aliases,body):
     bt=tokens(body)
     hit=qt&(tt|bt)
     if not hit or len(hit)/len(qt)<0.6:return 0
+    if any(qt == tokens(term) for term in [title,*aliases]):
+        return 8
     return (len(qt&tt)*4+len(hit))/len(qt)
 def glossary_search(q=""):
     rows=glossary_rows()
@@ -26,16 +32,21 @@ def answer(q):
     q=q.strip()
     if not q or len(q)>300:raise ValueError("Enter a question of 1–300 characters")
     # Explicitly distinguish source retrieval from model-generated or product-specific advice.
+    from materials import EXACT_NAMES, EXACT_CAS, question_subject, search
+    from identity_check import label
+    subject = question_subject(q)
+    exact = EXACT_NAMES.get(label(subject)) or EXACT_CAS.get(subject)
+    hits = [exact] if exact else search(q)[:4]
     candidates=[]
-    for r in glossary_rows():
+    for r in ([] if exact else glossary_rows()):
         s=score(q,r["title"],r["aliases"],r["definition"])
         if s:candidates.append((s,dict(title=r["title"],excerpt=r["definition"],qualification=r["qualification"],url=r["url"],sources=r["sources"],type="glossary")))
-    for k,v in GUIDE_DATA.items():
-        s=score(q,v["title"],[],v["answer"])
+    from reference_library import guide_score
+    for k,v in ([] if exact else GUIDE_DATA.items()):
+        s=guide_score(q,k,v)
         if s:candidates.append((s,dict(title=v["title"],excerpt=v["answer"],url=SITE+"/guides/"+k,sources=v["sources"],type="guide",qualification="Editorial guidance; not product-specific certification.")))
-    from materials import search
-    for r in search(q)[:4]:
-        candidates.append((6,dict(title=r["name"],excerpt=f'{r["name"]}: CAS {r["cas"]}, molecular formula {r["formula"]}.',url=r["url"],sources=[[r["source"],r["source_url"]]],type="compound",qualification="Identity reference only; does not authenticate a supplier batch.")))
+    for i,r in enumerate(hits):
+        candidates.append((10 if exact else 6-i/10,dict(title=r["name"],excerpt=f'{r["name"]}: CAS {r["cas"]}, molecular formula {r["formula"]}.',url=r["url"],sources=[[r["source"],r["source_url"]]],type="compound",qualification="Identity reference only; does not authenticate a supplier batch.")))
     candidates.sort(key=lambda x:(-x[0],x[1]["title"]))
     results=[r for s,r in candidates[:5]]
     return {"query":q,"status":"references_found" if results else "insufficient_reference_coverage","references":results,"method":"Lexical retrieval of existing curated excerpts; no generated factual claims or personalized safety decisions.","limitations":"Related references may not answer the complete question. No supplier endorsement, universal usage limit or live stock information."}

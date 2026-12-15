@@ -119,6 +119,7 @@ def home():
     {directory()}<div class="wrap sources"><a href="/sources">Browse reference sources {ARROW}</a></div>"""
 
 GUIDE_ART = {
+    'oud-and-agarwood':'oud', 'white-musk':'flowers',
     'buy-fragrance-oils-wholesale':'oud', 'supplier-verification':'resin', 'fragrance-oil-documents':'book',
     'ifra-certificate':'jasmine', 'fragrance-load':'lab', 'candle-trial':'candle', 'sample-evaluation':'oil',
     'price-per-kg':'cardamom', 'trade-statistics-guide':'globe', 'ingredient-identity':'vetiver',

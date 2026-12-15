@@ -394,3 +394,31 @@ GUIDE_DATA = {
 
 from application_guides import APPLICATION_GUIDES
 GUIDE_DATA.update(APPLICATION_GUIDES)
+
+GUIDE_DATA.update({
+    "oud-and-agarwood": {
+        "title": "Oud, oudh and agarwood oil on a quotation",
+        "answer": "Agarwood is fragrant heartwood associated with Aquilaria and Gyrinops trees. An oud scent name alone does not establish that a product contains distilled agarwood oil.",
+        "sections": [
+            ("Identify the material", "Ask the seller to identify wood, distilled oil, diluted oil or a fragrance composition. If the description says only ‘oud oil’, request a written product specification before treating two quotes as comparable."),
+            ("Trace the claim", "For a claimed botanical oil, record the stated species, origin, extraction method, batch reference and supporting documents. Distinguish where the material grew from where it was distilled and shipped. A description of aroma alone cannot establish origin."),
+            ("Compare like with like", "A quotation for ten grams of an aromatic blend and a quotation for ten millilitres of a distillate differ in material and unit. First align the product category and dilution. Ask for net mass or measured density, then compare the same lot and freight basis."),
+            ("Keep the evidence separate", "The review below explains agarwood chemistry. It cannot authenticate a supplier sample. Keep a sealed reference with the batch code, quotation and document revision, and record any changes on reorder.")
+        ],
+        "sources": [["N. Baldovini, The Chemistry of Agarwood Odorants (2022)", "https://pubmed.ncbi.nlm.nih.gov/35416517/"]],
+        "related": ["ingredient-identity","sample-evaluation","supplier-verification"]
+    },
+    "white-musk": {
+        "title": "White musk fragrance oils and ingredient identity",
+        "answer": "Treat white musk as a scent description until the supplier identifies the product. A name alone cannot distinguish a single aroma compound, a blend or a diluted oil.",
+        "sections": [
+            ("Read the quotation", "Ask for the supplier code and revision. If the same scent is offered in a perfume base and a laundry base, request separate specifications. A matching trade name does not establish interchangeable materials."),
+            ("Check the identifier", "For a claimed single substance, compare the full name and CAS number. For a mixture, keep the product code and request documents for the complete formulation. A CAS number listed for one ingredient cannot identify an entire blend."),
+            ("Compare samples", "Use blind sample codes and the same application base. Record appearance, scent at fixed intervals and any noticeable changes to the base. Keep the observations with the batch number, evaluation date and conditions."),
+            ("Interpret the references", "The historical study below describes one synthetic musk. It does not establish which ingredients a white musk product contains, or whether that substance is suitable for a particular use.")
+        ],
+        "sources": [["Historical example of a synthetic musk, PMID 9793747","https://pubmed.ncbi.nlm.nih.gov/9793747/"],
+                    ["IFRA ingredient inventory","https://ifrafragrance.org/transparency-list"]],
+        "related": ["ingredient-identity","fragrance-oil-documents","laundry-detergent-fragrance-evaluation"]
+    }
+})

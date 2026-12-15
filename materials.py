@@ -34,9 +34,25 @@ INDEX = {r["slug"]:(set(normalize(n) for n in [r["name"], *r["aliases"]]),
                      set(normalize(" ".join([r["name"], *r["aliases"], r["slug"], r["formula"], r["chemical_class"]])).split()))
          for r in DATA.values()}
 
+EXACT_NAMES = {label(r["name"]): r for r in DATA.values()}
+EXACT_CAS = {r["cas"]:r for r in DATA.values()}
+
+
+def question_subject(text):
+    # Only strip question syntax, retaining stereochemistry and locants.
+    subject = text.strip().rstrip("?").strip()
+    subject = re.sub(r"^(?:what(?: is|['’]s)|define|tell me about|look up)\s+", "", subject, flags=re.I)
+    subject = re.sub(r"^(?:the\s+)?(?:CAS(?: registry)?(?: number| rn)?|molecular formula|inchikey)\s+(?:for|of)\s+", "", subject, flags=re.I)
+    subject = re.sub(r"\s+(?:CAS (?:number|RN)|molecular formula|inchikey)$","",subject,flags=re.I)
+    return subject.strip()
+
+
 def search(query=""):
     if not query.strip():
         return list(DATA.values())
+    query = question_subject(query)
+    if not query:
+        return []
     if any(mark in query for mark in ("(+)", "(-)", "(−)", "(±)")):
         return [r for r in DATA.values() if label(query) in {label(n) for n in [r["name"],*r["aliases"]]}]
     key = re.sub(r"^INCHIKEY\s*[:=]?\s*", "", query.strip().upper())
@@ -63,7 +79,7 @@ def search(query=""):
         names,tokens=INDEX[row["slug"]]
         if normalized in names or all(any(word == term or (term.isalpha() and word.startswith(term))
                                            for word in tokens) for term in terms):
-            matches.append((normalized not in names,row))
+            matches.append((0 if label(query)==label(row["name"]) else 1 if normalized in names else 2,row))
     return [row for _, row in sorted(matches, key=lambda item: item[0])]
 
 

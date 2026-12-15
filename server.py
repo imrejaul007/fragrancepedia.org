@@ -184,6 +184,14 @@ class Handler(BaseHTTPRequestHandler):
             if p=="/search" and q and not country and page==1:
                 from reference_library import search
                 guides=search(q)[:12]
+                from country_sourcing import COUNTRIES
+                region = next((k for k,v in COUNTRIES.items() if v["country"].casefold() in q.casefold()),None)
+                if re.search(r"\b(?:dubai|abu dhabi|uae)\b", q, re.I):
+                    region = "ae"
+                if region:
+                    guide_results += '<p><a href="/sourcing/'+region+'">Sourcing guidance for '+e(COUNTRIES[region]["country"])+'</a></p>'
+                if not rs and re.search(r"\b(?:suppliers?|buyers?|wholesalers?|manufacturers?)\b",q,re.I):
+                    guide_results += '<aside>No published business records match this search. The resources below are educational.</aside>'
                 from knowledge import glossary_search
                 terms=glossary_search(q)[:6]
                 if guides:guide_results='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
@@ -194,6 +202,8 @@ class Handler(BaseHTTPRequestHandler):
                 if hits:
                     guide_results = ('<h2>Aroma compounds</h2>' + compound_cards(hits[:12] if q else hits[:4])
                                      + '<p><a href="/materials' + ('?q='+quote(q) if q else '') + '">Browse and compare compounds ('+str(len(hits))+')</a></p>' + guide_results)
+            if p=="/search" and q and not rs and not guide_results:
+                guide_results = '<aside>No matching reference found. Try a shorter name or CAS number, or <a href="/guides">browse guides</a>.</aside>'
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="
             if page>1:links+='<a href="'+base+str(page-1)+'">Previous</a> '
             if len(rs)>24:links+='<a href="'+base+str(page+1)+'">Next</a>'

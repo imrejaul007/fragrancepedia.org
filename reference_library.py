@@ -1,9 +1,38 @@
 """Original practical reference guides. Editorial checklists, not independently tested research."""
 from server import e,shell,json_safe,SITE
 from reference_data import GUIDE_DATA
+TOPICS = {
+    "candle-trial": ["fragrance oil for candles", "candle fragrance", "candle wax"],
+    "fine-fragrance-oil-trials": ["how to make perfume", "perfume making"],
+    "oud-and-agarwood": ["oud", "agarwood", "oud oil", "agarwood oil"],
+    "white-musk": ["white musk", "musk oil"],
+    "fragrance-oil-vs-essential-oil": ["difference between fragrance oil and essential oil"],
+    "ifra-certificate": ["IFRA certificate"],
+    "buy-fragrance-oils-wholesale": ["wholesale fragrance oil", "fragrance oil suppliers"],
+}
+
+
+def guide_score(q, slug, guide):
+    from knowledge import score, tokens
+    text = " ".join(a+" "+b for a,b in guide["sections"])
+    terms = tokens(q)
+    if not terms:
+        return 0
+    if any(tokens(alias)==terms for alias in TOPICS.get(slug, [])):
+        return 7
+    base = score(q,guide["title"],[],guide["answer"])
+    if terms <= tokens(text+" "+guide["title"]+" "+guide["answer"]):
+        base = max(base, 1 + len(terms & tokens(guide["title"]))/len(terms))
+    return base
+
+
 def search(q=""):
-    terms=q.casefold().split()
-    return [{"slug":k,"title":v["title"],"answer":v["answer"],"url":SITE+"/guides/"+k,"sources":v["sources"],"status":"educational editorial guide; not independent laboratory research"} for k,v in GUIDE_DATA.items() if all(t in (v["title"]+" "+v["answer"]+" "+" ".join(a+" "+b for a,b in v["sections"])).casefold() for t in terms)]
+    matches = [(guide_score(q,k,v) if q.strip() else 1,k,v) for k,v in GUIDE_DATA.items()]
+    return [{"slug":k,"title":v["title"],"answer":v["answer"],"url":SITE+"/guides/"+k,
+             "sources":v["sources"],"status":"educational editorial guide; not independent laboratory research"}
+            for rank,k,v in sorted(matches,key=lambda match:-match[0]) if rank]
+
+
 def get(h,p,a):
     if p=="/api/v1/guides":
         q=a.get("q",[""])[0][:150]
