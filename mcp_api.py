@@ -149,7 +149,8 @@ def openapi():
         ("/api/v1/guide/{slug}","Retrieve educational guide",["slug"]),
         ("/api/v1/trade-statistics","Reviewed HS 330290 trade statistics, 24 rows per page",["reporter","year","flow","classification","page"]),
         ("/api/v1/trade-statistics/compare","Compare with the prior year in nominal USD for one reporter, flow and HS revision",TRADE_PAIR),
-        ("/api/v1/calculate/{tool}","Arithmetic calculator; see /calculators for inputs",["tool"])
+        ("/api/v2/materials","Compact compound index, 24 profiles per page. Use v1 for a full export.",["q","family","page"]),
+        ("/api/v1/sourcing","Market research guides, searchable by two-letter country code",["country"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
     for endpoint in ("/api/v1/trade-statistics/compare","/api/v1/materials/check"):
@@ -162,4 +163,32 @@ def openapi():
             "properties":{"status":{"type":"string","enum":list(MESSAGES)}}}}}}
 
     paths["/api/v1/materials/{slug}"]["get"]["responses"]["404"]={"description":"Unknown compound"}
+    from professional_tools import TOOLS as calculators, DESCRIPTIONS, limits, evaluate
+    from urllib.parse import urlencode
+    for slug, (title, inputs) in calculators.items():
+        params = [{"name":k,"in":"query","required":True,"example":v,"schema":limits(slug,k),
+                   "description":k.replace("_"," ")} for k,v in inputs.items()]
+        example = evaluate(slug,{k:[str(v)] for k,v in inputs.items()})
+        result = {"type":"object","required":list(example),
+                  "properties":{k:{"type":"string","example":v} for k,v in example.items()}}
+        schema = {"type":"object","required":["tool","result","limitations","error"],
+                  "properties":{"tool":{"const":slug},"result":result,"limitations":{"type":"string"},"error":{"type":"null"}}}
+        path = "/api/v1/calculate/"+slug
+        paths[path] = {"get":{"summary":title,"operationId":"calculate_"+slug.replace("-","_"),
+            "description":DESCRIPTIONS[slug]+" Use one currency throughout. Example "+path+"?"+urlencode(inputs),
+            "parameters":params,"responses":{"200":{"description":"Decimal strings rounded to four places",
+            "content":{"application/json":{"schema":schema}}}}}}
+    lists = {"records":"records","export":"records","fragrances":"records","match":"matches","market":"observations",
+             "buyers":"buyers","rankings":"assessments","reviews":"reviews","materials":"materials","glossary":"terms",
+             "answers":"references","studies":"studies","guides":"guides","sourcing":"countries","trade-statistics":"data"}
+    for path, spec in paths.items():
+        responses = spec["get"]["responses"]
+        field = lists.get(path.rsplit("/",1)[-1])
+        schema = {"type":"object"}
+        if field:
+            schema.update(required=[field],properties={field:{"type":"array","items":{"type":"object"}}})
+        responses["200"].setdefault("content",{"application/json":{"schema":schema}})
+        for code,label in [("400","Invalid request"),("404","Unknown resource"),("503","Service unavailable")]:
+            responses[code] = {"description":label,"content":{"application/json":{"schema":{
+                "type":"object","required":["error"],"properties":{"error":{"type":"string"}}}}}}
     return {"openapi":"3.1.0","info":{"title":"Fragrancepedia public API","version":"0.2.0"},"servers":[{"url":SITE}],"paths":paths}

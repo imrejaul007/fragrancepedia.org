@@ -165,6 +165,20 @@ def profile(h, path, r):
 
 
 def get(h, path, args):
+    if path == "/api/v2/materials":
+        page = args.get("page", ["1"])[0]
+        family = args.get("family", [""])[0]
+        if (set(args)-{"q","page","family"} or any(len(v)!=1 for v in args.values())
+                or not re.fullmatch("[1-9][0-9]{0,3}",page) or (family and family not in FAMILIES)):
+            h.reply(400,json_safe({"error":"Use a positive page, optional q and a known family"}),"application/json")
+            return True
+        rows = [r for r in search(args.get("q",[""])[0][:150]) if not family or r["chemical_class"]==family]
+        start = (int(page)-1)*PAGE_SIZE
+        fields = ("slug","name","cas","formula","inchikey","chemical_class","url","source_url")
+        results = [{k:r[k] for k in fields} for r in rows[start:start+PAGE_SIZE]]
+        h.reply(200,json_safe(dict(materials=results,count=len(rows),page=int(page),page_size=PAGE_SIZE,
+                                   has_more=start+PAGE_SIZE<len(rows),scope=SCOPE)),"application/json")
+        return True
     api = path.startswith("/api/v1/")
     root = "/api/v1/materials" if api else "/materials"
     if path != root and not path.startswith(root + "/"):

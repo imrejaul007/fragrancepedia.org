@@ -13,7 +13,8 @@ def get(h,p,a):
         body=guide_index(GUIDE_DATA)
         h.reply(200,shell("Fragrance oil reference guides","Practical fragrance oil sourcing and documentation guidance",p,body,crumbs=[("Home","/"),("Reference guides",p)]));return True
     if not p.startswith(("/guides/","/api/v1/guide/")):return False
-    slug=p.split("/")[-1];v=GUIDE_DATA.get(slug)
+    slug=p.split("/",4)[-1] if p.startswith("/api/") else p[len("/guides/"):]
+    v=GUIDE_DATA.get(slug)
     if not v:h.reply(404,"Guide not found","text/plain");return True
     canonical="/guides/"+slug
     if p.startswith("/api/"):

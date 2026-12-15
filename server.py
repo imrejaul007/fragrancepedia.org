@@ -50,6 +50,13 @@ def homepage():
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
+        if status >= 400 and self.path.startswith(("/api/v1/","/api/v2/")) and not typ.startswith("application/json"):
+            message = body if typ == "text/plain" and isinstance(body,str) else ("Unknown endpoint" if status == 404 else "Request failed")
+            body,typ = json_safe({"error":message}),"application/json"
+        elif status == 404 and typ == "text/plain" and self.path.startswith(("/guides/", "/glossary/", "/calculators/", "/sourcing/", "/studies/")):
+            body = shell("Page not found","Search the library.",urlsplit(self.path).path,
+                         '<h1>Page not found</h1><p><a href="/guides">Guides</a> · <a href="/glossary">Glossary</a> · <a href="/#q">Search the library</a></p>', True)
+            typ = "text/html; charset=utf-8"
         payload=body if isinstance(body,bytes) else body.encode("utf-8")
         self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
         if self.path.startswith(("/api/","/admin","/exchange","/submit","/claim-profile","/healthz")):self.send_header("X-Robots-Tag","noindex")
@@ -79,7 +86,11 @@ class Handler(BaseHTTPRequestHandler):
         if u.path!=p and u.path.startswith("/") and not u.path.startswith("//"):
             self.send_response(308);self.send_header("Location",SITE+p+("?" + u.query if u.query else ""));self.send_header("Content-Length","0");self.end_headers();return
         if ui.serve_art(self,p):return
-        a=parse_qs(u.query,max_num_fields=50);q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
+        try:
+            a=parse_qs(u.query,max_num_fields=50,keep_blank_values=p.startswith(("/calculators/","/api/v1/calculate/")))
+        except ValueError:
+            return self.reply(400,"Too many query parameters","text/plain")
+        q=a.get("q",[""])[0][:150].strip();country=a.get("country",[""])[0].upper()
         try:page=max(1,min(500,int(a.get("page",["1"])[0])))
         except ValueError:page=1
         if country and not re.fullmatch("[A-Z]{2}",country):return self.reply(400,"Invalid country","text/plain")

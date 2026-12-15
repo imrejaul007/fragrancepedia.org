@@ -1,5 +1,6 @@
 """Mass-basis and costing utilities. These are arithmetic, not safety advice."""
-from decimal import Decimal,InvalidOperation
+import re
+from decimal import Decimal
 from server import e,shell,json_safe
 def D(v):
     n=Decimal(str(v))
@@ -62,21 +63,97 @@ TOOLS={
  "blend-ratio":("Two-component blend proportions",{"total_g":100,"part_a":1,"part_b":2})
 }
 NOTE="Illustrative arithmetic only. Percentages by mass; do not assume 1 ml = 1 g. Inputs are not recommended safe concentrations. Check mixture-specific safety documents and actual costs. Landed-cost tax base is illustrative; local customs and tax rules vary. All currency inputs must use the same currency."
+DESCRIPTIONS = {
+    "finished-load": "Calculate grams of fragrance and base from the final batch weight and fragrance percentage.",
+    "wax-load": "Calculate fragrance weight, finished candle weight and finished percentage from the mass of wax.",
+    "stock-dilution": "Find the stock solution and diluent weights for a target concentration and final mass.",
+    "mass-volume": "Convert grams to millilitres using your measured density in grams per millilitre.",
+    "volume-mass": "Convert millilitres to grams using your measured density in grams per millilitre.",
+    "bottle-cost": "Estimate fragrance, base and packaging costs for a finished bottle in a single currency.",
+    "unit-price": "Compare fragrance oil quotations on the same price per kilogram using net mass in grams.",
+    "landed-cost": "Estimate total landed cost and cost per kilogram including freight, fees and illustrative taxes.",
+    "sample-plan": "Plan total preparation and fragrance mass for a set of samples with a chosen allowance for losses.",
+    "batch-scale": "Scale one ingredient weight from an original batch mass to a target batch mass.",
+    "margin-price": "Find selling price and gross profit from a cost and target gross margin percentage.",
+    "blend-ratio": "Split a total blend weight in grams between two components using positive ratio parts.",
+}
+LIBRARY = "Calculate fragrance load, dilution, mass, volume, sample quantities, costs and gross margin with 12 tools."
+POSITIVE = {"finished_g", "wax_g", "final_g", "density_g_ml", "mass_kg", "samples",
+            "grams_per_sample", "original_batch_g", "target_batch_g", "total_g", "part_a", "part_b", "stock_percent"}
+
+
+def limits(tool, name):
+    positive_only = name in POSITIVE or (tool == "unit-price" and name == "mass_g")
+    return {"type": "integer" if name == "samples" else "number",
+            ("exclusiveMinimum" if positive_only else "minimum"): 0,
+            ("exclusiveMaximum" if name == "gross_margin_percent" else "maximum"):
+                100 if "percent" in name else 10**9}
+
+
+def evaluate(tool, args):
+    expected = TOOLS[tool][1]
+    extra = set(args) - expected.keys()
+    if extra:
+        raise ValueError("Unknown field " + sorted(extra)[0][:80])
+    values = {}
+    for name in expected:
+        entries = args.get(name, [])
+        if len(entries) != 1:
+            raise ValueError("Supply exactly one value for " + name)
+        raw = entries[0].strip()
+        if len(raw) > 40 or not re.fullmatch(r"(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]{1,2})?", raw):
+            raise ValueError("Invalid decimal for " + name)
+        n = Decimal(raw)
+        rules = limits(tool, name)
+        if (n > rules.get("maximum", 10**9) or
+            ("exclusiveMaximum" in rules and n >= rules["exclusiveMaximum"]) or
+            ("exclusiveMinimum" in rules and n <= 0) or
+            (rules["type"] == "integer" and n != n.to_integral_value())):
+            raise ValueError("Out of range for " + name)
+        values[name] = n
+    if tool == "stock-dilution" and values["target_percent"] > values["stock_percent"]:
+        raise ValueError("target_percent cannot exceed stock_percent")
+    return {k: str(v.quantize(Decimal("0.0001"))) for k,v in calc(tool, values).items()}
+
+
 def get(h,p,a):
-    if p=="/calculators":
-        body='<h1>Professional calculator library</h1><p>'+e(NOTE)+'</p><div class="grid">'+''.join('<a class="tile" href="/calculators/'+k+'">'+e(v[0])+'</a>' for k,v in TOOLS.items())+'</div>'
-        h.reply(200,shell("Professional calculator library",NOTE,p,body));return True
-    if not p.startswith(("/calculators/","/api/v1/calculate/")):return False
-    key=p.split("/")[-1];api=p.startswith("/api/")
-    if key not in TOOLS:h.reply(404,"Not found","text/plain");return True
-    title,defaults=TOOLS[key];values={k:a.get(k,[str(v)])[0][:40] for k,v in defaults.items()}
-    output=None;error=None
-    if a or api:
-        try:output={k:str(v.quantize(Decimal("0.0001"))) for k,v in calc(key,values).items()}
-        except (ValueError,ArithmeticError,KeyError):error="Enter valid values within the calculation range."
-    if api:h.reply(400 if error else 200,json_safe({"tool":key,"result":output,"error":error,"limitations":NOTE}),"application/json");return True
-    body='<h1>'+e(title)+'</h1><p>'+e(NOTE)+'</p><form method="get">'+''.join('<label>'+e(k.replace("_"," "))+'<input inputmode="decimal" name="'+e(k)+'" value="'+e(v)+'" required></label>' for k,v in values.items())+'<button>Calculate</button></form>'
-    if output:body+='<aside><h2>Results</h2>'+''.join('<p>'+e(k.replace("_"," "))+': '+e(v)+'</p>' for k,v in output.items())+'</aside>'
-    if error:body+='<p>'+e(error)+'</p>'
-    body+='<p><a href="/calculators">All calculators</a></p>'
-    h.reply(200,shell(title,NOTE,p,body,bool(a)));return True
+    if p == "/calculators":
+        body = '<h1>Professional calculator library</h1><p>'+e(NOTE)+'</p><div class="grid">'
+        for slug,(title,_) in TOOLS.items():
+            body += f'<a class="tile" href="/calculators/{slug}"><h2>{e(title)}</h2><p>{e(DESCRIPTIONS[slug])}</p></a>'
+        h.reply(200,shell("Professional calculator library",LIBRARY,p,body+"</div>"))
+        return True
+    api = p.startswith("/api/")
+    prefix = "/api/v1/calculate/" if api else "/calculators/"
+    if not p.startswith(prefix):
+        return False
+    key = p[len(prefix):]
+    if key not in TOOLS:
+        h.reply(404, json_safe({"error":"Unknown calculator"}), "application/json") if api else h.reply(404,"Calculator not found","text/plain")
+        return True
+    title, defaults = TOOLS[key]
+    args = a if api else {k:v for k,v in a.items() if not k.startswith("utm_")}
+    output = error = None
+    if api or args:
+        try:
+            output = evaluate(key,args)
+        except ValueError as exc:
+            error = str(exc)
+        except ArithmeticError:
+            error = "Values exceed the supported calculation range."
+    if api:
+        h.reply(400 if error else 200,json_safe({"tool":key,"result":output,"error":error,"limitations":NOTE}),"application/json")
+        return True
+    body = f'<h1>{e(title)}</h1><p>{e(DESCRIPTIONS[key])}</p><p>{e(NOTE)}</p>'
+    if error:
+        body += f'<p role="alert">{e(error)}</p>'
+    body += '<form method="get">'
+    for k, example in defaults.items():
+        value = args.get(k, [""])[0][:40] if args else str(example)
+        body += f'<label>{e(k.replace("_"," "))}<input inputmode="decimal" name="{k}" maxlength="40" value="{e(value)}" required></label>'
+    body += '<button>Calculate</button></form>'
+    if output:
+        body += '<aside><h2>Results</h2>'+''.join('<p>'+e(k.replace("_"," "))+': '+e(v)+'</p>' for k,v in output.items())+'</aside>'
+    body += '<p><a href="/calculators">All calculators</a></p>'
+    h.reply(400 if error else 200,shell(title,DESCRIPTIONS[key],p,body,bool(args)))
+    return True
