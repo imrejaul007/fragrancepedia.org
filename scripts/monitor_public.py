@@ -41,16 +41,26 @@ def check(path, open_url=urlopen):
     return result
 
 
+def counts(path, key, payload):
+    rows = payload.get(key)
+    result = {"endpoint": path, "first_page": len(rows) if isinstance(rows, list) else None,
+              "more": payload.get("has_more")}
+    if key == "records" and isinstance(rows, list):
+        result["first_page_by_kind"] = {
+            kind: sum(1 for record in rows if isinstance(record, dict) and record.get("kind") == kind)
+            for kind in ("suppliers", "manufacturers", "buyers", "encyclopedia")
+        }
+    return result
+
+
 def public_summary():
     # Print only public counters, no record contents or request identifiers.
     for path, key in (("/api/v1/records", "records"), ("/api/v1/sourcing", "countries"),
-                      ("/api/v1/trade-statistics", "observations")):
+                      ("/api/v1/trade-statistics", "data")):
         try:
             with urlopen(Request(ORIGIN + path, headers={"User-Agent": "Fragrancepedia-Uptime/1.0"}), timeout=10) as response:
                 payload = json.load(response)
-                rows = payload.get(key)
-                print(json.dumps({"endpoint": path, "first_page": len(rows) if isinstance(rows, list) else None,
-                                  "more": payload.get("has_more")}))
+                print(json.dumps(counts(path, key, payload)))
         except (OSError, ValueError, AttributeError) as exc:
             print(json.dumps({"endpoint": path, "error": type(exc).__name__, "http": getattr(exc, "code", None)}))
 

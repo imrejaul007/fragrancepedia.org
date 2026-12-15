@@ -29,3 +29,12 @@ class MonitorTest(unittest.TestCase):
             body = f"<sitemapindex><sitemap><loc>{ORIGIN}{suffix}</loc></sitemap></sitemapindex>"
             self.assertTrue(self.probe("/sitemap.xml", body)["ok"])
             self.assertFalse(self.probe("/sitemap.xml", body.replace(ORIGIN,"https://example.org"))["ok"])
+
+    def test_coverage_counts_do_not_include_individuals(self):
+        from scripts.monitor_public import counts
+        stats = counts("/api/v1/trade-statistics","data",{"data":[],"has_more":False})
+        self.assertEqual(stats["first_page"],0)
+        payload = {"records":[{"kind":"buyers","title":"private marker"}],"has_more":False}
+        result = counts("/api/v1/records","records",payload)
+        self.assertEqual(result["first_page_by_kind"]["buyers"],1)
+        self.assertNotIn("private marker",str(result))
