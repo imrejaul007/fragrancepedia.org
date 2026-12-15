@@ -34,6 +34,7 @@ jobs:
           docker compose run --rm -T -e PYTHONPATH=/app migrate python tests/profile_claims_integration.py
           docker compose run --rm -T -e PYTHONPATH=/app migrate python tests/research_registry_integration.py
           docker compose run --rm -T migrate python scripts/verify_database.py
+          docker compose run --rm -T -e PYTHONPATH=/app -e FP_DISPOSABLE_CI=1 migrate python tests/checklist_integration.py
       - if: failure()
         run: docker compose logs --no-color --tail=100 app db
       - if: always()

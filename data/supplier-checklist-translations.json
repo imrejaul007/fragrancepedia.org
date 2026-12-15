@@ -1,0 +1,98 @@
+{
+  "source": {
+    "slug": "supplier-document-checklist",
+    "kind": "encyclopedia",
+    "title": "How to evaluate fragrance oil suppliers",
+    "summary": "Check the identity, commercial terms, documented origin, intended use and appropriate technical evidence.",
+    "body": "Distinguish independently verified evidence from supplier claims; confirm samples and batch-specific records before large orders. Do not rank suppliers from unsupported marketing claims.",
+    "source_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+    "source_title": "IFRA conformity guidance"
+  },
+  "translations": {
+    "ar": {
+      "title": "كيف تقيّم مورّد الزيوت العطرية؟",
+      "summary": "تحقّق من هوية المورّد وشروط البيع والمنشأ الموثّق والاستخدام المقصود والمستندات الفنية المناسبة.",
+      "body": "ميّز بين ادعاءات المورّد وما تحقّق منه طرف مستقل. قبل طلب كمية كبيرة، افحص العيّنات وطابق المستندات مع رقم الدفعة. تجنّب ترتيب المورّدين استنادًا إلى عبارات تسويقية بلا دليل."
+    },
+    "fr": {
+      "title": "Comment évaluer un fournisseur de compositions parfumantes ?",
+      "summary": "Vérifiez son identité, les conditions de vente, les justificatifs d’origine, l’usage prévu et les documents techniques correspondants.",
+      "body": "Distinguez les déclarations du fournisseur des faits vérifiés par un tiers indépendant. Avant une commande importante, examinez les échantillons et les documents propres au lot. Écartez les promesses publicitaires sans preuve de tout classement."
+    },
+    "de": {
+      "title": "Wie prüft man einen Duftöllieferanten?",
+      "summary": "Prüfen Sie Identität, Konditionen, Herkunftsnachweise, Verwendungszweck und zugehörige technische Unterlagen.",
+      "body": "Trennen Sie Anbieterangaben von unabhängig geprüften Fakten. Prüfen Sie vor einer Großbestellung Muster und chargenbezogene Unterlagen. Lassen Sie unbelegte Werbeversprechen bei der Bewertung außer Acht."
+    },
+    "es": {
+      "title": "Cómo evaluar a un proveedor de aceites aromáticos",
+      "summary": "Compruebe la identidad del proveedor, las condiciones de venta, el origen documentado, el uso previsto y la documentación técnica pertinente.",
+      "body": "Distinga lo que declara el proveedor de lo que ha verificado un tercero independiente. Antes de hacer un pedido grande, revise las muestras y los documentos del lote. Evite clasificar a los proveedores por afirmaciones publicitarias sin respaldo."
+    },
+    "pt": {
+      "title": "Como avaliar um fornecedor de óleos de fragrância",
+      "summary": "Confirme a identidade, as condições comerciais, a origem documentada, a utilização prevista e as fichas técnicas relevantes.",
+      "body": "Distinga as declarações do fornecedor dos factos verificados de forma independente. Antes de uma encomenda de grande volume, confira as amostras e os documentos do lote. Exclua da avaliação promessas comerciais sem provas."
+    },
+    "it": {
+      "title": "Come valutare un fornitore di fragranze",
+      "summary": "Verifica l’identità del fornitore, le condizioni commerciali, l’origine documentata, l’uso previsto e le relative schede tecniche.",
+      "body": "Distingui le dichiarazioni del venditore dai dati verificati da terzi indipendenti. Prima di un ordine importante controlla i campioni e i documenti del lotto. Escludi dalle valutazioni le promesse pubblicitarie prive di riscontri."
+    },
+    "pl": {
+      "title": "Jak ocenić dostawcę olejków zapachowych?",
+      "summary": "Sprawdź dane firmy, warunki handlowe, udokumentowane pochodzenie, przeznaczenie i odpowiednią dokumentację techniczną.",
+      "body": "Oddziel deklaracje dostawcy od informacji potwierdzonych przez niezależne źródła. Przed dużym zamówieniem sprawdź próbki i dokumenty danej partii. Nie oceniaj dostawców na podstawie niepotwierdzonych haseł reklamowych."
+    },
+    "ru": {
+      "title": "Как оценить поставщика парфюмерных композиций",
+      "summary": "Проверьте реквизиты поставщика, условия сделки, документы о происхождении, назначение продукции и техническую документацию.",
+      "body": "Отделяйте заявления продавца от сведений, которые прошли независимую проверку. Перед крупным заказом изучите образцы и документы на конкретную партию. Не составляйте рейтинг поставщиков по неподтверждённым рекламным обещаниям."
+    },
+    "hi": {
+      "title": "फ्रेगरेंस ऑयल के सप्लायर का मूल्यांकन कैसे करें?",
+      "summary": "सप्लायर की पहचान, बिक्री की शर्तें, उत्पाद के मूल स्थान के प्रमाण, उपयोग और ज़रूरी तकनीकी दस्तावेज़ जाँचें।",
+      "body": "सप्लायर के दावों और स्वतंत्र रूप से जाँची गई जानकारी में फ़र्क रखें। बड़ा ऑर्डर देने से पहले नमूनों और उसी बैच के दस्तावेज़ों की जाँच करें। बिना प्रमाण वाले विज्ञापनों के आधार पर सप्लायर की रैंकिंग न करें।"
+    },
+    "zh": {
+      "title": "如何评估香精油供应商？",
+      "summary": "核实供应商身份、交易条款、原产地证明、预期用途和相关技术文件。",
+      "body": "区分供应商的说法与经独立核实的事实。大批量订购前，请检查样品及对应批次的文件。不要根据未经证实的宣传给供应商排名。"
+    },
+    "ja": {
+      "title": "フレグランスオイルの仕入れ先をどう評価するか",
+      "summary": "事業者の情報、取引条件、原産地を示す書類、想定用途、関連する技術資料を確認します。",
+      "body": "販売元の説明と第三者が独立して検証した情報を区別します。大量に発注する前に、サンプルと該当ロットの書類を確認してください。裏付けのない宣伝文句で仕入れ先を順位付けするのは避けましょう。"
+    },
+    "tr": {
+      "title": "Esans tedarikçisi nasıl değerlendirilir?",
+      "summary": "Firmanın kimliğini, satış koşullarını, menşe belgelerini, kullanım amacını ve ilgili teknik belgeleri kontrol edin.",
+      "body": "Tedarikçinin beyanlarıyla bağımsız olarak doğrulanan bilgileri ayırın. Büyük siparişlerden önce numuneleri ve ilgili partiye ait belgeleri inceleyin. Tedarikçileri dayanaksız reklam iddialarına göre sıralamayın."
+    },
+    "id": {
+      "title": "Cara menilai pemasok minyak pewangi",
+      "summary": "Periksa identitas pemasok, syarat penjualan, bukti asal produk, tujuan penggunaan dan dokumen teknis yang sesuai.",
+      "body": "Bedakan klaim pemasok dari informasi yang telah diperiksa secara independen. Sebelum memesan dalam jumlah besar, periksa sampel dan dokumen untuk lot terkait. Hindari pemeringkatan berdasarkan klaim iklan tanpa bukti."
+    },
+    "ur": {
+      "title": "خوشبو کے تیل کے سپلائر کو کیسے پرکھیں؟",
+      "summary": "سپلائر کی شناخت، فروخت کی شرائط، اصل ملک کے ثبوت، مطلوبہ استعمال اور متعلقہ تکنیکی دستاویزات کی جانچ کریں۔",
+      "body": "سپلائر کے دعووں اور آزادانہ طور پر تصدیق شدہ معلومات میں فرق رکھیں۔ بڑا آرڈر دینے سے پہلے نمونے اور متعلقہ بیچ کی دستاویزات دیکھیں۔ بے بنیاد اشتہاری دعووں پر سپلائرز کی درجہ بندی نہ کریں۔"
+    },
+    "bn": {
+      "title": "সুগন্ধি তেলের সরবরাহকারীকে কীভাবে মূল্যায়ন করবেন?",
+      "summary": "সরবরাহকারীর পরিচয়, বিক্রির শর্ত, উৎপত্তির প্রমাণ, ব্যবহারের উদ্দেশ্য এবং প্রাসঙ্গিক কারিগরি নথি যাচাই করুন।",
+      "body": "সরবরাহকারীর দাবি আর স্বাধীনভাবে যাচাই করা তথ্য আলাদা করে দেখুন। বড় অর্ডারের আগে নমুনা ও সংশ্লিষ্ট ব্যাচের নথি মিলিয়ে নিন। প্রমাণহীন বিজ্ঞাপনের ভিত্তিতে সরবরাহকারীদের ক্রম নির্ধারণ করবেন না।"
+    },
+    "sw": {
+      "title": "Jinsi ya kutathmini msambazaji wa mafuta ya manukato",
+      "summary": "Thibitisha utambulisho wa msambazaji, masharti ya biashara, nyaraka za asili ya bidhaa, matumizi yaliyokusudiwa na nyaraka za kiufundi zinazohusika.",
+      "body": "Tofautisha madai ya msambazaji na taarifa zilizothibitishwa kwa njia huru. Kabla ya kuagiza kiasi kikubwa, kagua sampuli na nyaraka za kundi husika la uzalishaji. Usipange wasambazaji kwa ubora kwa kutegemea madai ya matangazo yasiyo na ushahidi."
+    },
+    "ha": {
+      "title": "Yadda ake tantance mai samar da man ƙamshi",
+      "summary": "Bincika sunan kamfani, sharuddan ciniki, takardun da ke nuna asalin samfurin, amfanin da aka tsara masa da bayanan fasaha.",
+      "body": "Bambanta ikirarin mai sayarwa da bayanin da wani ɓangare mai zaman kansa ya tabbatar. Kafin yin babban oda, duba samfurori da takardun rukunin samarwa da suka dace. Kada ka jera masu sayarwa bisa tallar da ba ta da hujja."
+    }
+  }
+}
