@@ -258,10 +258,8 @@ class Handler(BaseHTTPRequestHandler):
             if p=="/search" and q and not country and page==1:
                 from reference_library import search
                 guides=search(q)[:12]
-                from country_sourcing import COUNTRIES
-                region = next((k for k,v in COUNTRIES.items() if v["country"].casefold() in q.casefold()),None)
-                if re.search(r"\b(?:dubai|abu dhabi|uae)\b", q, re.I):
-                    region = "ae"
+                from country_sourcing import COUNTRIES, matching_country
+                region = matching_country(q)
                 if region:
                     guide_results += '<p><a href="/sourcing/'+region+'">Sourcing guidance for '+e(COUNTRIES[region]["country"])+'</a></p>'
                 if not rs and re.search(r"\b(?:suppliers?|buyers?|wholesalers?|manufacturers?)\b",q,re.I):

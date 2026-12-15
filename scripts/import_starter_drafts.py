@@ -9,7 +9,7 @@ def run(actor):
     existing=set()
     with db() as c:existing={r["slug"] for r in c.execute("SELECT slug FROM records").fetchall()}
     pending=[];skipped=[]
-    for p in ("data/research-drafts.json","data/industry-source-drafts.json"):
+    for p in ("data/research-drafts.json","data/industry-source-drafts.json","data/supplier-candidates.json"):
         for raw in json.loads(Path(p).read_text()):
             r=clean_record(raw)
             if r["slug"] in existing:skipped.append(r["slug"])

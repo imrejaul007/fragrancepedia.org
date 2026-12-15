@@ -6,7 +6,7 @@ class Handler:
         self.status,self.body,self.content_type=status,body,content_type
 class CountrySourcingTests(unittest.TestCase):
     def test_pages(self):
-        self.assertEqual(len(COUNTRIES),18)
+        self.assertEqual(len(COUNTRIES),29)
         for path in sitemap_paths():
             h=Handler()
             self.assertTrue(get(h,path,{}))
@@ -33,3 +33,27 @@ class CountrySourcingTests(unittest.TestCase):
             self.assertEqual(len(code),2)
             self.assertTrue(r["source"].startswith("https://"))
             self.assertEqual(len(set(r["queries"])),5)
+
+    def test_local_search_and_examples(self):
+        from country_sourcing import matching_country
+        for query, code in [("esencias aromáticas España","es"), ("Brasil","br"),
+                            ("キャンドル用フレグランスオイル","jp"), ("Fragrance oils Dubai", "ae"),
+                            ("bulk UK oils", "gb"), ("Indianapolis", None)]:
+            self.assertEqual(matching_country(query), code)
+        for code, record in COUNTRIES.items():
+            if "inquiry" in record:
+                h = Handler()
+                get(h, "/sourcing/" + code, {})
+                self.assertIn('lang="' + record["inquiry"]["lang"] + '" dir="auto"', h.body)
+                self.assertIn(record["inquiry"]["phrase"], h.body)
+
+    def test_supplier_candidates(self):
+        from pathlib import Path
+        from record_ops import clean_record
+        rows = [clean_record(r) for r in json.loads(Path("data/supplier-candidates.json").read_text())]
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(len(set(r["slug"] for r in rows)), len(rows))
+        for r in rows:
+            self.assertEqual(r["kind"], "suppliers")
+            self.assertIn(r["country_code"].lower(), COUNTRIES)
+            self.assertIn("limitations", r["public_data"])

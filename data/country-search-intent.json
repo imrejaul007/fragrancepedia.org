@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-14",
+  "as_of": "2026-12-15",
   "method": "Commercial source pages illustrate supplier terminology or destination coverage; query phrases are editorial candidates, not observed user searches or measured keyword volumes. Sources are not endorsements. Exporter coverage does not establish local supply or local demand.",
   "countries": [
     {
@@ -51,7 +51,11 @@
       "advice": "Distinguish concentrate for alcohol-based perfume from finished roll-on oil and natural oud. Ask whether the seller manufactures, compounds or redistributes, and identify the actual origin and dispatch location.",
       "question": "Is this a concentrate for manufacturing or a finished product, and can I obtain a batch-specific quotation in AED per kg?",
       "source": "https://aljaaf.ae/fragrance-oils-wholesale",
-      "source_title": "Al Jaaf wholesale page"
+      "source_title": "Al Jaaf wholesale page",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "هل هذا الزيت مركز للتصنيع أم منتج جاهز؟ أرجو تحديد رقم الدفعة والسعر بالدرهم لكل كيلوغرام."
+      }
     },
     {
       "code": "in",
@@ -68,7 +72,11 @@
       "advice": "Ask whether a quoted attar is a traditional distillation, a perfume compound or a diluted retail oil. Compare batch samples, manufacturing location, taxes and inland freight rather than name alone.",
       "question": "Can I buy a small production sample before a one-kilogram order, with the same formula and batch traceability?",
       "source": "https://www.bakhoorhouseperfumes.com/wholesale/",
-      "source_title": "Bakhoor House wholesale page"
+      "source_title": "Bakhoor House wholesale page",
+      "inquiry": {
+        "lang": "hi",
+        "phrase": "क्या एक किलो का ऑर्डर देने से पहले उसी फ़ॉर्मूले का नमूना मिल सकता है? नमूने और बड़े ऑर्डर की बैच जानकारी कैसे मिलेगी?"
+      }
     },
     {
       "code": "ng",
@@ -85,7 +93,11 @@
       "advice": "For resale, distinguish an undiluted fragrance concentrate from a ready-to-wear roll-on. Ask for the safe intended use, batch documents and the landed cost in naira including transport and packaging.",
       "question": "What is the actual cost per sellable bottle after dilution where appropriate, bottle costs, delivery and losses?",
       "source": "https://bulksuppliers.com.ng/products/2231",
-      "source_title": "Bulk Suppliers marketplace listing"
+      "source_title": "Bulk Suppliers marketplace listing",
+      "inquiry": {
+        "lang": "ha",
+        "phrase": "Nawa ne kuɗin da zan kashe kan kowace kwalba idan na haɗa kuɗin sufuri, kwalabe da abin da zai salwanta?"
+      }
     },
     {
       "code": "ke",
@@ -102,7 +114,11 @@
       "advice": "Refill businesses should check whether oils are intended for spray formulation or finished roll-ons. Compare locally held stock with imported stock, lead times and total cost in Kenyan shillings.",
       "question": "Does the seller hold stock in Kenya or ship from overseas, and what import and transport costs are excluded?",
       "source": "https://www.bakhoorhouseperfumes.com/perfume-oil-wholesale-kenya/",
-      "source_title": "Kenya-targeted exporter page"
+      "source_title": "Kenya-targeted exporter page",
+      "inquiry": {
+        "lang": "sw",
+        "phrase": "Je, mna bidhaa hii nchini Kenya au mnasafirisha kutoka nje? Ni gharama zipi za uagizaji na usafiri ambazo hazijajumuishwa?"
+      }
     },
     {
       "code": "de",
@@ -119,7 +135,11 @@
       "advice": "Compare fragrance compositions (Duftkompositionen) by intended application, not scent name alone. Request current safety data, allergen information and product-specific IFRA documentation as appropriate; confirm whether offers include VAT.",
       "question": "Are samples available by weight, and does the documentation correspond to the exact formulation and application?",
       "source": "https://shop.aromanova.de/en/pages/duftol-grosshandel-deutschland-duftstoffe-fur-hersteller-marken",
-      "source_title": "Aroma Nova B2B page"
+      "source_title": "Aroma Nova B2B page",
+      "inquiry": {
+        "lang": "de",
+        "phrase": "Sind Muster nach Gewicht erhältlich? Gehören die Unterlagen genau zu dieser Rezeptur und zum geplanten Einsatz?"
+      }
     },
     {
       "code": "mx",
@@ -136,7 +156,11 @@
       "advice": "Use application-specific terms when seeking quotations: perfumería, velas, jabones or productos de limpieza. Ask about sample sets, minimum quantity per scent, IVA and delivery in pesos.",
       "question": "Is the quote for concentrated fragrance sold by weight, and can I test it in my actual product before buying bulk?",
       "source": "https://esenciasselectas.com/esencias-para-cosmeticos",
-      "source_title": "Esencias Selectas application page"
+      "source_title": "Esencias Selectas application page",
+      "inquiry": {
+        "lang": "es",
+        "phrase": "¿La cotización es por kilo de fragancia concentrada? ¿Puedo probar una muestra en mi producto antes de comprar a granel?"
+      }
     },
     {
       "code": "fr",
@@ -153,7 +177,11 @@
       "advice": "Differentiate concentrated compositions from finished fragrances and private-label manufacturing. For claims of Grasse origin, request the actual manufacturing location and traceability; request the appropriate FDS and application-specific documentation.",
       "question": "Is the quoted composition manufactured in Grasse, compounded elsewhere, or merely marketed under a regional name?",
       "source": "https://www.codeoils.com/collections/parfums-de-grasse-bougies-savons-codeoils",
-      "source_title": "CODE OILS fragrance collection"
+      "source_title": "CODE OILS fragrance collection",
+      "inquiry": {
+        "lang": "fr",
+        "phrase": "La composition est-elle fabriquée à Grasse ou ailleurs ? Pouvez-vous préciser le lieu de fabrication et celui d’expédition ?"
+      }
     },
     {
       "code": "id",
@@ -170,7 +198,11 @@
       "advice": "For a refill shop, ask whether bibit parfum means fine-fragrance concentrate rather than laundry perfume. Compare grams with millilitres using the stated density, and request intended-use evidence before dilution or resale.",
       "question": "Is this a fine-fragrance concentrate suitable for my formulation, and is the quotation per gram or millilitre?",
       "source": "https://ismailhassan.id/",
-      "source_title": "Ismail Hassan supplier page"
+      "source_title": "Ismail Hassan supplier page",
+      "inquiry": {
+        "lang": "id",
+        "phrase": "Apakah ini konsentrat untuk pembuatan parfum? Apakah harga dihitung per gram atau per mililiter?"
+      }
     },
     {
       "code": "au",
@@ -204,7 +236,11 @@
       "advice": "Separate fine-fragrance concentrates from diffuser and incense oils. Ask whether stock is held in the Kingdom, and request documentation for the intended use and a delivered quotation.",
       "question": "Can you supply a repeatable production batch with local delivery and applicable product documentation?",
       "source": "https://sa.linkedin.com/company/perfumestime",
-      "source_title": "Saudi wholesaler public company profile"
+      "source_title": "Saudi wholesaler public company profile",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "هل يمكن تكرار طلب التركيبة نفسها مع التوصيل داخل المملكة وتوفير مستندات المنتج؟"
+      }
     },
     {
       "code": "kw",
@@ -221,7 +257,11 @@
       "advice": "For oud and mukhallat sourcing, distinguish natural agarwood distillates from compounded accords. Ask for origin evidence, batch sample and delivered cost in KWD.",
       "question": "Is the material a natural distillate or a fragrance composition, and where is it dispatched?",
       "source": "https://www.baytaloudbkk.com/wholesale-enquire",
-      "source_title": "Exporter wholesale programme naming Kuwait"
+      "source_title": "Exporter wholesale programme naming Kuwait",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "هل هذا الزيت ناتج عن تقطير طبيعي أم هو تركيبة عطرية؟ ومن أين تُشحن الطلبية؟"
+      }
     },
     {
       "code": "qa",
@@ -238,7 +278,11 @@
       "advice": "Compare locally available stock with imported concentrates. For a Doha retail or manufacturing business, ask about repeat supply, shipping restrictions and sample delivery before placing a bulk order.",
       "question": "Can you quote samples and repeat orders separately, including delivery to Qatar?",
       "source": "https://www.baytaloudbkk.com/wholesale-enquire",
-      "source_title": "Exporter wholesale programme naming Qatar"
+      "source_title": "Exporter wholesale programme naming Qatar",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "هل يمكن إرسال عرضين منفصلين للعينات وللطلبات المتكررة مع تكلفة التوصيل إلى قطر؟"
+      }
     },
     {
       "code": "om",
@@ -255,7 +299,11 @@
       "advice": "Distinguish frankincense essential oil, oud distillate and compounded incense fragrance. Ask for botanical identity and extraction method for natural materials, and intended-use documentation for blends.",
       "question": "What evidence identifies the natural material or compounded fragrance, and what is the delivered cost in Oman?",
       "source": "https://www.baytaloudbkk.com/wholesale-enquire",
-      "source_title": "Exporter wholesale programme naming Oman"
+      "source_title": "Exporter wholesale programme naming Oman",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "ما المستند الذي يوضح إن كانت المادة طبيعية أم مركّبة؟ وكم تبلغ التكلفة مع التوصيل إلى عُمان؟"
+      }
     },
     {
       "code": "bh",
@@ -272,7 +320,11 @@
       "advice": "For small production runs, compare mixed-scent minimums with minimums per fragrance. Ask whether the supplier dispatches from Bahrain or another GCC country and which charges are excluded.",
       "question": "Can I combine several scents in one shipment and obtain a written landed-cost estimate?",
       "source": "https://sa.linkedin.com/company/perfumestime",
-      "source_title": "Saudi wholesaler profile naming Bahrain as destination"
+      "source_title": "Saudi wholesaler profile naming Bahrain as destination",
+      "inquiry": {
+        "lang": "ar",
+        "phrase": "هل يمكن جمع عدة روائح في شحنة واحدة مع تقدير مكتوب للتكلفة الإجمالية حتى وصولها إلى البحرين؟"
+      }
     },
     {
       "code": "pk",
@@ -289,7 +341,11 @@
       "advice": "Compare attar resale oils with concentrates intended for spray perfumes. Local sellers advertise sample and kilogram packs; request batch continuity and compare mass-based pricing, payment terms and freight.",
       "question": "Can I test a 100 ml sample before buying a kilogram of the same composition?",
       "source": "https://oudalaziz.pk/pages/wholesale",
-      "source_title": "Pakistan wholesale supplier page"
+      "source_title": "Pakistan wholesale supplier page",
+      "inquiry": {
+        "lang": "ur",
+        "phrase": "کیا ایک کلو خریدنے سے پہلے اسی فارمولے کا سو ملی لیٹر کا نمونہ آزما سکتا ہوں؟"
+      }
     },
     {
       "code": "bd",
@@ -306,7 +362,234 @@
       "advice": "Compare local attar wholesalers with exporters targeting Bangladesh. Ask for the actual dispatch country, sample availability and landed cost in taka; an export landing page is not evidence of domestic stock.",
       "question": "Can you confirm whether the order ships from Bangladesh or abroad and quote the complete delivered cost?",
       "source": "https://oudalaziz.pk/pages/wholesale",
-      "source_title": "Pakistan exporter page naming Bangladesh"
+      "source_title": "Pakistan exporter page naming Bangladesh",
+      "inquiry": {
+        "lang": "bn",
+        "phrase": "পণ্যটি বাংলাদেশ থেকে পাঠানো হবে নাকি বিদেশ থেকে? ডেলিভারিসহ মোট খরচ কত হবে?"
+      }
+    },
+    {
+      "code": "ca",
+      "country": "Canada",
+      "currency": "CAD",
+      "language": "fr",
+      "queries": [
+        "huiles parfumées Canada",
+        "fragrances pour savons Québec",
+        "huile parfumée pour cire de soja",
+        "échantillons parfumés en gros",
+        "fragrance oils wholesale Canada"
+      ],
+      "advice": "A Québec soap maker may see the same scent listed in French and English. Match the product code and the soap process before pricing a case.",
+      "question": "Can you match the English and French product codes and quote delivery to my postal code?",
+      "source": "https://www.voyageursoapandcandle.com/pages/fragrance-oils",
+      "source_title": "Voyageur Soap and Candle — fragrance oils",
+      "inquiry": {
+        "lang": "fr",
+        "phrase": "Le code de la fragrance est-il identique sur les deux fiches et quel est le coût de livraison à mon code postal ?"
+      }
+    },
+    {
+      "code": "za",
+      "country": "South Africa",
+      "currency": "ZAR",
+      "language": "en",
+      "queries": [
+        "fragrance oil suppliers South Africa",
+        "candle fragrance Cape Town",
+        "soap fragrances Johannesburg",
+        "bulk wax melt scents South Africa",
+        "fragrance oil courier quote"
+      ],
+      "advice": "Ask for separate quotes for collection and delivery to your postal code. A local stockist and a special import can have very different reorder dates.",
+      "question": "Which scents can you dispatch from current stock and what is the courier charge to my suburb?",
+      "source": "https://candledeli.co.za/contact-candle-deli",
+      "source_title": "Candle Deli — candle and soap supplies"
+    },
+    {
+      "code": "nz",
+      "country": "New Zealand",
+      "currency": "NZD",
+      "language": "en",
+      "queries": [
+        "candle fragrances NZ",
+        "wholesale fragrance oils Auckland",
+        "South Island candle oil delivery",
+        "fragrance samples NZ",
+        "wax melts fragrance New Zealand"
+      ],
+      "advice": "Verify the dispatch country and any rural delivery surcharge. Check whether the bulk pack comes from the same warehouse as the small bottle.",
+      "question": "Is this size held in New Zealand, and what is the delivered cost to a rural South Island address?",
+      "source": "https://www.candlesupply.co.nz/collections/fragrances-fragrance-new-fragrances",
+      "source_title": "Candle Supply NZ — fragrance catalogue"
+    },
+    {
+      "code": "it",
+      "country": "Italy",
+      "currency": "EUR",
+      "language": "it",
+      "queries": [
+        "fragranze per candele Italia",
+        "essenze per cera di soia",
+        "fragranze per candele ingrosso",
+        "profumi per candele campioni",
+        "fragranze per cere da fondere"
+      ],
+      "advice": "Distinguish loose wax melts from candles poured in glass. Ask for test notes for the exact wax blend and vessel before ordering a production pack.",
+      "question": "Have you tested this scent in soy container candles, and can I order a sample with the same code?",
+      "source": "https://www.cerasoia.it/4-fragranze-profumi-per-candele",
+      "source_title": "CeraSoia.it — candle fragrances",
+      "inquiry": {
+        "lang": "it",
+        "phrase": "Avete provato questa fragranza in cera di soia per candele in vaso? Posso ordinare un campione dello stesso codice?"
+      }
+    },
+    {
+      "code": "es",
+      "country": "Spain",
+      "currency": "EUR",
+      "language": "es",
+      "queries": [
+        "esencias aromáticas España",
+        "fragancias para jabón al por mayor",
+        "esencia para perfumería muestras",
+        "fragancias para cosmética ficha técnica",
+        "proveedor de aromas para jabón"
+      ],
+      "advice": "An essence sold for several crafts may have different product references by use. Identify the exact soap or perfume reference and ask for transport terms for your destination.",
+      "question": "Which reference is for cold-process soap, and what would a sample cost to ship to my postcode?",
+      "source": "https://granvelada.com/es/materiales/donde-comprar-esencias-para-hacer-jabones-jabon-velas-perfumes/esencias-naturales/",
+      "source_title": "Gran Velada — aromatic essences",
+      "inquiry": {
+        "lang": "es",
+        "phrase": "¿Qué referencia corresponde a jabón de proceso en frío y cuánto cuesta enviar una muestra a mi código postal?"
+      }
+    },
+    {
+      "code": "pl",
+      "country": "Poland",
+      "currency": "PLN",
+      "language": "pl",
+      "queries": [
+        "olejki zapachowe do świec",
+        "hurtownia olejków zapachowych Polska",
+        "próbki zapachów do wosku",
+        "olejki do dyfuzorów patyczkowych",
+        "kompozycje zapachowe do mydeł"
+      ],
+      "advice": "A shop can list candles and reed diffusers on the same fragrance page. Request separate performance notes for your chosen diffuser base and reed type.",
+      "question": "Have you tested the oil in my diffuser base, and which reeds did you use?",
+      "source": "https://topwosk.pl/products/olejek-zapachowy-czekolada-i-ziarna-kakaowe",
+      "source_title": "Top Wosk — fragrance oil for candles, soap and diffusers",
+      "inquiry": {
+        "lang": "pl",
+        "phrase": "Czy ten olejek był testowany w bazie do dyfuzorów, której używam? Jakie patyczki zastosowano w próbie?"
+      }
+    },
+    {
+      "code": "pt",
+      "country": "Portugal",
+      "currency": "EUR",
+      "language": "pt",
+      "queries": [
+        "essências para velas Portugal",
+        "aromas para cera de soja",
+        "fragrâncias para wax melts",
+        "amostras de essências Lisboa",
+        "fornecedor de aromas para velas"
+      ],
+      "advice": "For Madeira or the Azores, request a destination-specific quote before comparing it with a mainland price. Confirm carrier acceptance for the precise pack size.",
+      "question": "Can you confirm delivery to Madeira, lead time and cost per pack?",
+      "source": "https://artificium.pt/pt/106-aroma-velas",
+      "source_title": "Artificium — aromas for candles and wax melts",
+      "inquiry": {
+        "lang": "pt",
+        "phrase": "Podem confirmar o envio desta referência para a Madeira, o prazo e o custo por embalagem?"
+      }
+    },
+    {
+      "code": "br",
+      "country": "Brazil",
+      "currency": "BRL",
+      "language": "pt",
+      "queries": [
+        "essências para velas aromáticas",
+        "essência para vela de molde",
+        "essência para vela em pote",
+        "fornecedor de essências no atacado",
+        "amostras de fragrâncias Brasil"
+      ],
+      "advice": "Specify whether a candle is free-standing or poured into a container. Request the fragrance price by weight and freight to the destination CEP separately.",
+      "question": "Was this tested in moulded or container candles, and what are the per-kilo and freight charges to my postcode?",
+      "source": "https://www.vaporo.com.br/loja/essencia-para-velas",
+      "source_title": "Vaporo — candle essences",
+      "inquiry": {
+        "lang": "pt",
+        "phrase": "A essência foi testada em vela de molde ou em pote? Qual é o preço por quilo e o frete para o meu CEP?"
+      }
+    },
+    {
+      "code": "jp",
+      "country": "Japan",
+      "currency": "JPY",
+      "language": "ja",
+      "queries": [
+        "キャンドル用フレグランスオイル",
+        "手作りキャンドル 香料",
+        "キャンドル用香料 業務用",
+        "ソイワックス 香料 サンプル",
+        "キャンドル 香料 まとめ買い"
+      ],
+      "advice": "A small bottle marked for handmade candles may have no corresponding wholesale pack. Ask whether the item number remains the same when ordering by weight.",
+      "question": "Can I buy a commercial size with the same formula as the small bottle? Please supply both item codes.",
+      "source": "https://www.kameyama-candle.jp/ec/shop/category_items.htm?cate_a=kind&cate_b=handmade&cate_c=fragranceoil01&gopc=0",
+      "source_title": "Kameyama — candle fragrance oils",
+      "inquiry": {
+        "lang": "ja",
+        "phrase": "このキャンドル用香料は業務用サイズでも購入できますか。少量品と同じ処方かどうか、品番とあわせて教えてください。"
+      }
+    },
+    {
+      "code": "nl",
+      "country": "Netherlands",
+      "currency": "EUR",
+      "language": "nl",
+      "queries": [
+        "geurolie voor kaarsen",
+        "geurolie voor wax melts",
+        "geurolie groothandel Nederland",
+        "geurolie voor sojawas",
+        "proefpakket geurolie"
+      ],
+      "advice": "Geurolie listings can cover scented chips as well as candles. Ask which wax and heating method the supplier used to compare scent release.",
+      "question": "Which wax did you test, and can I order the same oil as a sample and by the kilogram?",
+      "source": "https://www.kaarsenfakkels.nl/zelf-kaarsen-maken/kaarsen-geurolien",
+      "source_title": "KaarsenFakkels.nl — fragrance oils for candles and melts",
+      "inquiry": {
+        "lang": "nl",
+        "phrase": "Met welke was is deze geur getest en kan ik dezelfde geurolie in een proefverpakking en per kilo bestellen?"
+      }
+    },
+    {
+      "code": "tr",
+      "country": "Türkiye",
+      "currency": "TRY",
+      "language": "tr",
+      "queries": [
+        "mum esansı toptan",
+        "soya mumu için esans",
+        "parafin mum esansı",
+        "mum kokusu numune",
+        "kiloyla mum esansı"
+      ],
+      "advice": "Separate wholesale offers from shared purchases. If the offer is by litre, ask for net mass and confirm which party labels and seals each pack.",
+      "question": "What is the net weight of a litre pack, and do lead times differ for wholesale and shared purchases?",
+      "source": "https://sunesans.com.tr/mum-esanslari",
+      "source_title": "Sun Esans — candle fragrances",
+      "inquiry": {
+        "lang": "tr",
+        "phrase": "Bir litrelik ambalajın net ağırlığı nedir? Toptan sipariş ile paylaşımlı alımın teslim süreleri farklı mı?"
+      }
     }
   ]
 }
