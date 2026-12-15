@@ -35,7 +35,7 @@ def verify(origin, read=fetch):
     locations = [loc.text for loc in core.findall(".//{*}loc")]
     require(len(set(locations))==len(locations),"Duplicate core URLs")
     data = json.loads((Path(__file__).resolve().parents[1]/"data"/"country-search-intent.json").read_text())
-    for path in ["/sourcing"]+["/sourcing/"+r["code"] for r in data["countries"]]:
+    for path in ["/sourcing","/reading-trade-data"]+["/sourcing/"+r["code"] for r in data["countries"]]:
         require(any(url.endswith(path) for url in locations), "Missing from sitemap "+path)
         require('content="index,follow"' in get(path), "Not indexable "+path)
     require(json.loads(get("/api/v1/sourcing?country=ng"))["countries"][0]["code"]=="ng","Sourcing query failed")

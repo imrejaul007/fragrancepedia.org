@@ -179,7 +179,7 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/robots.txt":
             from discovery import robots
             return self.reply(200,robots(),"text/plain")
-        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/sourcing\n- "+SITE+"/materials\n- "+SITE+"/materials/check\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
+        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/sourcing\n- "+SITE+"/reading-trade-data\n- "+SITE+"/materials\n- "+SITE+"/materials/check\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
             paths=["/sitemap-core.xml"]+["/sitemap-records-"+str(x["chunk"])+".xml" for x in chunks]

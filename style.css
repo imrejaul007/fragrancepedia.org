@@ -240,3 +240,11 @@ form>label{display:block;margin:12px 0}textarea,select{width:100%;font:inherit;p
 .compound-pages {display:flex; flex-wrap:wrap; align-items:center; gap:.45rem}
 .compound-pages a,.compound-pages strong {display:inline-grid; min-width:2.7rem; min-height:2.7rem; place-content:center; padding:.25rem; border:1px solid currentColor; border-radius:.35rem}
 .compound-pages strong {background:#174f48; color:white}
+
+.trade-scroll {overflow-x:auto; max-width:100%; margin:1.5rem 0}
+.trade-scroll table {border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
+.trade-scroll caption {text-align:start; padding-bottom:.8rem; line-height:1.5}
+.trade-scroll td,.trade-scroll th {text-align:end; padding:.65rem .5rem; border-bottom:1px solid #ccd9d7}
+.trade-scroll th:first-child {text-align:start}
+.trade-scroll thead {background:#174f48; color:white}
+.trade-scroll tbody tr:nth-child(even) {background:#eff6f3}
