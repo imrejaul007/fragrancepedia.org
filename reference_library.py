@@ -7,7 +7,8 @@ TOPICS = {
     "oud-and-agarwood": ["oud", "agarwood", "oud oil", "agarwood oil"],
     "white-musk": ["white musk", "musk oil"],
     "fragrance-oil-vs-essential-oil": ["difference between fragrance oil and essential oil"],
-    "ifra-certificate": ["IFRA certificate"],
+    "ifra-certificate": ["IFRA certificate", "read an IFRA certificate"],
+    "what-is-ifra": ["IFRA"],
     "buy-fragrance-oils-wholesale": ["wholesale fragrance oil", "fragrance oil suppliers"],
 }
 

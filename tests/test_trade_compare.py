@@ -74,7 +74,7 @@ class ComparisonTests(unittest.TestCase):
         import subprocess
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from server import shell
+        from server import shell, STYLE_LINK, NAV_SCRIPT
 
         browser = shutil.which("google-chrome")
         if not browser:
@@ -95,7 +95,7 @@ class ComparisonTests(unittest.TestCase):
                                 (1280, self.pair(example(2024, 3), example(2025, 2)))]:
                 page = shell("Trade comparison", "Check", "/trade-statistics/compare",
                              render(pair), noindex=True)
-                page = page.replace('<link rel="stylesheet" href="/style.css">',
+                page = page.replace(NAV_SCRIPT, "").replace(STYLE_LINK,
                                     '<style>' + css + '</style>')
                 target.write_text(page.replace('</body>', check + '</body>'))
                 result = subprocess.run([browser, '--headless', '--disable-gpu',

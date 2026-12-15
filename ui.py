@@ -134,6 +134,7 @@ def home(published=()):
     {directory(published)}<div class="wrap sources"><a href="/sources">Browse reference sources {ARROW}</a></div>"""
 
 GUIDE_ART = {
+    'what-is-ifra':'book',
     'oud-and-agarwood':'oud', 'white-musk':'flowers',
     'buy-fragrance-oils-wholesale':'oud', 'supplier-verification':'resin', 'fragrance-oil-documents':'book',
     'ifra-certificate':'jasmine', 'fragrance-load':'lab', 'candle-trial':'candle', 'sample-evaluation':'oil',

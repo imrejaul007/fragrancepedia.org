@@ -4,6 +4,14 @@ from html import escape
 import json, os, re, logging
 from content import SECTIONS, SOURCES, POLICIES
 import ui
+import hashlib
+from pathlib import Path
+
+ASSETS = {"/"+name: (Path(__file__).parent/name).read_bytes() for name in ("style.css","navigation.js")}
+VERSIONS = {path:path+"?v="+hashlib.sha256(body).hexdigest()[:16] for path,body in ASSETS.items()}
+STYLE_LINK = '<link rel="stylesheet" href="'+VERSIONS["/style.css"]+'">'
+NAV_SCRIPT = '<script defer src="'+VERSIONS["/navigation.js"]+'"></script>'
+
 
 SITE = os.environ.get("SITE_URL","https://fragrancepedia.org").rstrip("/")
 def db():
@@ -43,7 +51,7 @@ def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     extra=meta(title,desc,path,noindex)
     if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
     structured=graph(path,title,desc,schema,crumbs)
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(excerpt(desc))+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(excerpt(desc))+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'">'+STYLE_LINK+NAV_SCRIPT+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage(published=()):
@@ -52,6 +60,16 @@ def homepage(published=()):
                  "/",ui.home(published))
 
 class Handler(BaseHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        # Keep raw query text and individual URLs out of the application access log.
+        path = urlsplit(self.path).path if hasattr(self,"path") else ""
+        section = path.strip("/").split("/",1)[0]
+        public = set(SECTIONS) | {"materials","guides","glossary","answers","search","sourcing","calculators","api",""}
+        event = {"event":"http", "section":section if section in public else "other", "status":str(code)}
+        if hasattr(self,"retrieval"):
+            event["retrieval"]=self.retrieval
+        print(json_safe(event),flush=True)
+
     def reply(self,status,body,typ="text/html; charset=utf-8"):
         if status >= 400 and self.path.startswith(("/api/v1/","/api/v2/")) and not typ.startswith("application/json"):
             message = body if typ == "text/plain" and isinstance(body,str) else ("Unknown endpoint" if status == 404 else "Request failed")
@@ -61,12 +79,34 @@ class Handler(BaseHTTPRequestHandler):
                          '<h1>Page not found</h1><p><a href="/guides">Guides</a> · <a href="/glossary">Glossary</a> · <a href="/#q">Search the library</a></p>', True)
             typ = "text/html; charset=utf-8"
         payload=body if isinstance(body,bytes) else body.encode("utf-8")
-        self.send_response(status);self.send_header("Content-Type",typ);self.send_header("Content-Length",str(len(payload)))
-        if self.path.startswith(("/api/","/admin","/exchange","/submit","/claim-profile","/healthz")):self.send_header("X-Robots-Tag","noindex")
-        self.send_header("Cache-Control","public, max-age=86400" if status==200 and typ.startswith("image/") else "no-store" if self.path.startswith(("/admin","/submit","/claim-profile","/api/mcp","/exchange")) else "no-cache");self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","strict-origin-when-cross-origin");self.send_header("X-Frame-Options","DENY")
+        private = self.path.startswith(("/admin","/submit","/claim-profile","/api/mcp","/exchange"))
+        cache = "no-store" if private else "no-cache"
+        etag = None
+        if status == 200 and not private and self.command in ("GET","HEAD"):
+            if self.path in VERSIONS.values():
+                cache = "public, max-age=31536000, immutable"
+            elif typ.startswith("image/"):
+                cache = "public, max-age=86400"
+            if not self.path.startswith(("/api/", "/healthz", "/search")):
+                etag = 'W/"'+hashlib.sha256(payload).hexdigest()+'"'
+                supplied = self.headers.get("If-None-Match","").split(",")
+                if any(v.strip().removeprefix("W/") in ("*",etag[2:]) for v in supplied):
+                    status = 304
+        self.send_response(status)
+        if status != 304:
+            self.send_header("Content-Type",typ)
+            self.send_header("Content-Length",str(len(payload)))
+        if etag:
+            self.send_header("ETag",etag)
+        if self.path.startswith(("/api/","/admin","/exchange","/submit","/claim-profile","/healthz")):
+            self.send_header("X-Robots-Tag","noindex")
+        self.send_header("Cache-Control",cache)
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Referrer-Policy","strict-origin-when-cross-origin")
+        self.send_header("X-Frame-Options","DENY")
         self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         self.end_headers()
-        if self.command!="HEAD":self.wfile.write(payload)
+        if self.command!="HEAD" and status!=304:self.wfile.write(payload)
     def do_HEAD(self):self.do_GET()
     def do_GET(self):
         try:self.route()
@@ -95,6 +135,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length","0")
             self.end_headers()
             return
+        if p in ASSETS:
+            mime = "text/css" if p.endswith(".css") else "application/javascript"
+            return self.reply(200,ASSETS[p],mime+"; charset=utf-8")
         if ui.serve_art(self,p):return
         try:
             a=parse_qs(u.query,max_num_fields=50,keep_blank_values=p.startswith(("/calculators/","/api/v1/calculate/")))
@@ -133,8 +176,6 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/healthz":
             with db() as c:c.execute("SELECT count(*) FROM records").fetchone()
             return self.reply(200,'{"status":"ok"}',"application/json")
-        if p=="/style.css":
-            with open("style.css") as f:return self.reply(200,f.read(),"text/css; charset=utf-8")
         if p=="/robots.txt":
             from discovery import robots
             return self.reply(200,robots(),"text/plain")
@@ -225,16 +266,21 @@ class Handler(BaseHTTPRequestHandler):
                     guide_results += '<p><a href="/sourcing/'+region+'">Sourcing guidance for '+e(COUNTRIES[region]["country"])+'</a></p>'
                 if not rs and re.search(r"\b(?:suppliers?|buyers?|wholesalers?|manufacturers?)\b",q,re.I):
                     guide_results += '<aside>No published business records match this search. The resources below are educational.</aside>'
-                from knowledge import glossary_search
+                from knowledge import glossary_search, tokens
                 terms=glossary_search(q)[:6]
-                if guides:guide_results='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
-                if terms:guide_results+='<h2>Glossary</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/glossary/'+e(r["slug"])+'">'+e(r["title"])+'</a></h3><p>'+e(r["definition"])+'</p></article>' for r in terms)+'</div>'
+                guide_block = term_block = ""
+                if guides:guide_block='<h2>Reference guides</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/guides/'+e(g["slug"])+'">'+e(g["title"])+'</a></h3><p>'+e(g["answer"])+'</p></article>' for g in guides)+'</div>'
+                if terms:term_block='<h2>Glossary</h2><div class="grid">'+''.join('<article class="tile"><h3><a href="/glossary/'+e(r["slug"])+'">'+e(r["title"])+'</a></h3><p>'+e(r["definition"])+'</p></article>' for r in terms)+'</div>'
+                definition = terms and tokens(q)==tokens(terms[0]["title"])
+                guide_results += term_block+guide_block if definition else guide_block+term_block
             if not country and page == 1 and (kind in ("chemicals","ingredients","encyclopedia") or (kind is None and q)):
                 from materials import search as compounds, cards as compound_cards
                 hits = compounds(q)
                 if hits:
                     guide_results = ('<h2>Aroma compounds</h2>' + compound_cards(hits[:12] if q else hits[:4])
                                      + '<p><a href="/materials' + ('?q='+quote(q) if q else '') + '">Browse and compare compounds ('+str(len(hits))+')</a></p>' + guide_results)
+            if p=="/search" and q and page==1:
+                self.retrieval = "records" if rs else "references" if 'href="' in guide_results else "empty"
             if p=="/search" and q and not rs and not guide_results:
                 guide_results = '<aside>No matching reference found. Try a shorter name or CAS number, or <a href="/guides">browse guides</a>.</aside>'
             links="";base=(("?q="+quote(q)+"&amp;") if q else "?")+("country="+quote(country)+"&amp;" if country else "")+"page="

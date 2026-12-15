@@ -422,3 +422,17 @@ GUIDE_DATA.update({
         "related": ["ingredient-identity","fragrance-oil-documents","laundry-detergent-fragrance-evaluation"]
     }
 })
+
+GUIDE_DATA["what-is-ifra"] = {
+    "title": "What is IFRA?",
+    "answer": "IFRA is the International Fragrance Association. It publishes industry standards for fragrance ingredients. A supplier provides the conformity certificate for a particular fragrance mixture.",
+    "sections": [
+        ("Identify the source", "Use the association’s standards library to identify the relevant standard and amendment. A trade name alone cannot identify the composition of a fragrance oil."),
+        ("Read the supplier document", "Match the product code and revision to the exact sample. Ask the supplier which intended application the document covers and which amendment was used. Resolve conflicting revisions before relying on either document."),
+        ("Record the scope", "Store a dated copy with the specification. Keep the label, product assessment and jurisdiction-specific requirements separate from the conformity certificate. Ask a qualified reviewer to assess the finished application.")
+    ],
+    "sources": [["International Fragrance Association","https://ifrafragrance.org/"],
+                ["IFRA Standards","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards"],
+                ["Guidance on certificates","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards"]],
+    "related":["ifra-certificate","fragrance-oil-documents","supplier-verification"]
+}

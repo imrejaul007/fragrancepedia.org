@@ -27,3 +27,7 @@ assert "/materials/check" in get("/sitemaps/core.xml")
 assert "/materials/geranyl-acetate" in get("/sitemaps/core.xml")
 assert json.loads(get("/api/v1/materials?q=HIGQPQRQIQDZMP-DHZHZOJOSA-N"))["materials"][0]["cas"]=="105-87-3"
 print("Ingredient identity, structure lookup and sitemap checks passed")
+
+# Verify the same HTTP release contract used for staging and production.
+import subprocess, sys
+subprocess.run([sys.executable, "scripts/check_public_release.py", "--origin", B], check=True)

@@ -57,6 +57,8 @@ def get(h,p,a):
     if p in ("/answers","/api/v1/answers"):
         try:r=answer(q) if q else {"status":"enter_question","references":[]}
         except ValueError as ex:h.reply(400,json_safe({"error":str(ex)}),"application/json");return True
+        if q:
+            h.retrieval = "references" if r["references"] else "empty"
         if api:h.reply(200,json_safe(r),"application/json");return True
         body='<h1>Find answers in Fragrancepedia</h1><p>Search existing referenced definitions, guides and chemical identities. This is not a generative chatbot or a product safety assessor.</p><form method="get"><label>Question<input name="q" maxlength="300" value="'+e(q)+'" required></label><button>Find references</button></form>'
         if q:

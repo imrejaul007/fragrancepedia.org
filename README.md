@@ -33,3 +33,7 @@ See [data sources](docs/DATA_SOURCES.md) for the private annual import and expor
 coverage audit, and reviewed public projection. Original data remains in PostgreSQL.
 The source-linked trade explorer at `/trade-statistics` shares its filters with
 `/api/v1/trade-statistics` and the MCP tool `get_trade_statistics`.
+
+## December 2026 audit follow-up
+
+See [the remediation register and release checks](docs/AUDIT_REMEDIATION.md) for the 32 findings, validation commands and pending publication inputs. Calculator clients must now submit every required numeric parameter exactly once. Use the concrete operations in `/openapi.json`. Compact compound search is available at `/api/v2/materials?page=1`. The original v1 bulk endpoint remains available.

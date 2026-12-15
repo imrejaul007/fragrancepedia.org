@@ -12,7 +12,7 @@ PAIRS = (
     ("alpha-ionone", "gamma-ionone", "If the quotation specifies one ionone and the sample lists only ‘ionone’, ask whether the sample is a single isomer or a mixture before accepting a substitution."),
 )
 EXAMPLES = {slug:(other,note) for a,b,note in PAIRS for slug,other in [(a,b),(b,a)]}
-REVISED = {"/guides/oud-and-agarwood":"2026-12-15", "/guides/white-musk":"2026-12-15",
+REVISED = {"/guides/what-is-ifra":"2026-12-15", "/guides/oud-and-agarwood":"2026-12-15", "/guides/white-musk":"2026-12-15",
            **{"/materials/"+slug:"2026-12-15" for slug in EXAMPLES}}
 
 
