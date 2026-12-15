@@ -31,7 +31,7 @@ def details(kind,slug):
     with db() as c:
         return c.execute("""SELECT id,slug,kind,title,summary,body,country_code,source_url,source_title,evidence_status,reviewer,reviewed_at,updated_at FROM records WHERE status='published' AND kind=%s AND slug=%s""",(kind,slug)).fetchone()
 def cards(rows):
-    return "".join('<article class="tile"><span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+'</span><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["summary"])+'</p><small>'+e(r["evidence_status"])+' · '+e(r["country_code"] or "Global")+'</small></article>' for r in rows) or '<div class="empty">No published records match yet. Records appear only after evidence review.</div>'
+    return "".join('<article class="tile"><span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+'</span><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["summary"])+'</p><small>'+e(r["evidence_status"])+' · '+e(r["country_code"] or "Global")+'</small></article>' for r in rows) or '<div class="empty">No published records match yet. <a href="/sourcing">Explore country guides</a> or <a href="/guides/supplier-verification">learn how to check a supplier</a>.</div>'
 def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     from discovery import graph,meta,breadcrumb_html
     public=not path.startswith(("/admin","/exchange","/submit"))
@@ -43,10 +43,10 @@ def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(desc[:160])+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'"><link rel="stylesheet" href="/style.css">'+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
-def homepage():
+def homepage(published=()):
     return shell("The global fragrance oil knowledge network",
-                 "Explore fragrance oil guides, aroma compounds, formulation calculators and international trade data.",
-                 "/",ui.home())
+                 "Explore fragrance oil guides, aroma compounds, formulation calculators and country sourcing checklists.",
+                 "/",ui.home(published))
 
 class Handler(BaseHTTPRequestHandler):
     def reply(self,status,body,typ="text/html; charset=utf-8"):
@@ -85,6 +85,13 @@ class Handler(BaseHTTPRequestHandler):
         u=urlsplit(self.path);p=u.path.rstrip("/") or "/"
         if u.path!=p and u.path.startswith("/") and not u.path.startswith("//"):
             self.send_response(308);self.send_header("Location",SITE+p+("?" + u.query if u.query else ""));self.send_header("Content-Length","0");self.end_headers();return
+        if p in ("/countries","/fragrances"):
+            target = "/"+ui.section_path(p[1:])
+            self.send_response(308)
+            self.send_header("Location",SITE+target+("?" + u.query if u.query else ""))
+            self.send_header("Content-Length","0")
+            self.end_headers()
+            return
         if ui.serve_art(self,p):return
         try:
             a=parse_qs(u.query,max_num_fields=50,keep_blank_values=p.startswith(("/calculators/","/api/v1/calculate/")))
@@ -131,10 +138,13 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/sourcing\n- "+SITE+"/materials\n- "+SITE+"/materials/check\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
-            paths=["/sitemaps/core.xml"]+["/sitemaps/records-"+str(x["chunk"])+".xml" for x in chunks]
+            paths=["/sitemap-core.xml"]+["/sitemap-records-"+str(x["chunk"])+".xml" for x in chunks]
             with db() as c: tr=c.execute("SELECT DISTINCT (r.id-1)/2000 AS chunk FROM translations t JOIN records r ON r.id=t.record_id WHERE r.status='published' AND t.status='published' AND t.base_updated_at=r.updated_at ORDER BY chunk").fetchall()
-            paths += ["/sitemaps/lang-"+str(x["chunk"])+".xml" for x in tr]
+            paths += ["/sitemap-lang-"+str(x["chunk"])+".xml" for x in tr]
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<sitemap><loc>"+e(SITE+x)+"</loc></sitemap>" for x in paths)+"</sitemapindex>","application/xml")
+        # Keep the former child URLs valid for consumers using the previous sitemap.
+        if re.fullmatch(r"/sitemap-(?:core|(?:records|lang)-[0-9]{1,12})\.xml",p):
+            p = p.replace("/sitemap-", "/sitemaps/",1)
         if re.fullmatch(r"/sitemaps/lang-[0-9]{1,12}\.xml",p):
             from localization import sitemap_paths
             n=int(p.split("-")[-1].split(".")[0])
@@ -145,10 +155,16 @@ class Handler(BaseHTTPRequestHandler):
                 if p=="/sitemaps/core.xml":
                     kinds=c.execute("SELECT DISTINCT kind FROM records WHERE status='published'").fetchall()
                     countries=c.execute("SELECT DISTINCT country_code FROM records WHERE status='published' AND country_code IS NOT NULL").fetchall()
-                    paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/languages","/calculators"]
+                    paths=["/","/developers","/tools","/sources","/country-directory","/supplier-evaluations","/calculators","/mcp-info"]
+                    from localization import editions
+                    languages = editions(c)
+                    if languages:
+                        paths += ["/languages"]+["/lang/"+lang for lang in languages]
                     if c.execute("SELECT 1 FROM public_trade_indicators LIMIT 1").fetchone():
                         paths.append("/trade-statistics")
-                    paths += ["/studies"] + ["/studies/"+r["slug"] for r in c.execute("SELECT slug FROM public_research_protocols ORDER BY slug").fetchall()]
+                    studies = c.execute("SELECT slug FROM public_research_protocols ORDER BY slug").fetchall()
+                    if studies:
+                        paths += ["/studies"] + ["/studies/"+r["slug"] for r in studies]
                     from country_sourcing import sitemap_paths as sourcing_paths
                     paths += sourcing_paths()
                     from glossary_data import TERMS
@@ -158,15 +174,22 @@ class Handler(BaseHTTPRequestHandler):
                     from materials import DATA
                     paths += ["/materials","/materials/check"] + ["/materials/" + slug for slug in DATA]
                     from professional_tools import TOOLS
-                    paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+x["kind"] for x in kinds]+["/country-directory/"+x["country_code"].lower() for x in countries]
+                    paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+ui.section_path(x["kind"]) for x in kinds if x["kind"]!="countries"]+["/country-directory/"+x["country_code"].lower() for x in countries]
                 else:
                     n=int(p.split("-")[-1].split(".")[0])
                     rs=c.execute("SELECT kind,slug,updated_at FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
                     paths=["/"+r["kind"]+"/"+r["slug"] for r in rs]
                     return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+ "".join("<url><loc>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</loc><lastmod>"+e(r["updated_at"].isoformat())+"</lastmod></url>" for r in rs)+"</urlset>","application/xml")
             return self.reply(200,'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join("<url><loc>"+e(SITE+x)+"</loc></url>" for x in paths)+"</urlset>","application/xml")
-        if p=="/":return self.reply(200,homepage())
-        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p><a href="/trade-statistics">Trade statistics</a> and <a href="/api/v1/trade-statistics?reporter=ARE&amp;year=2024&amp;flow=M&amp;classification=H6">sample JSON query</a> cover reviewed HS 330290 observations only. Filter by reporter (ISO alpha-3), year, flow (M imports or X exports) and classification (H0 to H6). Start at page 1 and check has_more. Each page holds up to 24 observations. Empty results do not imply zero trade.</p><p><a href="/trade-statistics/compare">Compare consecutive years</a> with <a href="/api/v1/trade-statistics/compare?reporter=ARE&amp;year=2025&amp;flow=M&amp;classification=H6">the comparison API</a> or MCP compare_trade_years. Supply reporter, later year, flow and classification. Check status before using the percentage. Only matched pairs with a nonzero base have one.</p><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number, formula or full Standard InChIKey. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source. <a href="/materials/check">Check a name and CAS number</a> with <a href="/api/v1/materials/check?name=Vanillin&amp;cas=121-33-5">the identity API</a> or MCP check_compound_identity. Pass name and cas as strings. Only match indicates both point to one listed record.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
+        if p == "/":
+            try:
+                with db() as c:
+                    kinds = [r["kind"] for r in c.execute("SELECT DISTINCT kind FROM records WHERE status='published'").fetchall()]
+            except Exception:
+                logging.exception("Homepage directory unavailable")
+                kinds = []
+            return self.reply(200,homepage(kinds))
+        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>Use <a href="/api/v2/materials?page=1">paged compound results</a> for 24 identities per request. Follow has_more until false. The <a href="/api/v1/materials">full export</a> includes notes and sources.</p><p>Explore <a href="/api/v1/sourcing?country=ng">sourcing guidance for Nigeria</a>. These are buyer research notes. For calculations, supply every parameter exactly once. See the <a href="/api/v1/calculate/finished-load?finished_g=1234&amp;percent=7">finished mass example</a> and OpenAPI input names.</p><p><a href="/trade-statistics">Trade statistics</a> and <a href="/api/v1/trade-statistics?reporter=ARE&amp;year=2024&amp;flow=M&amp;classification=H6">sample JSON query</a> cover reviewed HS 330290 observations only. Filter by reporter (ISO alpha-3), year, flow (M imports or X exports) and classification (H0 to H6). Start at page 1 and check has_more. Each page holds up to 24 observations. Empty results do not imply zero trade.</p><p><a href="/trade-statistics/compare">Compare consecutive years</a> with <a href="/api/v1/trade-statistics/compare?reporter=ARE&amp;year=2025&amp;flow=M&amp;classification=H6">the comparison API</a> or MCP compare_trade_years. Supply reporter, later year, flow and classification. Check status before using the percentage. Only matched pairs with a nonzero base have one.</p><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number, formula or full Standard InChIKey. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source. <a href="/materials/check">Check a name and CAS number</a> with <a href="/api/v1/materials/check?name=Vanillin&amp;cas=121-33-5">the identity API</a> or MCP check_compound_identity. Pass name and cas as strings. Only match indicates both point to one listed record.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
         if p in ["/"+k for k in POLICIES]:
             t,d=POLICIES[p[1:]];return self.reply(200,shell(t,d,p,"<h1>"+e(t)+"</h1><p>"+e(d)+"</p>"))
         if p=="/api/v1/records":
@@ -221,6 +244,6 @@ class Handler(BaseHTTPRequestHandler):
                 from discovery import record_node
                 from localization import alternates
                 alt,lang_links=alternates(r["id"],r["kind"],r["slug"])
-                return self.reply(200,shell(r["title"],r["summary"],p,lang_links+body+profile_extras(r["id"]),schema=record_node(r,p),crumbs=[("Home","/"),(SECTIONS[r["kind"]][0],"/"+r["kind"]),(r["title"],p)]).replace("</head>",alt+"</head>"))
+                return self.reply(200,shell(r["title"],r["summary"],p,lang_links+body+profile_extras(r["id"]),schema=record_node(r,p),crumbs=[("Home","/"),(SECTIONS[r["kind"]][0],"/"+ui.section_path(r["kind"])),(r["title"],p)]).replace("</head>",alt+"</head>"))
         return self.reply(404,shell("Not found","Record not found.",p,"<h1>Page not found</h1><a href='/'>Return home</a>",True))
 if __name__=="__main__":ThreadingHTTPServer(("0.0.0.0",8080),Handler).serve_forever()

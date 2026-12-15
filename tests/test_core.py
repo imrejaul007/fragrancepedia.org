@@ -4,7 +4,11 @@ from content import SECTIONS
 class CoreTests(unittest.TestCase):
     def test_home(self):
         page=homepage()
-        for k in SECTIONS:self.assertIn('href="/'+k+'"',page)
+        for k in ("suppliers","buyers","countries","fragrances","research","news"):
+            self.assertNotIn('href="/'+k+'"',page)
+        self.assertIn('href="/suppliers"',homepage(["suppliers"]))
+        self.assertIn('href="/catalogue"',homepage(["fragrances"]))
+        self.assertIn('href="/sourcing"',page)
         self.assertIn("Nonprofit initiative",page)
     def test_safe_html(self):
         self.assertNotIn("<script>alert",shell("<script>alert","test","/",""))

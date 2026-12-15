@@ -37,10 +37,25 @@ def alternates(id,kind,slug):
     head='<link rel="alternate" hreflang="en" href="'+e(SITE+p)+'"><link rel="alternate" hreflang="x-default" href="'+e(SITE+p)+'">'+''.join('<link rel="alternate" hreflang="'+l+'" href="'+e(SITE+"/lang/"+l+p)+'">' for l in langs)
     links='<nav aria-label="Available languages"><a href="'+e(p)+'">English</a>'+''.join('<a href="'+e("/lang/"+l+p)+'">'+e(LOCALES[l])+'</a>' for l in langs)+'</nav>'
     return head,links
+def editions(c):
+    rows = c.execute("""SELECT t.locale,count(*) AS total FROM translations t JOIN records r ON r.id=t.record_id
+                     WHERE r.status='published' AND t.status='published' AND t.base_updated_at=r.updated_at
+                     GROUP BY t.locale ORDER BY t.locale""").fetchall()
+    return {r["locale"]:r["total"] for r in rows if r["locale"] in LOCALES}
+
+
 def get(h,p,a):
-    if p=="/languages":
-        body='<h1>Languages</h1><p>Reviewed translations only. Empty language editions are not indexed.</p><div class="grid">'+''.join('<a class="tile" href="/lang/'+l+'">'+e(n)+'</a>' for l,n in LOCALES.items())+'</div>'
-        h.reply(200,shell("Languages","Reviewed language editions",p,body));return True
+    if p == "/languages":
+        with db() as c:
+            counts = editions(c)
+        body = '<h1>Languages</h1><p><a href="/">English library</a></p>'
+        if counts:
+            body += '<p>Available translations by language</p><div class="grid">'
+            body += ''.join(f'<a class="tile" lang="{l}" dir="auto" href="/lang/{l}">{e(LOCALES[l])} ({n})</a>' for l,n in counts.items())+'</div>'
+        else:
+            body += '<p>No reviewed translations are available yet. <a href="/sourcing">Browse buying terms by market</a> in the English edition.</p>'
+        h.reply(200,shell("Languages","Browse available translations of reviewed records.",p,body,not counts))
+        return True
     if not p.startswith("/lang/"):return False
     parts=p.strip("/").split("/")
     if len(parts) not in (2,4) or parts[1] not in LOCALES or (len(parts)==4 and parts[2] not in SECTIONS):h.reply(404,"Not found","text/plain");return True

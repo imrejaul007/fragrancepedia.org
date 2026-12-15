@@ -83,7 +83,7 @@ def get(h,p,a):
         if not r["studies"]:body+='<p>No public registered studies match. No findings can be inferred from this.</p>'
         if page>1:body+='<a href="?'+e(urlencode(dict(q=q,page=page-1)))+'">Previous</a> '
         if r["has_more"]:body+='<a href="?'+e(urlencode(dict(q=q,page=page+1)))+'">Next</a>'
-        h.reply(200,shell("Research study registry","Registered research protocols and reviewed results","/studies",body,bool(q) or page>1,crumbs=[("Home","/"),("Research studies","/studies")]));return True
+        h.reply(200,shell("Research study registry","Registered research protocols and reviewed results","/studies",body,not r["studies"] or bool(q) or page>1,crumbs=[("Home","/"),("Research studies","/studies")]));return True
     slug=p[len(root)+1:];r=search(slug=slug)
     if not r:h.reply(404,"Study not found","text/plain");return True
     if api:h.reply(200,json_safe(r),"application/json");return True

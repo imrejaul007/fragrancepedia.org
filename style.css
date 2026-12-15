@@ -236,3 +236,7 @@ form>label{display:block;margin:12px 0}textarea,select{width:100%;font:inherit;p
 .material-picks small{display:block;font:13px/1.7 system-ui,sans-serif;color:var(--copy)}
 @media(max-width:1050px){.material-picks{grid-template-columns:1fr 1fr}.material-picks a{font-size:18px}}
 @media(max-width:600px){.material-picks img{width:40px}.material-picks a{gap:8px;font-size:16px}.material-picks small{font-size:12px}.material-picks{grid-template-columns:1fr}}
+
+.compound-pages {display:flex; flex-wrap:wrap; align-items:center; gap:.45rem}
+.compound-pages a,.compound-pages strong {display:inline-grid; min-width:2.7rem; min-height:2.7rem; place-content:center; padding:.25rem; border:1px solid currentColor; border-radius:.35rem}
+.compound-pages strong {background:#174f48; color:white}

@@ -31,7 +31,7 @@ MENU = icon('<path d="M2 6h20M2 12h20M2 18h20"/>')
 BRAND = ('<a class="brand" href="/"><img src="/art/mark.svg" width="50" height="50" alt="">'
          'Fragrancepedia</a>')
 NAV = [('/', 'Home'), ('/guides', 'Guides'), ('/glossary', 'Glossary'), ('/materials', 'Compounds'),
-       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/sourcing', 'Sourcing'), ('/trade-statistics', 'Trade data'), ('/about', 'About')]
+       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/sourcing', 'Sourcing'), ('/about', 'About')]
 
 def header(path):
     links = ''
@@ -41,21 +41,22 @@ def header(path):
     return f"""<header><div class="wrap mast">{BRAND}
     <nav aria-label="Main">{links}</nav>
     <div class="utilities"><a class="find" href="{'/#q' if path == '/' else '/search'}" aria-label="Search Fragrancepedia">{SEARCH}</a>
-    <a class="contribute" href="/submit">{PEN} Contribute</a>
+    <a class="contribute" href="/corrections">{PEN} Corrections</a>
     <details class="mobile-nav"><summary aria-label="Menu">{MENU}</summary>
-    <nav aria-label="Mobile">{links}<a href="/#directory">Directory</a><a href="/submit">Contribute</a></nav>
+    <nav aria-label="Mobile">{links}<a href="/#directory">Directory</a><a href="/corrections">Corrections</a></nav>
     </details></div></div></header>"""
 
 def footer():
     groups = {
         'Library': [('guides','Reference guides'), ('materials','Aroma compounds'),
-                    ('calculators','Calculators'), ('tools','Tools'), ('catalogue','Fragrance catalogue'),
-                    ('languages','Languages'), ('sources','Sources'), ('studies','Study registry'), ('glossary','Glossary'), ('answers','Referenced answers')],
-        'Industry': [('country-directory','Countries'), ('sourcing','Country sourcing guides'), ('trade-statistics','Trade statistics'),
-                     ('market-data','Market data'), ('match','Match suppliers'),
-                     ('supplier-evaluations','Evaluation methodology'), ('exchange','Private trade exchange'), ('exchange/profile','Suggest profile changes'),
-                     ('developers','Open data & API')],
-        'Fragrancepedia': [(k,v[0]) for k,v in POLICIES.items()] + [('submit','Contribute')],
+                    ('calculators','Calculators'), ('tools','Tools'), ('languages','Language availability'),
+                    ('sources','Sources'), ('glossary','Glossary'), ('answers','Referenced answers')],
+        'Industry': [('country-directory','Countries'), ('sourcing','Country sourcing guides'),
+                     ('guides/trade-statistics-guide','Interpreting trade data'),
+                     ('guides/supplier-verification','Check a supplier'),
+                     ('guides/buyer-rfq','Prepare a quotation request'),
+                     ('supplier-evaluations','Evaluation methodology'), ('developers','Open data & API')],
+        'Fragrancepedia': [(k,v[0]) for k,v in POLICIES.items()],
     }
     html = ''
     for label, entries in groups.items():
@@ -68,7 +69,7 @@ FEATURES = [
     ('guides','book','Reference guides','Learn to source oils, read documents and evaluate samples.'),
     ('materials','flowers','Aroma compounds','Search {count} profiles by CAS number, name or molecular formula.'),
     ('calculators','lab','Calculators','Work out fragrance load, dilution and batch costs.'),
-    ('trade-statistics','globe','Trade statistics','Compare reported imports and exports by year.'),
+    ('sourcing','globe','Sourcing by country','Explore buying terms, questions and quotation checks across 18 markets.'),
 ]
 READS = [
     ('fragrance-oil-vs-essential-oil','citrus','The basics','Fragrance oils and essential oils compared'),
@@ -76,20 +77,34 @@ READS = [
     ('supplier-verification','oud','Sourcing','What to check before choosing a supplier'),
 ]
 GROUPS = {
-    'Fragrance & ingredients': 'encyclopedia fragrances ingredients chemicals applications packaging',
-    'Industry & trade': 'suppliers buyers manufacturers brands countries trade equipment',
-    'Research & testing': 'research documentation regulations testing laboratories academy',
-    'Data & insights': 'market-intelligence price-index datasets reviews rankings news',
+    'Ingredients': [('materials','Compound index'), ('materials/check','Check a CAS number'),
+                    ('guides/oud-and-agarwood','Oud and agarwood'), ('guides/white-musk','White musk')],
+    'Applications': [('guides/fine-fragrance-oil-trials','Fine fragrance'), ('guides/candle-trial','Candles'),
+                     ('guides/laundry-detergent-fragrance-evaluation','Laundry'), ('guides/soap-fragrance-oil-selection','Soap')],
+    'Buying oils': [('country-directory','Countries'), ('guides/buy-fragrance-oils-wholesale','Wholesale buying'),
+                    ('guides/price-per-kg','Compare prices'), ('guides/buyer-rfq','Request a quotation')],
+    'Evidence': [('guides/fragrance-oil-documents','Documents'), ('guides/ifra-certificate','IFRA certificates'),
+                 ('guides/sample-evaluation','Sample evaluation'), ('guides/research-methodology','Research methods')],
 }
 
-def directory():
-    columns = ''
-    for title,keys in GROUPS.items():
-        links = ''.join(f'<a href="/{k}">{escape(SECTIONS[k][0])}</a>' for k in keys.split())
-        columns += f'<div><h3>{escape(title)}</h3>{links}</div>'
-    return f'<section id="directory" class="wrap block"><h2>Topic directory</h2><div class="columns">{columns}</div></section>'
 
-def home():
+def directory(published=()):
+    columns = ''
+    for title, entries in GROUPS.items():
+        links = ''.join(f'<a href="/{key}">{escape(label)}</a>' for key,label in entries)
+        columns += f'<div><h3>{escape(title)}</h3>{links}</div>'
+    records = ''.join(f'<a href="/{section_path(k)}">{escape(SECTIONS[k][0])}</a>'
+                      for k in sorted(published) if k in SECTIONS)
+    if records:
+        records = '<h3>Published collections</h3><div class="actions">'+records+'</div>'
+    return f'<section id="directory" class="wrap block"><h2>Topic directory</h2><div class="columns">{columns}</div>{records}</section>'
+
+
+def section_path(kind):
+    return {"countries":"country-directory","fragrances":"catalogue"}.get(kind,kind)
+
+
+def home(published=()):
     from materials import DATA
     features = ''.join(f"""
         <a href="/{slug}" class="feature"><div class="frame"><img src="/art/{art}.webp" alt="" width="760" height="504"></div>
@@ -101,7 +116,7 @@ def home():
     <section class="cover"><div class="wrap spread">
       <div class="intro"><span class="eyebrow">Open knowledge network</span>
       <h1>The world of<br><em>fragrance oils</em></h1>
-      <p>Explore the ingredients, science and trade behind fragrance oils with free guides, data and practical tools.</p>
+      <p>Look up ingredients, compare supplier documents and calculate batch quantities with free fragrance oil guides and tools.</p>
       <form role="search" action="/search">{SEARCH}
       <input type="search" name="q" id="q" aria-label="Search Fragrancepedia" placeholder="Search this library…" maxlength="150" required>
       <button>Search</button></form>
@@ -116,7 +131,7 @@ def home():
       <h2>Geraniol or nerol?</h2><p>These aroma compounds share a molecular formula. See how their CAS numbers distinguish them on a supplier specification.</p>
       <a href="/materials/compare?first=geraniol&amp;second=nerol">Compare compounds {ARROW}</a></div>
       <img loading="lazy" src="/art/rose.webp" width="412" height="412" alt="Pink roses"></section>
-    {directory()}<div class="wrap sources"><a href="/sources">Browse reference sources {ARROW}</a></div>"""
+    {directory(published)}<div class="wrap sources"><a href="/sources">Browse reference sources {ARROW}</a></div>"""
 
 GUIDE_ART = {
     'oud-and-agarwood':'oud', 'white-musk':'flowers',

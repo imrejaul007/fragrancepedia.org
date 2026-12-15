@@ -121,19 +121,49 @@ def get_extra(h,p,a):
         if not enabled():return page(h,"Contribute","<h1>Contribute to Fragrancepedia</h1><p>Submissions are not yet enabled. We are establishing the official contact and moderation processes.</p>",p,True)
         body='<h1>Contribute privately</h1><p>Submit a listing request, buyer requirement, research, correction or genuine review. Nothing is automatically published. Contact '+e(os.getenv("FP_CONTACT_EMAIL"))+' for privacy and removal requests.</p><form method="post" action="/submit"><label>Type<select name="type">'+''.join('<option>'+x+'</option>' for x in ("supplier","buyer","rfq","correction","review","research","document"))+'</select></label>'+''.join(field(k,"",k=="message") for k in ("name","email","country_code","application","message"))+'<label class="honeypot">Leave blank <input name="website" tabindex="-1" autocomplete="off"></label><label><input type="checkbox" name="consent" value="yes" required> I consent to private processing for this request. Publication requires separate approval.</label><button>Submit privately</button></form>'
         return page(h,"Contribute",body,p,True)
-    if p=="/country-directory":
-        body='<h1>Global country and territory directory</h1><p>ISO 3166-1 geographic coverage; availability varies by market. Empty markets are not claimed to contain verified suppliers.</p><div class="grid">'+''.join('<a class="tile" href="/country-directory/'+code.lower()+'">'+e(name)+' · '+code+'</a>' for code,name in countries())+'</div>'
-        return page(h,"Country and territory directory",body,p)
+    if p == "/country-directory":
+        from country_sourcing import COUNTRIES
+        with db() as c:
+            totals = {r["country_code"]:r["total"] for r in c.execute(
+                "SELECT country_code,count(*) AS total FROM records WHERE status='published' AND country_code IS NOT NULL GROUP BY country_code").fetchall()}
+        body = '<h1>Country and territory directory</h1><p>Browse available buying guides and published local records. A guide does not confirm local supplier availability.</p><div class="grid">'
+        for code,name in countries():
+            market = code.lower()
+            count = totals.get(code,0)
+            if not count and market not in COUNTRIES:
+                continue
+            body += '<article class="tile"><h2>'+e(name)+'</h2>'
+            if count:
+                body += f'<p><a href="/country-directory/{market}">Published records ({count})</a></p>'
+            if market in COUNTRIES:
+                body += f'<p><a href="/sourcing/{market}">Sourcing guide for {e(name)}</a></p>'
+            body += '</article>'
+        return page(h,"Country and territory directory",body+'</div><p>Other markets are pending evidence review. <a href="/guides/buyer-rfq">Prepare an international inquiry</a>.</p>',p)
     if re.fullmatch("/country-directory/[a-z]{2}",p):
-        code=p[-2:].upper();name=dict(countries()).get(code)
-        if not name:h.reply(404,"Unknown country","text/plain");return True
+        from country_sourcing import COUNTRIES
+        code=p[-2:].upper()
+        name=dict(countries()).get(code)
+        if not name:
+            h.reply(404,"Unknown country","text/plain")
+            return True
         rs=listing(country=code)
-        body='<h1>Fragrance oils in '+e(name)+'</h1><p>Reviewed local records and sourcing resources. Country code '+code+'.</p><p class="actions"><a href="/suppliers?country='+code+'">Suppliers</a><a href="/buyers?country='+code+'">Buyers</a><a href="/manufacturers?country='+code+'">Manufacturers</a><a href="/regulations?country='+code+'">Regulations</a></p><div class="grid">'+cards(rs[:24])+'</div>'
+        body='<h1>Fragrance oils in '+e(name)+'</h1>'
+        if code.lower() in COUNTRIES:
+            body += f'<p><a href="/sourcing/{code.lower()}">Read the sourcing guide for {e(name)}</a></p>'
+        if rs:
+            body += '<div class="grid">'+cards(rs[:24])+'</div>'
+            if len(rs)>24:
+                body += f'<p><a href="/search?country={code}&amp;page=2">More records</a></p>'
+        else:
+            body += '<p>There are no published local profiles here yet. <a href="/guides/supplier-verification">Check a supplier independently</a>.</p>'
+        body += '<p><a href="/country-directory">Browse covered markets</a></p>'
         return page(h,"Fragrance oils in "+name,body,p,not rs)
     if p=="/api/v1/buyers":return api(h,{"buyers":listing("buyers",one(a,"q")[:150],one(a,"country").upper()[:2])[:24]})
     if p=="/match":
         app=one(a,"application")[:100].strip();country=one(a,"country").upper()[:2];rs=matching(app,country) if app or country else []
         body='<h1>Find a supplier</h1><p>Exact application and market matching from reviewed company profiles. Not a ranking or guarantee of availability.</p><form method="get" class="filter">'+field("application",app)+field("country",country)+'<button>Find</button></form><div class="grid">'+cards(rs)+'</div><p><a href="/submit">Submit private sourcing request</a></p>'
+        if not enabled():
+            body = body.replace('<a href="/submit">Submit private sourcing request</a>','<a href="/guides/buyer-rfq">Prepare a sourcing request</a>')
         return page(h,"Supplier matching",body,p,True)
     if p=="/tools":
         body='<h1>Professional fragrance tools</h1><p>Arithmetic and educational utilities; never substitutes for mixture-specific safety assessments.</p><form action="/tools" method="get"><label>Basis<select name="mode"><option value="finished">Final mixture mass</option><option value="wax">Fragrance relative to wax mass</option><option value="dilution">Dilution by final mass</option></select></label>'+field("mass",one(a,"mass","1000"))+field("pct",one(a,"pct","10"))+field("price",one(a,"price","0"))+'<p>Mass in grams, percentage by weight, optional fragrance price per kg in your chosen currency.</p><button>Calculate</button></form>'

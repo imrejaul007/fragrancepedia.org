@@ -260,7 +260,13 @@ def render_index(h,q,family,rows,page):
         body+='<p><a href="/materials">Show all compounds</a></p>'
     if visible:
         body+=f'<p>Showing {start+1}–{start+len(visible)} of {len(rows)}</p>'+cards(visible)
-        body+='<nav class="actions" aria-label="Compound pages">'
+        body+='<nav class="actions compound-pages" aria-label="Compound pages">'
+        if not (q or family):
+            for n in range(1, (len(rows)+PAGE_SIZE-1)//PAGE_SIZE+1):
+                if n==page:
+                    body+=f'<strong aria-current="page">{n}</strong>'
+                else:
+                    body+=f'<a href="{e(href(n))}" aria-label="Compound page {n}">{n}</a>'
         if page>1:
             body+=f'<a rel="prev" href="{e(href(page-1))}">Previous page</a>'
         if start+PAGE_SIZE<len(rows):
@@ -271,5 +277,8 @@ def render_index(h,q,family,rows,page):
     node={"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":i,
           "url":r["url"],"name":r["name"]} for i,r in enumerate(visible,start+1)]}
     title=TITLE+(f" · Page {page}" if page>1 else "")
-    h.reply(200,shell(title,INTRO,href(page),body+f'<aside>{SCOPE}</aside>',bool(q or family),node,
+    description = INTRO
+    if page > 1 and visible:
+        description = f'Compound index page {page}. Browse {visible[0]["name"]} through {visible[-1]["name"]} by CAS number and formula.'
+    h.reply(200,shell(title,description,href(page),body+f'<aside>{SCOPE}</aside>',bool(q or family),node,
                       [("Home","/"),(TITLE,"/materials")]))
