@@ -32,5 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check public record and sourcing coverage from the release runner
+        run: python -c 'from scripts.monitor_public import public_summary; public_summary()'
       - name: Verify published release
         run: python scripts/check_public_release.py --origin https://fragrancepedia.org

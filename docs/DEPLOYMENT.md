@@ -16,3 +16,32 @@ Rollback: restore prior app commit/image and proxy config; never delete volume. 
 
 ## Staff provisioning
 After migrations, use an authorized terminal: `docker compose run --rm migrate python staff.py provision editor1 --name 'Actual Staff Name' --role editor`. Enter the password only at the interactive prompt. Roles: editor, reviewer, administrator. Enable FP_ADMIN_ENABLED=1 only after the HTTPS reverse proxy, VPN/IP allowlist and authentication rate limits are ready. Disable staff with `staff.py disable USERNAME`. Do not reuse credentials across brands.
+
+## Application-only update on an existing installation
+
+Use an authorized shell in the existing Fragrancepedia Compose checkout. Verify the
+revision to release, the active .env file, the proxy mapping and the database backup.
+These commands require Docker Compose v2, Bash, Python 3, Git and flock. They are
+for an existing healthy installation at the same path with a compatible schema.
+The commands neither provision a new database nor run a migration.
+
+1. Run `bash scripts/release-app.sh --preflight`. It checks both running services
+   and the Compose checkout, builds a tracked archive, checks schema and role
+   restrictions and exercises the candidate against the existing database on container
+   loopback. The existing public application stays in place.
+2. After a successful preflight, run `bash scripts/release-app.sh --promote`.
+   This repeats preflight, retains the old image, and changes only the app service.
+   Brief downtime is possible during replacement. An unsuccessful local or public
+   check triggers an attempt to restore the previous app image. Check service health
+   independently after rollback. The old image tag is printed before the switch.
+3. For a later Compose recreation, pin the validated image in the deployment
+   configuration or rebuild the exact checked out revision. A transient override
+   file is used during this release. Confirm first that the active proxy is serving
+   the current sitemap and has no stale cached HTML.
+
+The hourly GitHub job checks the public records API as a database-backed request.
+Keep the internal health route private if it is already restricted. A separate daily
+job checks the complete public release and reports public first-page counts only.
+Review failed runs under Actions and check regional reachability and proxy logs on
+the host. An empty records array is a functioning endpoint with no returned records.
+A timeout does not establish a database failure.
