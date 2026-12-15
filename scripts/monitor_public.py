@@ -2,6 +2,7 @@
 import json
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
@@ -45,7 +46,7 @@ def public_summary():
     for path, key in (("/api/v1/records", "records"), ("/api/v1/sourcing", "countries"),
                       ("/api/v1/trade-statistics", "observations")):
         try:
-            with urlopen(ORIGIN + path, timeout=10) as response:
+            with urlopen(Request(ORIGIN + path, headers={"User-Agent": "Fragrancepedia-Uptime/1.0"}), timeout=10) as response:
                 payload = json.load(response)
                 rows = payload.get(key)
                 print(json.dumps({"endpoint": path, "first_page": len(rows) if isinstance(rows, list) else None,
@@ -56,15 +57,17 @@ def public_summary():
 
 def main():
     failed = []
-    for path in CHECKS:
-        result = check(path)
-        print(json.dumps(result), flush=True)
-        if not result["ok"]:
-            failed.append(path)
-    public_summary()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for result in pool.map(check, CHECKS):
+            print(json.dumps(result), flush=True)
+            if not result["ok"]:
+                failed.append(result["path"])
+    if len(failed) < len(CHECKS):
+        public_summary()
     if failed:
         time.sleep(5)
-        retries = [check(path) for path in failed]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            retries = list(pool.map(check, failed))
         for result in retries:
             print(json.dumps(dict(result, retry=True)), flush=True)
         return int(any(not r["ok"] for r in retries))
