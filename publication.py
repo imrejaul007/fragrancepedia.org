@@ -43,7 +43,9 @@ def policy_details(key, enabled):
     if key == "transparency":
         info = [("Operating entity","FP_OPERATOR_NAME"), ("Commercial relationships","FP_AFFILIATIONS"),
                 ("Funding","FP_FUNDING_DISCLOSURE"), ("Editorial responsibility","FP_EDITORIAL_LEAD")]
-        return ('<h2>Disclosure register</h2><dl>'+''.join(
+        pending=[label for label,var in info if not os.getenv(var,"").strip()]
+        summary=(str(len(pending))+" of 4 disclosures pending" if pending else "All four statements supplied. Independent verification remains separate.")
+        return ('<h2>Disclosure register</h2><p>'+summary+'</p><p>Sources are checked against named references. An AI source check cannot confirm supplier independence, ownership or funding. See <a href="/sources">source notes</a> and the <a href="/editorial">editorial policy</a>.</p><dl>'+''.join(
             f'<dt>{name}</dt><dd>{escape(os.getenv(var,"").strip() or "Disclosure pending")}</dd>'
             for name,var in info)+'</dl><h2>Conflicts and appeals</h2><p>A reviewer with a commercial interest must step aside. '
             'Affiliated profiles require disclosure and independent review. A listing is not an endorsement. '

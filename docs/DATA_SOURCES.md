@@ -69,3 +69,16 @@ A matched pair gives a nominal USD difference and a percentage rounded to two de
 places, both as decimal strings. With zero_base the percentage is null. With
 missing_observation or ambiguous_reporter both changes are null. Neither changes
 in purchasing power nor overlapping customs territories are adjusted for.
+
+## HS 330290 historical comparison checked 17 December 2026
+
+The five-market educational comparison reports original calculations of change
+in percentage terms and millions of USD. Each calculation uses the world import
+row for 2023 and 2024, as linked on the page, rounded after subtraction and
+division. The Germany base was refreshed against the current WITS table.
+No raw table is offered for download. See the [UN guidance on transformed
+data](https://uncomtrade.org/docs/re-dissemination-of-data/) and
+[WITS conditions](https://wits.worldbank.org/WITS/wits/registration/TermsAndCondtions.aspx).
+Do not extend this assessment to a raw WITS export, a paid feed, or an entire
+Comtrade database. Check the actual source, product scope, total record count,
+access terms, permissions and independent review for each release.

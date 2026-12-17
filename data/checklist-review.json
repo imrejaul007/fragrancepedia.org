@@ -1,0 +1,155 @@
+{
+  "ar": {
+    "anchors": [
+      "رقم دفعة",
+      "طرف مستقل",
+      "الحد الأدنى"
+    ],
+    "review_focus": "Confirm the oil term refers to a formulated fragrance rather than a botanical essential oil.",
+    "sha256": "1dbd622e8d7f76c06a5ccbb6f785852ba716d8262f8637a10d134050fab20582"
+  },
+  "fr": {
+    "anchors": [
+      "lot de l’échantillon",
+      "contrôles indépendants",
+      "minimum de commande"
+    ],
+    "review_focus": "Compositions parfumantes is broader than oil. Check the supplier category.",
+    "sha256": "9da88f7786612f073c41584259845f25618d36c959794a8e036ce19a1eba338f"
+  },
+  "de": {
+    "anchors": [
+      "Mustercharge",
+      "unabhängig",
+      "Mindestmenge"
+    ],
+    "review_focus": "Check whether the minimum is per item or for the whole order.",
+    "sha256": "14ad79c7b0cc6d8eb8cd7af2f3cf1ac44756304f9f56431ceb5747ed4faac3ea"
+  },
+  "es": {
+    "anchors": [
+      "lote de la muestra",
+      "independiente",
+      "pedido mínimo"
+    ],
+    "review_focus": "Confirm local readers distinguish aceites aromáticos from essential oils.",
+    "sha256": "ffa5b65725b06df57df293edd565ad8fd32ff1461bad360e2e0ed6266d38eb95"
+  },
+  "pt": {
+    "anchors": [
+      "lote da amostra",
+      "independentes",
+      "encomenda mínima"
+    ],
+    "review_focus": "European Portuguese wording includes morada. Confirm the intended market before reuse in Brazil.",
+    "sha256": "09d4bff44088267ab21fd45557aaed87c750ec2f5b12fbaa7b91dad4631202af"
+  },
+  "it": {
+    "anchors": [
+      "lotto del campione",
+      "indipendenti",
+      "ordine minimo"
+    ],
+    "review_focus": "Fragranze is broader than fragrance oils. Check the title against the product scope.",
+    "sha256": "2fd54a5b21d2e7c2174abc355cbbb86e5627370b91dcbc8a7b29142f78e83228"
+  },
+  "pl": {
+    "anchors": [
+      "partii próbki",
+      "niezależnej",
+      "minimalne zamówienie"
+    ],
+    "review_focus": "Check the impersonal instruction about currency against the direct style of the other steps.",
+    "sha256": "d45f067192e70de9c991e5f23c905e8dbe6d78fdca81de1dc8226143ed8787e8"
+  },
+  "ru": {
+    "anchors": [
+      "партии образца",
+      "независимо",
+      "минимальный заказ"
+    ],
+    "review_focus": "Confirm that perfume compositions is sufficiently specific for the oil category.",
+    "sha256": "df68a320b31fd1ca42c57e8104b7f1d6a7a49485eb78779968432e65c3794807"
+  },
+  "hi": {
+    "anchors": [
+      "बैच नंबर",
+      "स्वतंत्र",
+      "न्यूनतम ऑर्डर"
+    ],
+    "review_focus": "Review the English loanwords for the specification revision and ordering minimum.",
+    "sha256": "95229653a72ef2e60fc351158b2a2020cfce3cb888b5709586d2da24df54184f"
+  },
+  "zh": {
+    "anchors": [
+      "样品批号",
+      "独立",
+      "最低订购量"
+    ],
+    "review_focus": "Check that the term for oil-based fragrance matches the intended supplier category.",
+    "sha256": "54d17f3df0e910400b8e7a048431c01cce1588b40fb7a42034d0ff99ea61c5c4"
+  },
+  "ja": {
+    "anchors": [
+      "ロット番号",
+      "独立",
+      "最低発注量"
+    ],
+    "review_focus": "Check that the dispatch location remains distinct from the manufacturing location.",
+    "sha256": "27e05f3669f70c1ff023ff5d799ed00f03f8069605466c585a9b5a6991b879f8"
+  },
+  "tr": {
+    "anchors": [
+      "parti numarasını",
+      "bağımsız",
+      "Asgari siparişi"
+    ],
+    "review_focus": "Esans is broad. Confirm the intended oil category in the heading.",
+    "sha256": "c5075640077a1d1608e298f87db12976193b7b3fecadf65e32746f078ed098c0"
+  },
+  "id": {
+    "anchors": [
+      "lot sampel",
+      "independen",
+      "pesanan minimum"
+    ],
+    "review_focus": "Check whether alamat pengiriman is understood as the dispatch address rather than destination.",
+    "sha256": "080667af12313009a676c73737107d9bec09bca1eb52f05a2973b6fb6ef9a5bc"
+  },
+  "ur": {
+    "anchors": [
+      "بیچ نمبر",
+      "آزادانہ",
+      "کم از کم آرڈر"
+    ],
+    "review_focus": "Review the batch-number loanword and right-to-left reading order around IFRA.",
+    "sha256": "5ed5200ff117ce1d1875d555eb7bdf5d38712f14923dcfdb6d82de049646585f"
+  },
+  "bn": {
+    "anchors": [
+      "ব্যাচ নম্বর",
+      "স্বাধীন",
+      "ন্যূনতম অর্ডার"
+    ],
+    "review_focus": "Confirm that the conformity document is understood as issuer-specific evidence.",
+    "sha256": "836407612c496b93ad56d65826f6d8472ebc99e0b27eb2fad885f9d909ea074a"
+  },
+  "sw": {
+    "anchors": [
+      "kundi la sampuli",
+      "njia huru",
+      "chini cha oda"
+    ],
+    "review_focus": "Review the final sentence for idiomatic wording about unconfirmed data.",
+    "sha256": "4d90df4672d08f41b7d730fc1542c45d124113456fa76c8918ec2e630813303a"
+  },
+  "ha": {
+    "anchors": [
+      "rukunin",
+      "mai zaman kansa",
+      "ƙarancin oda"
+    ],
+    "review_focus": "Check that the supplier and the entity dispatching the sample remain distinct.",
+    "sha256": "ee0fdb4a859f32891ead2248fd3b14c99b81974a4586485a3fe93289ed5b3db8"
+  }
+}

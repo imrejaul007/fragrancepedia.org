@@ -7,7 +7,21 @@ from exchange import provision,act,rfq
 from server import db
 for slug,kind in [('trade-test-buyer','buyers'),('trade-test-supplier','suppliers'),('trade-test-other','suppliers')]:
     save_rows([clean_record(dict(slug=slug,kind=kind,title=slug,summary='CI only',source_url='https://example.org',source_title='Fixture'))],'ci')
-    transition(slug,'ci-reviewer','publish',kind=='buyers')
+    if kind=='buyers':
+        import hashlib
+        digest=hashlib.sha256(b'consent test fixture').hexdigest()
+        try:
+            transition(slug,'ci-reviewer','publish',True)
+        except ValueError as exc:
+            assert "consent" in str(exc)
+        else:
+            raise AssertionError('Unsupported checkbox approval')
+        transition(slug,'ci-reviewer','publish',True,proof=digest,signed=date.today().isoformat())
+        with db() as c:
+            receipt=c.execute("SELECT v.snapshot FROM revisions v JOIN records r ON v.record_id=r.id WHERE r.slug=%s AND v.action='publish'",(slug,)).fetchone()
+            assert receipt['snapshot']['buyer_consent_receipt']['sha256']==digest
+    else:
+        transition(slug,'ci-reviewer','publish')
     role='buyer' if kind=='buyers' else 'supplier'
     provision(slug,slug,role,'test-only-long-password')
 with db() as c:

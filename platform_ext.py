@@ -100,7 +100,7 @@ def admin_page(h,a):
         body+='<p>Latest 100 records. Review sources and conflicts before publishing; buyer consent required. Rankings and reviews remain locked until independent governance exists.</p>'
         for r in rows:
             action={"draft":"publish","published":"withdraw","withdrawn":"reopen"}[r["status"]]
-            body+='<article class="tile"><h2><a href="/admin?slug='+quote(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["kind"])+' · '+e(r["status"])+'</p><form method="post" action="/admin/transition">'+hidden(h)+'<input type="hidden" name="slug" value="'+e(r["slug"])+'"><input type="hidden" name="action" value="'+action+'">'+('<label><input type="checkbox" name="confirm" value="yes" required> Evidence, permissions, privacy and conflicts reviewed</label><label><input type="checkbox" name="buyer_consent" value="yes"> Buyer expressly opted in</label>' if action=="publish" else '')+'<button>'+action.title()+'</button></form></article>'
+            body+='<article class="tile"><h2><a href="/admin?slug='+quote(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["kind"])+' · '+e(r["status"])+'</p><form method="post" action="/admin/transition">'+hidden(h)+'<input type="hidden" name="slug" value="'+e(r["slug"])+'"><input type="hidden" name="action" value="'+action+'">'+('<label><input type="checkbox" name="confirm" value="yes" required> Evidence, permissions, privacy and conflicts reviewed</label>'+('<label><input type="checkbox" name="buyer_consent" value="yes" required> Buyer expressly opted in to this version</label><label>Consent date<input type="date" name="consent_date" required></label><label>SHA-256 of private consent evidence<input name="consent_sha256" pattern="[0-9a-f]{64}" required></label>' if r["kind"]=="buyers" else '')+'' if action=="publish" else '')+'<button>'+action.title()+'</button></form></article>'
     return page(h,"Editorial administration",body,"/admin",True)
 def get_extra(h,p,a):
     if p=="/admin":return admin_page(h,a)
@@ -179,6 +179,12 @@ def get_extra(h,p,a):
         from content import SOURCE_REVIEW
         body=('<h1>Authoritative reference directory</h1><p>Use these sources to check the scope of a claim, the product category and the market it concerns. Each publisher sets its own reuse conditions.</p>'
               '<p>Seven references cross-checked on <time>'+e(SOURCE_REVIEW["checked"])+'</time> by '+e(SOURCE_REVIEW["review"])+'. A source check does not certify a product or establish legal compliance.</p>')+''.join('<article class="tile"><h2><a href="'+e(u)+'">'+e(t)+'</a></h2><p>'+e(d)+'</p></article>' for t,u,d in SOURCES)
+        body+='<h2>How to check a claim</h2><p>These source notes describe how to use the linked references. Independent technical review is pending.</p>'
+        for ref in SOURCE_REVIEW["records"]:
+            body+='<section id="'+e(ref["slug"])+'"><h3>'+e(ref["question"])+'</h3><p>'+e(ref["explanation"])+'</p><p><a href="'+e(ref.get("tutorial",ref["reference"]))+'">'+e(ref["title"])+'</a>'
+            if ref.get("additional_url"):
+                body+=' · <a href="'+e(ref["additional_url"])+'">'+e(ref["additional_title"])+'</a>'
+            body+='</p></section>'
         return page(h,"Sources and references",body,p)
     if p=="/api/v1/export":
         try:n=max(0,int(one(a,"after","0")))
@@ -236,7 +242,7 @@ def post(h):
         elif path=="/admin/edit":edit_draft(r,actor(h))
         elif path=="/admin/transition":
             if r["action"]=="publish" and r.get("confirm")!="yes":raise ValueError("Review required")
-            transition(r["slug"],actor(h),r["action"],r.get("buyer_consent")=="yes")
+            transition(r["slug"],actor(h),r["action"],r.get("buyer_consent")=="yes",proof=r.get("consent_sha256"),signed=r.get("consent_date"))
         elif path=="/admin/inbox":
             if r["status"] not in ("reviewing","closed"):raise ValueError("Invalid status")
             with db() as c:

@@ -11,9 +11,9 @@ def migrate():
 def ingest(path,actor):
     from record_ops import parse_import,save_rows
     p=Path(path);return save_rows(parse_import(p.read_bytes(),p.suffix.lower().lstrip(".")),actor)
-def publish(slug,actor,consent):
+def publish(slug,actor,consent,proof=None,signed=None):
     from record_ops import transition
-    return transition(slug,actor,"publish",consent)
+    return transition(slug,actor,"publish",consent,proof=proof,signed=signed)
 def withdraw(slug,actor):
     from record_ops import transition
     return transition(slug,actor,"withdraw")
@@ -22,12 +22,12 @@ if __name__=="__main__":
     i=s.add_parser("import");i.add_argument("path");i.add_argument("--actor",required=True)
     for name in ("publish","withdraw","reopen"):
         x=s.add_parser(name);x.add_argument("slug");x.add_argument("--actor",required=True)
-        if name=="publish":x.add_argument("--confirm-reviewed",action="store_true",required=True);x.add_argument("--buyer-consent",action="store_true")
+        if name=="publish":x.add_argument("--confirm-reviewed",action="store_true",required=True);x.add_argument("--buyer-consent",action="store_true");x.add_argument("--consent-sha256");x.add_argument("--consent-date")
     a=p.parse_args()
     if not getattr(a,"actor","operator").strip():p.error("Named actor required")
     if a.cmd=="migrate":migrate()
     elif a.cmd=="import":ingest(a.path,a.actor)
-    elif a.cmd=="publish":publish(a.slug,a.actor,a.buyer_consent)
+    elif a.cmd=="publish":publish(a.slug,a.actor,a.buyer_consent,a.consent_sha256,a.consent_date)
     elif a.cmd=="withdraw":withdraw(a.slug,a.actor)
     else:
         from record_ops import transition

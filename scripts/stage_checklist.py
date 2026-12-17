@@ -1,5 +1,6 @@
 """Validate the language pack offline or stage new translations without replacing existing work."""
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -19,7 +20,18 @@ def validate():
         raise ValueError("Source changed. Review translations again.")
     if set(data["translations"]) != set(LOCALES):
         raise ValueError("Translation set differs from configured languages")
-    for fields in data["translations"].values():
+    checks=json.loads((ROOT/"data/checklist-review.json").read_text())
+    if set(checks)!=set(LOCALES):
+        raise ValueError("Incomplete editorial checks")
+    for locale,fields in data["translations"].items():
+        review=checks[locale]
+        digest=hashlib.sha256(json.dumps([expected,fields],sort_keys=True).encode()).hexdigest()
+        if digest!=review["sha256"]:
+            raise ValueError("Checklist changed. Repeat source comparison for "+locale)
+        parts=fields["body"].split("\n\n")
+        if len(parts)!=3 or len(review["anchors"])!=3 or any(
+                not term or term not in parts[i] for i,term in enumerate(review["anchors"])):
+            raise ValueError("Missing lot, independent verification or minimum order in "+locale)
         for name, size in (("title",240),("summary",2000),("body",60000)):
             if not fields[name].strip() or len(fields[name]) > size:
                 raise ValueError("Invalid translation field")

@@ -15,3 +15,7 @@ class ReadingTest(TestCase):
             for year in (2023, 2024):
                 self.assertIn(f'/country/{iso}/year/{year}/tradeflow/Imports/partner/ALL/product/330290',result)
         self.assertIn("UN Comtrade",result)
+        self.assertIn("+2.4%",result)
+        self.assertIn("+10.73",result)
+        self.assertIn("WITS terms",result)
+        self.assertNotIn("million US dollars\"",result)

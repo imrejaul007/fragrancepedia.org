@@ -39,6 +39,9 @@ assert stage("CI second operator") == {"staged":0,"skipped":17,"published":0}
 with db() as conn:
     assert conn.execute("""SELECT count(*) AS n FROM translations t JOIN records r ON t.record_id=r.id
         WHERE r.slug=%s AND t.status='draft' AND t.translator='CI translator'""", (slug,)).fetchone()["n"] == 17
+from scripts.review_status import status
+with db() as conn:
+    assert status(conn)=={"matching_translations":17,"matching_technical":7}
 print("Supplier intake and 17 non-overwriting translation drafts passed")
 
 from scripts.business_release import release, entries

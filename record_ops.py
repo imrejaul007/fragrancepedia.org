@@ -49,19 +49,38 @@ def edit_draft(r,actor,*,connection=None):
         x=c.execute("""UPDATE records SET kind=%s,title=%s,summary=%s,body=%s,country_code=%s,source_url=%s,source_title=%s,public_data=%s::jsonb,updated_at=now() WHERE slug=%s AND status='draft' RETURNING id,to_jsonb(records) AS snapshot""",(r["kind"],r["title"],r["summary"],r["body"],r["country_code"] or None,r["source_url"],r["source_title"],json.dumps(r["public_data"]),r["slug"])).fetchone()
         if not x:raise ValueError("Draft not found")
         audit(c,x,actor,"edit")
-def transition(slug,actor,action,consent=False,*,connection=None):
+def consent_receipt(confirmed, proof, signed):
+    from datetime import date
+    if confirmed is not True or not re.fullmatch("[0-9a-f]{64}",proof or "") or len(set(proof))==1:
+        raise ValueError("Documented buyer consent required with private evidence digest")
+    try:
+        when=date.fromisoformat(signed)
+    except (ValueError,TypeError):
+        raise ValueError("Buyer consent date required") from None
+    if when.isoformat()!=signed or when>date.today():
+        raise ValueError("Invalid buyer consent date")
+    return {"sha256":proof,"authorized_on":signed}
+
+
+def transition(slug,actor,action,consent=False,*,connection=None,proof=None,signed=None):
+    receipt=None
     with (nullcontext(connection) if connection is not None else db()) as c:
         old=c.execute("SELECT kind,status FROM records WHERE slug=%s FOR UPDATE",(slug,)).fetchone()
         if not old:raise ValueError("Record not found")
         if action=="publish":
             if old["status"]!="draft":raise ValueError("Only drafts can be published")
             if old["kind"] in ("rankings","reviews"):raise ValueError("Independent review and ranking governance not yet enabled")
-            if old["kind"]=="buyers" and not consent:raise ValueError("Documented buyer consent required")
+            if old["kind"]=="buyers":
+                receipt=consent_receipt(consent,proof,signed)
+            else:
+                consent=False
             x=c.execute("""UPDATE records SET status='published',reviewer=%s,reviewed_at=now(),evidence_status='source-reviewed',public_consent=%s,first_published_at=COALESCE(first_published_at,now()),updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(actor,consent,slug)).fetchone()
         elif action in ("withdraw","reopen"):
             target="withdrawn" if action=="withdraw" else "draft"
             if action=="withdraw" and old["status"]!="published":raise ValueError("Only published records can be withdrawn")
             if action=="reopen" and old["status"]!="withdrawn":raise ValueError("Withdraw before reopening")
-            x=c.execute("""UPDATE records SET status=%s,updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(target,slug)).fetchone()
+            x=c.execute("""UPDATE records SET status=%s,public_consent=false,updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(target,slug)).fetchone()
         else:raise ValueError("Invalid action")
+        if receipt:
+            x["snapshot"]["buyer_consent_receipt"]=receipt
         audit(c,x,actor,action)

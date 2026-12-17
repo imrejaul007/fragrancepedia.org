@@ -7,42 +7,60 @@
       "reference": "https://www.fda.gov/cosmetics/cosmetic-ingredients/fragrances-cosmetics",
       "title": "FDA · Fragrances in cosmetics",
       "scope": "Check the product’s intended use and how fragrance is declared on US retail cosmetic labels. A collective fragrance entry does not identify each constituent.",
-      "draft_sha256": "6f14db0ce223d071b66866493cbb013e7109f88a266bc06f3504d1ba429763b3"
+      "draft_sha256": "6f14db0ce223d071b66866493cbb013e7109f88a266bc06f3504d1ba429763b3",
+      "question": "Is the product a cosmetic?",
+      "explanation": "Check intended use and claims first. A candle and body lotion can use the same scent but belong to different categories. Preserve the exact retail label and ask the manufacturer for additional composition evidence if the fragrance declaration leaves the identity unclear."
     },
     {
       "slug": "us-fda-cosmetic-allergens",
       "reference": "https://www.fda.gov/cosmetics/cosmetic-ingredients/allergens-cosmetics",
       "title": "FDA · Allergens in cosmetics",
       "scope": "Use the discussion of fragrance as a possible allergen category to frame questions for the supplier. A product label alone may leave individual fragrance ingredients unidentified.",
-      "draft_sha256": "3808a6f990362e8ebd95693e86ed4a877bc56f7e58352b61ecb2e13629c98f8f"
+      "draft_sha256": "3808a6f990362e8ebd95693e86ed4a877bc56f7e58352b61ecb2e13629c98f8f",
+      "question": "Does a missing name rule out an allergen?",
+      "explanation": "The FDA mentions a historical European list for context. Match the supplier declaration to the formula version and destination. An omitted ingredient name on a retail label does not establish absence."
     },
     {
       "slug": "gb-cosmetic-market-guidance",
       "reference": "https://www.gov.uk/guidance/making-cosmetic-products-available-to-consumers-in-great-britain",
       "title": "GOV.UK · Cosmetics in Great Britain",
       "scope": "Find the sections on the Responsible Person, the Product Information File and notification. Northern Ireland has separate guidance.",
-      "draft_sha256": "4717dc18bf2bd0c23cf48b5a1ac05d0ad401abc7fa6b7318fc2b6bf9f9907a0b"
+      "draft_sha256": "4717dc18bf2bd0c23cf48b5a1ac05d0ad401abc7fa6b7318fc2b6bf9f9907a0b",
+      "question": "Which market does the guidance cover?",
+      "explanation": "Distinguish Great Britain from Northern Ireland. For a finished cosmetic in Great Britain, identify who maintains the product information file, who assessed safety and which notification applies. A raw material document covers only part of that evidence."
     },
     {
       "slug": "india-cosmetics-rules",
       "reference": "https://cdsco.gov.in/opencms/opencms/en/Acts-and-rules/Cosmetics-Rules/",
       "title": "CDSCO · Cosmetics Rules, 2020",
       "scope": "Locate India’s 15 December 2020 notification, G.S.R. 763(E). Check later amendments and the product’s classification before relying on the original text.",
-      "draft_sha256": "f0cd1c47c0f13f7e3d83ec7dbe4dd9d715223a2c87291b660e27c06ffbfd1e48"
+      "draft_sha256": "f0cd1c47c0f13f7e3d83ec7dbe4dd9d715223a2c87291b660e27c06ffbfd1e48",
+      "question": "How do I check an Indian date label?",
+      "explanation": "Read the 2020 rules alongside amendments. The 2025 amendment to rule 3(w) distinguishes ‘use before’ from ‘date of expiry’ by reference to the start and end of the labelled month. Preserve the exact wording and check for subsequent changes before applying the rule.",
+      "additional_url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadGazette_NotificationsFiles/2025.07.29_G.S.R.%20513%28E%29_Certain%20amendments%20in%20Cosmetics%20Rule%202020.pdf#page=4",
+      "additional_title": "CDSCO · G.S.R. 513(E), 2025"
     },
     {
       "slug": "eu-cosing-reference",
       "reference": "https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en",
       "title": "European Commission · CosIng",
       "scope": "Look up ingredient names and identifiers. Check conditions of use in the applicable regulation and annexes. An INCI entry alone gives no authorization.",
-      "draft_sha256": "0e505d20a19c672b6a2432abeca58ac5fba4f96cde9e3171c4c8f8b14854493c"
+      "draft_sha256": "0e505d20a19c672b6a2432abeca58ac5fba4f96cde9e3171c4c8f8b14854493c",
+      "question": "Does an INCI name establish permission?",
+      "explanation": "Match the substance identifiers against the specification. Check the applicable version of Regulation 1223/2009, relevant annex, product type and conditions. Document the version used. A database entry alone cannot establish suitability.",
+      "additional_url": "https://eur-lex.europa.eu/eli/reg/2009/1223/oj/eng",
+      "additional_title": "EUR-Lex · Regulation 1223/2009"
     },
     {
       "slug": "ifra-ingredient-inventory-reference",
       "reference": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
       "title": "IFRA · Transparency List",
       "scope": "Distinguish fragrance ingredients from substances used for stability or other functional purposes. The inventory cannot confirm a particular supplier’s formula.",
-      "draft_sha256": "8629e9bb0662ba204ee4b241855815ad2e38f06729f1a2d545eb2cb9923d5ff8"
+      "draft_sha256": "8629e9bb0662ba204ee4b241855815ad2e38f06729f1a2d545eb2cb9923d5ff8",
+      "question": "Can the inventory verify a supplier formula?",
+      "explanation": "The inventory distinguishes odour ingredients from those supporting a function such as stability. Request evidence for the actual product code and application. Check the issuer and scope of the conformity certificate separately from the finished product assessment.",
+      "additional_url": "https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards",
+      "additional_title": "IFRA · Certificate scope"
     },
     {
       "slug": "pubchem-property-retrieval",
@@ -50,7 +68,11 @@
       "title": "PubChem · PUG REST tutorial",
       "scope": "Use compound identifiers to request properties such as molecular formula or molecular weight. Record the identifier, units and retrieval date alongside each result.",
       "tutorial": "https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST_Tutorial.html",
-      "draft_sha256": "15a180223d969507d4ae5b4e72852d8a853ae3e89d4f20c6782555bbea694942"
+      "draft_sha256": "15a180223d969507d4ae5b4e72852d8a853ae3e89d4f20c6782555bbea694942",
+      "question": "How can a compound lookup be reproduced?",
+      "explanation": "Save the PubChem CID, property names, units, retrieval date and source. If a name resolves to several structures, compare them before choosing a record. Isomers can share a molecular formula. A database response cannot establish the contents of a purchased batch.",
+      "additional_url": "https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST.html",
+      "additional_title": "PubChem · PUG REST reference"
     }
   ]
 }

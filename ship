@@ -40,7 +40,7 @@ phase=public_checks
 python3 - <<'PY'
 from scripts.check_public_release import fetch
 origin = 'https://fragrancepedia.org'
-for path, marker in [('/sources', 'Seven references cross-checked'), ('/lang/ar', 'dir="rtl"'),
+for path, marker in [('/sources', 'Seven references cross-checked'), ('/sources','G.S.R. 513(E)'), ('/reading-trade-data','+2.4%'), ('/transparency','Disclosure register'), ('/lang/ar', 'dir="rtl"'),
                      ('/lang/ur','dir="rtl"'), ('/lang/ja','lang="ja"'), ('/buyer-listing','/corrections'), ('/research','Are two quotations comparable?'),
                      ('/faq','FAQPage'), ('/api/v1/faq','supplier-verification'),
                      ('/api/v1/answers?q=fragrance+oil+suppliers+in+Canada','/sourcing/ca')]:
@@ -48,6 +48,8 @@ for path, marker in [('/sources', 'Seven references cross-checked'), ('/lang/ar'
         raise SystemExit("Missing release content at " + path)
 print("SOURCES_AND_LOCALES_OK")
 PY
+phase=editorial_checks
+"${dc[@]}" exec -T app python scripts/review_status.py
 phase=verification
 python3 scripts/check_public_release.py --origin https://fragrancepedia.org --check-directory
 test "$("${dc[@]}" ps -q db)" = "$db"
