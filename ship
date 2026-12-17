@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# One-command Hostinger rollout for the reviewed 18-profile release.
+# Refuse to write outside this site's dedicated production installation.
+set -Eeuo pipefail
+umask 077
+phase=preconditions
+trap 'echo "STOPPED at $phase on line $LINENO" >&2' ERR
+if [[ $(pwd -P) != /opt/fragrancepedia || $(hostname -s) != srv2260086 ]]; then
+    echo "Wrong installation" >&2
+    exit 2
+fi
+exec 8>"$(git rev-parse --git-dir)/fragrancepedia-directory-release.lock"
+flock -n 8
+revision=$(git rev-parse HEAD)
+echo "Checking revision $revision"
+test "$(git branch --show-current)" = main
+test "$(git rev-parse origin/main)" = "$revision"
+git diff --quiet HEAD --
+dc=(docker compose --project-name fragrancepedia -f "$PWD/compose.yaml")
+db=$("${dc[@]}" ps -q db)
+test -n "$db"
+test "$(docker inspect -f '{{.State.Health.Status}}' "$db")" = healthy
+test "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$db")" = "$PWD"
+phase=backup
+mkdir -p backups
+file=$(mktemp backups/pre-release-XXXXXXXX.dump)
+"${dc[@]}" exec -T db pg_dump -U fragrancepedia -Fc fragrancepedia > "$file"
+"${dc[@]}" exec -T db pg_restore --list < "$file" >/dev/null
+echo "Backup index checked"
+phase=application
+bash scripts/release-app.sh --promote > "$file.log" 2>&1 || {
+    echo "Application check failed. Inspect the private release log on this host."
+    grep -E 'Reverting to the retained|Rollback failed|Existing stack is not healthy' "$file.log" || true
+    exit 1
+}
+test "$(git rev-parse HEAD)" = "$revision"
+test "$("${dc[@]}" ps -q db)" = "$db"
+echo "APP_OK $revision"
+phase=public_checks
+python3 - <<'PY'
+from scripts.check_public_release import fetch
+origin = 'https://fragrancepedia.org'
+for path, marker in [('/sources', 'Seven references cross-checked'), ('/lang/ar', 'dir="rtl"'),
+                     ('/lang/ur','dir="rtl"'), ('/lang/ja','lang="ja"'), ('/buyer-listing','/corrections')]:
+    if marker not in fetch(origin, path):
+        raise SystemExit("Missing release content at " + path)
+print("SOURCES_AND_LOCALES_OK")
+PY
+phase=directory_preview
+preview=$(bash scripts/publish-directory.sh --preview)
+printf '%s\n' "$preview"
+python3 -c 'import json,sys; r=json.loads(sys.stdin.read().strip().splitlines()[-1]); sys.exit(int(r["held"]!=0 or r["eligible"]+r["unchanged"]!=18 or r["published"]!=0))' <<< "$preview"
+phase=directory_publication
+test "$(git rev-parse HEAD)" = "$revision"
+bash scripts/publish-directory.sh --publish
+phase=verification
+bash scripts/publish-directory.sh --preview
+test "$("${dc[@]}" ps -q db)" = "$db"
+test "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$("${dc[@]}" ps -q app)")" = "$revision"
+"${dc[@]}" exec -T db psql -U fragrancepedia -d fragrancepedia -v ON_ERROR_STOP=1 -Atc "SELECT 'records',status,count(*) FROM records GROUP BY status UNION ALL SELECT 'translations',status,count(*) FROM translations GROUP BY status;"
+"${dc[@]}" ps --format '{{.Name}} {{.Health}}'
+echo "RELEASE_OK $revision"

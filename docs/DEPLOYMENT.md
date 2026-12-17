@@ -62,3 +62,13 @@ checks the archive index and rolls back the entire publication transaction if
 any record is held. The subsequent public URL checks occur after commit.
 A failed public check requires investigation and does not undo a committed publication.
 Use the editorial withdrawal process for any disputed entry.
+
+## Combined Hostinger release
+
+For the reviewed directory release only, use `bash ship` on srv2260086 after fast-forwarding
+the existing checkout to the tested main revision. This combines the promotion,
+source and language checks, directory preview, publication and public verification
+above. It never publishes translations or regulatory drafts. A held or changed
+profile stops publication. Check the reported phase and private release log on
+failure. Keep the backup and previous image until acceptance. Do not run both
+the combined release and the separate procedure for the same revision.

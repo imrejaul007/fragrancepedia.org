@@ -11,6 +11,12 @@ from scripts.stage_checklist import validate
 class EditionReviewTests(unittest.TestCase):
     def test_deployment_script_syntax(self):
         import subprocess
+        subprocess.run(["bash","-n","ship"],check=True)
+        import tempfile
+        with tempfile.TemporaryDirectory() as work:
+            result=subprocess.run(["bash",str(Path("ship").resolve())],cwd=work,capture_output=True,text=True)
+            self.assertEqual(result.returncode,2)
+            self.assertIn("Wrong installation",result.stderr)
         for name in ("release-app.sh","publish-directory.sh"):
             subprocess.run(["bash","-n","scripts/"+name],check=True)
 
