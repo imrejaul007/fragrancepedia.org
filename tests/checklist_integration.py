@@ -43,6 +43,9 @@ print("Supplier intake and 17 non-overwriting translation drafts passed")
 
 from scripts.business_release import release, entries
 with db() as conn:
+    def buyer_rows():
+        return conn.execute("SELECT * FROM records WHERE kind='buyers' ORDER BY id").fetchall()
+    buyers_before = buyer_rows()
     preview = release(conn)
     assert len(preview["eligible"]) == 18 and not preview["held"] and not preview["published"]
     before = next(entries())[0]
@@ -54,5 +57,9 @@ with db() as conn:
     assert conn.execute("""SELECT count(DISTINCT r.id) AS n FROM record_sources s
         JOIN records r ON r.id=s.record_id WHERE r.status='published'
         AND r.kind IN ('suppliers','manufacturers')""").fetchone()["n"] >= 18
-    assert not conn.execute("SELECT 1 FROM records WHERE kind='buyers' AND status='published'").fetchone()
+    assert buyer_rows() == buyers_before
 print("Business release passed with manual edits protected and all sources attached")
+
+from scripts.check_public_release import verify_directory
+assert verify_directory("http://app:8080")["reviewed_profiles"] == 18
+print("Directory API, sitemap, schema, buyer guide and profile evidence passed")

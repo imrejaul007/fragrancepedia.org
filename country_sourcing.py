@@ -6,7 +6,7 @@ COUNTRIES = {r["code"]: r for r in DATA["countries"]}
 ROOT = "/sourcing"
 def sitemap_paths():
     from trade_reading import PATH
-    return [ROOT, PATH] + [ROOT + "/" + code for code in sorted(COUNTRIES)]
+    return [ROOT, PATH, "/buyer-listing"] + [ROOT + "/" + code for code in sorted(COUNTRIES)]
 def matching_country(query):
     import re
     q = " ".join(query.casefold().split())
@@ -34,6 +34,22 @@ def sample_inquiry(r):
 def get(h,p,a):
     from server import e,shell,json_safe,SITE
     from trade_reading import PATH, page
+    if p == "/buyer-listing":
+        title = "How to authorize a public buyer listing"
+        description = "Decide which business details may appear in the buyer directory and how to request a correction or withdrawal."
+        body = """<article class="reference-body"><h1>How to authorize a public buyer listing</h1>
+        <p>Only an authorized representative may opt a business into the <a href="/buyers">buyer directory</a>. A previous order, trade record or request for a quote does not grant permission.</p>
+        <h2>1. Prepare the public entry</h2>
+        <p>Write a short purchasing description. Include the business name, country, product categories, intended application and an official public business page. Leave out personal names, direct phone numbers, identification documents, invoice numbers and private correspondence.</p>
+        <h2>2. Review the exact wording</h2>
+        <p>Public entries can be indexed by search engines and reused through the public API. Keep a dated copy of the exact text and this authorization in your private records.</p>
+        <blockquote>I am authorized to represent [business]. I approve publication of the attached text dated [date] on Fragrancepedia and in its public data feeds. I understand that others may retain copies. This permission covers this version only.</blockquote>
+        <p>Keep the representative’s name, role, decision date and evidence of authority separate from the public text. A reviewer must check the evidence and scope before publication. This page does not collect submissions.</p>
+        <h2>3. Correct or withdraw a listing</h2>
+        <p>Use the <a href="/corrections">correction channel</a> to identify the public page and its FP number and request a correction or removal. Do not post proof of identity or private contact information in a public issue. Removal from this directory cannot erase copies held by others.</p>
+        <p><a href="/privacy">Privacy</a> · <a href="/editorial">Editorial policy</a> · <a href="/guides/buyer-rfq">Prepare a quotation request</a></p></article>"""
+        h.reply(200, shell(title, description, p, body, crumbs=[("Home","/"),("Buyer consent",p)]))
+        return True
     if p == PATH:
         h.reply(200, page())
         return True
@@ -48,7 +64,7 @@ def get(h,p,a):
         selected = matching_country(query)
         matches = {k:r for k,r in COUNTRIES.items() if not query or k == selected or query in (r["country"]+" "+k+" "+" ".join(r["queries"])).casefold()}
         tiles = "".join('<article class="tile"><h2><a href="'+ROOT+'/'+e(code)+'">'+e(r["country"])+'</a></h2><p>'+e(r["queries"][0])+'</p><p>'+e(r["advice"])+'</p></article>' for code,r in sorted(matches.items(),key=lambda x:x[1]["country"]))
-        body = '<h1>Where to source fragrance oils by country</h1><p>Choose a market to learn its trade terminology, prepare supplier inquiries and compare purchasing conditions. These are editorial research guides, not verified supplier rankings.</p><form method="get" action="/sourcing"><label>Find a country or search term <input name="q" maxlength="100" value="'+e(query)+'"></label><button>Search</button></form><div class="grid">'+(tiles or "<p>No matching country guide yet.</p>")+'</div><p><a href="/country-directory">Reviewed country directory</a> · <a href="/reading-trade-data">Compare import values in five markets</a> · <a href="/api/v1/sourcing">Machine-readable research</a></p>'
+        body = '<h1>Where to source fragrance oils by country</h1><p>Choose a market to learn its trade terminology, prepare supplier inquiries and compare purchasing conditions. For individual businesses, see the <a href="/suppliers">supplier directory</a> and <a href="/manufacturers">manufacturer profiles</a>. A country guide does not imply local stock or endorsement.</p><form method="get" action="/sourcing"><label>Find a country or search term <input name="q" maxlength="100" value="'+e(query)+'"></label><button>Search</button></form><div class="grid">'+(tiles or "<p>No matching country guide yet.</p>")+'</div><p><a href="/country-directory">Reviewed country directory</a> · <a href="/reading-trade-data">Compare import values in five markets</a> · <a href="/api/v1/sourcing">Machine-readable research</a></p>'
         h.reply(200,shell("Fragrance oil sourcing by country","Country-specific wholesale fragrance oil buying guidance, search terminology and supplier inquiry checklists.",p,body,noindex=bool(query),crumbs=[("Home","/"),("Sourcing",p)]));return True
     if not p.startswith(ROOT+"/"):return False
     code = p[len(ROOT)+1:]

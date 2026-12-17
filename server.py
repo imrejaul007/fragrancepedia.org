@@ -255,6 +255,10 @@ class Handler(BaseHTTPRequestHandler):
             canonical,noindex=pagination(p,page,q,country,bool(rs))
             if page>1 and not rs:return self.reply(404,shell("Page not found","No more records",p,"<h1>No more records</h1>",True))
             guide_results=""
+            if kind in ("suppliers","manufacturers"):
+                form += '<aside>Country codes identify a documented business presence. Confirm the invoicing entity, manufacturing site and dispatch address separately. Catalogue claims come from the businesses. <a href="/guides/supplier-verification">Check a supplier</a> · <a href="/sourcing">Country guides</a> · <a href="/transparency">Disclosures</a></aside>'
+            elif kind == "buyers":
+                form += '<p><a href="/buyer-listing">How to authorize, correct or withdraw a buyer listing</a></p>'
             if p=="/search" and q and not country and page==1:
                 from reference_library import search
                 guides=search(q)[:12]
@@ -298,6 +302,15 @@ class Handler(BaseHTTPRequestHandler):
                 from discovery import record_node
                 from localization import alternates
                 alt,lang_links=alternates(r["id"],r["kind"],r["slug"])
+                if r["kind"] in ("suppliers","manufacturers"):
+                    code = (r["country_code"] or "").lower()
+                    from country_sourcing import COUNTRIES
+                    body += '<p><a href="/'+r["kind"]+'">Browse '+r["kind"]+'</a> · <a href="/guides/supplier-verification">Supplier checks</a> · <a href="/transparency">Disclosures</a></p>'
+                    if re.fullmatch("[a-z]{2}",code):
+                        body += '<p><a href="/country-directory/'+code+'">Business location · '+code.upper()+'</a>'
+                        if code in COUNTRIES:
+                            body += ' · <a href="/sourcing/'+code+'">Sourcing in '+e(COUNTRIES[code]["country"])+'</a>'
+                        body += '</p>'
                 return self.reply(200,shell(r["title"],r["summary"],p,lang_links+body+profile_extras(r["id"]),schema=record_node(r,p),crumbs=[("Home","/"),(SECTIONS[r["kind"]][0],"/"+ui.section_path(r["kind"])),(r["title"],p)]).replace("</head>",alt+"</head>"))
         return self.reply(404,shell("Not found","Record not found.",p,"<h1>Page not found</h1><a href='/'>Return home</a>",True))
 if __name__=="__main__":ThreadingHTTPServer(("0.0.0.0",8080),Handler).serve_forever()

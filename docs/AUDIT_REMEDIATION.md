@@ -14,7 +14,7 @@ python scripts/check_public_release.py --origin http://127.0.0.1:18372
 python scripts/check_public_release.py --origin https://fragrancepedia.org
 ```
 
-The release test checks the root sitemap, 18 sourcing pages, the hub, Nigeria API, search crawler policy, two compound questions, calculator validation, duplicate routes and public corrections. The existing CI discovery integration calls the same test against its disposable application. On failure, compare local and public results, confirm the proxy upstream and image revision, then roll back the application image if needed. A repository commit alone cannot establish deployment.
+The release test checks the root sitemap, 29 sourcing pages, the hub, Nigeria API, search crawler policy, two compound questions, calculator validation, duplicate routes and public corrections. The existing CI discovery integration calls the same test against its disposable application. On failure, compare local and public results, confirm the proxy upstream and image revision, then roll back the application image if needed. A repository commit alone cannot establish deployment.
 
 ## Finding register
 
@@ -24,11 +24,11 @@ The release test checks the root sitemap, 18 sourcing pages, the hub, Nigeria AP
 |---|---|---|
 | 01–04 | Implemented | All 12 calculation endpoints require explicit values, with named errors and documented OpenAPI examples. REST errors return JSON. The v2 materials list has 24 results per page. The v1 full export remains compatible. |
 | 05–08 | Implemented | Preserve chemical labels and exact CAS matches. Rank definitions and intents. Include contextual guides for candles, oud, white musk and IFRA. Audit regression tests cover 29 queries plus four patterns per compound. These are internal retrieval tests. |
-| 09 | Partial | The hub and 18 country guides are in the application. Confirm the Hostinger build serves them before treating them as live. |
+| 09 | Verified | The hub and 29 country guides passed the public release check on Hostinger on 17 December 2026. |
 | 10–12 | Implemented | Root sitemap children and legacy aliases, full slug matching, direct numbered links to 23 compound result pages. Verify sitemap acceptance in Search Console. |
 | 13–14 | Implemented | Feature guides and collections with published content. Use one catalogue and one geographic directory. |
 | 15 | Partial | Public GitHub issue link for non-sensitive corrections. A designated human must monitor issues. Keep confidential submissions disabled until the approved privacy channel and contact are operational. |
-| 16–17 | Partial | Counts and country navigation follow published evidence. Populate the directory through reviewed intake. Existing drafts are not endorsements. Buyer consent is required. |
+| 16–17 | Partial | Counts and country navigation follow published evidence. Reviewed catalogue release covers 13 suppliers and five fragrance companies. The buyer listing guide covers consent and withdrawal. Actual buyer listings require documented opt-in. |
 | 18 | Partial | The language selector only links current, published translations. Qualified reviewers must approve language editions. |
 | 19–20 | Partial | Removed unconditional trade comparison promises and empty registry indexing. Trade figures and actual protocols require reviewed source data. No synthetic observations were published. |
 | 21–22 | Partial | Visible editorial status, source scope, public disclosure fields and conflict policy. Supply confirmed information using the four public fields in .env.example. The software cannot verify registration or name a human reviewer. |
@@ -48,6 +48,10 @@ docker compose logs --no-log-prefix --since 24h app | python scripts/summarize_p
 ```
 
 After release, compare matched weekly samples by template, market and device. Check the sitemap report, selected canonicals, exclusions, impressions, clicks, citation counts when available, and 75th percentile mobile and desktop Web Vitals. Track search failures separately from external referrals. No ranking target can be inferred from passing tests.
+
+## Directory publication
+
+Run `python scripts/business_release.py` inside the operator container using the tested app image. Check the preview and use `--apply` to publish only unchanged, unlinked drafts. An edited draft or a previously withdrawn profile requires individual review. Keep the private database backup from the release. After publishing, run `python scripts/check_public_release.py --origin https://fragrancepedia.org --check-directory` to cross-check the 18 profiles against the public API, citations, markup and sitemap. If a profile must be withdrawn, withdraw it promptly and adjust the expected set after editorial review. Never restore a withdrawn profile to make a check pass.
 
 ## Publication dependencies
 

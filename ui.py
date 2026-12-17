@@ -52,6 +52,8 @@ def footer():
                     ('calculators','Calculators'), ('tools','Tools'), ('languages','Language availability'),
                     ('sources','Sources'), ('glossary','Glossary'), ('answers','Referenced answers')],
         'Industry': [('country-directory','Countries'), ('sourcing','Country sourcing guides'),
+                     ('suppliers','Supplier directory'), ('manufacturers','Manufacturers'),
+                     ('buyer-listing','Buyer consent guide'), ('reading-trade-data','Interpret trade data'),
                      ('guides/trade-statistics-guide','Interpreting trade data'),
                      ('guides/supplier-verification','Check a supplier'),
                      ('guides/buyer-rfq','Prepare a quotation request'),

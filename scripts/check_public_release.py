@@ -52,13 +52,66 @@ def verify(origin, read=fetch):
     return {"child_sitemaps":len(maps),"core_urls":len(locations),"status":"pass"}
 
 
+def verify_directory(origin, read=fetch):
+    """Confirm profiles agree across API pagination, HTML, schema and sitemaps."""
+    from urllib.parse import urlsplit
+    from html import escape
+    import re
+    def get(path):
+        return read(origin,path,200)
+    def require(ok, reason):
+        if not ok:
+            raise ValueError(reason)
+    def urls(path):
+        return [l.text for l in ET.fromstring(get(path)).findall(".//{*}loc")]
+    paths = [urlsplit(url).path for url in urls("/sitemap.xml")]
+    record_urls = {url for p in paths if re.fullmatch(r"/sitemap-records-\d+\.xml",p) for url in urls(p)}
+    expected = json.loads((Path(__file__).resolve().parents[1]/"data"/"business-release.json").read_text())
+    index = {}
+    counts = {}
+    for kind in ("suppliers","manufacturers"):
+        page = 1
+        while True:
+            batch = json.loads(get("/api/v1/records?kind="+kind+"&page="+str(page)))
+            for row in batch["records"]:
+                require(row["kind"]==kind and row["slug"] not in index,"Repeated or incorrect API record")
+                index[row["slug"]] = row
+            if not batch["has_more"]:
+                break
+            require(batch["records"] and page < 1000,"Invalid directory pagination")
+            page += 1
+        counts[kind] = sum(r["kind"]==kind for r in index.values())
+        require('content="index,follow"' in get("/"+kind),"Missing directory "+kind)
+    for entry in expected:
+        slug = entry["slug"]
+        row = index[slug]
+        path = "/"+row["kind"]+"/"+slug
+        page = get(path)
+        require(row["country_code"]==entry["country_code"], "Location mismatch "+path)
+        require(any(urlsplit(u).path==path and ('rel="canonical" href="'+u+'"') in page for u in record_urls),
+                "Missing sitemap URL or canonical "+path)
+        require('content="index,follow"' in page and 'Claim-level sources' in page, "Evidence missing "+path)
+        for ref in entry["refs"]:
+            require('href="'+escape(ref["url"])+'"' in page, "Missing citation "+path)
+        scripts = re.findall(r'<script[^>]*type="application/ld\\+json"[^>]*>(.*?)</script>',page,re.S)
+        graph = [n for script in scripts for n in json.loads(script).get("@graph",[])]
+        require(any(n.get("@type")=="Organization" and n.get("identifier")=="FP-"+str(row["id"])
+                    for n in graph),"Missing organization schema "+path)
+    require("/corrections" in get("/buyer-listing"),"Missing buyer withdrawal instructions")
+    return dict(counts, reviewed_profiles=len(expected))
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--origin",default="http://127.0.0.1:18372")
-    origin=parser.parse_args().origin.rstrip("/")
+    parser.add_argument("--check-directory",action="store_true")
+    args=parser.parse_args()
+    origin=args.origin.rstrip("/")
     result={"origin":origin,"checked_at":datetime.now(timezone.utc).isoformat()}
     try:
         result.update(verify(origin))
+        if args.check_directory:
+            result.update(verify_directory(origin))
     except (ValueError,KeyError,IndexError,URLError,OSError,ET.ParseError) as exc:
         result.update(status="fail",reason=str(exc))
     print(json.dumps(result,ensure_ascii=False))

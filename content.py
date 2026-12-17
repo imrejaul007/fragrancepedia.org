@@ -1,8 +1,8 @@
 SECTIONS = {
  "encyclopedia":("Encyclopedia","Definitions, fragrance science and practical knowledge"),
- "suppliers":("Supplier directory","Find fragrance oil wholesalers and distributors"),
+ "suppliers":("Supplier directory","Browse fragrance oil catalogues and identify the seller before requesting samples or wholesale terms."),
  "buyers":("Buyer directory","Discover consenting business buyers"),
- "manufacturers":("Manufacturers","Production capabilities and origin"),
+ "manufacturers":("Manufacturers","Explore fragrance companies, their published capabilities and documented business locations."),
  "brands":("Brand encyclopedia","Company ownership and brand identity"),
  "ingredients":("Ingredients","Natural materials and aroma compounds"),
  "chemicals":("Chemical reference","Chemical identities and source data"),
