@@ -22,6 +22,17 @@ except ValueError as exc:
 else:
     raise AssertionError("Draft source was accepted")
 transition(slug,"CI reviewer","publish")
+# Even a live source must still match what the translator saw.
+from unittest.mock import patch
+pack = validate()
+pack["source"]["body"] += " Superseded version."
+with patch("scripts.stage_checklist.validate", return_value=pack):
+    try:
+        stage("CI translator")
+    except ValueError as exc:
+        assert "matching published English source" in str(exc)
+    else:
+        raise AssertionError("Mismatched published source was accepted")
 assert stage("CI translator") == {"staged":17,"skipped":0,"published":0}
 assert stage("CI second operator") == {"staged":0,"skipped":17,"published":0}
 with db() as conn:

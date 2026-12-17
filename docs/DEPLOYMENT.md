@@ -34,10 +34,11 @@ The commands neither provision a new database nor run a migration.
    Brief downtime is possible during replacement. An unsuccessful local or public
    check triggers an attempt to restore the previous app image. Check service health
    independently after rollback. The old image tag is printed before the switch.
-3. For a later Compose recreation, pin the validated image in the deployment
-   configuration or rebuild the exact checked out revision. A transient override
-   file is used during this release. Confirm first that the active proxy is serving
-   the current sitemap and has no stale cached HTML.
+3. The candidate runs on the private Compose network. The switch reuses the running
+   app's compose.yaml and, where already configured, compose.override.yaml so the
+   proxy network stays attached. It updates the local fragrancepedia-app:latest tag
+   and verifies the running image ID. Rollback restores the prior tag and app.
+   A nonstandard Compose layout or custom app image requires review before promotion.
 
 The hourly GitHub job checks the public records API as a database-backed request.
 Keep the internal health route private if it is already restricted. A separate daily

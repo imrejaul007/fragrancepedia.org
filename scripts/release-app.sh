@@ -23,6 +23,25 @@ for id in "$app" "$db"; do
         { echo "Existing stack is not healthy" >&2; exit 1; }
 done
 old=$(docker inspect -f '{{.Image}}' "$app")
+# Preserve the proxy network on promotion and rollback. The temporary app
+# deliberately stays off the public edge network during preflight.
+production=("${dc[@]}")
+configs=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$app")
+if [[ "$configs" == "$root/compose.yaml,$root/compose.override.yaml" ]]; then
+    [[ -f "$root/compose.override.yaml" ]] || { echo "Production override is missing" >&2; exit 1; }
+    production+=(-f "$root/compose.override.yaml")
+elif [[ "$mode" == --promote && "$configs" != "$root/compose.yaml" ]]; then
+    echo "Review unrecognized production Compose files before switching" >&2
+    exit 1
+fi
+if [[ "$mode" == --promote ]]; then
+    "${production[@]}" config --format json | python3 -c 'import json,sys; app=json.load(sys.stdin)["services"]["app"]; sys.exit(int(app.get("image","fragrancepedia-app") not in ("fragrancepedia-app","fragrancepedia-app:latest")))' ||
+        { echo "Review custom app image configuration before switching" >&2; exit 1; }
+fi
+switch_app() {
+    docker tag "$1" fragrancepedia-app:latest &&
+        "${production[@]}" up -d --wait --no-deps --no-build --pull never app
+}
 candidate=fragrancepedia-app:check-"$revision"
 echo "Checking revision $revision against the existing database. Running app image $old"
 # A tracked archive keeps local backups and configuration out of the build.
@@ -41,8 +60,7 @@ cleanup() {
     if [[ -n "$temporary" ]]; then docker rm -f "$temporary" >/dev/null; fi
     if [[ "$rollback" == 1 ]]; then
         echo "Reverting to the retained application image" >&2
-        use_image "$previous"
-        "${run[@]}" up -d --wait --no-deps --no-build --pull never app ||
+        switch_app "$previous" ||
             echo "Rollback failed. Inspect the application service immediately." >&2
     fi
     rm -f "$override"
@@ -70,8 +88,9 @@ previous=fragrancepedia-app:rollback-"${old#sha256:}"
 docker tag "$old" "$previous"
 echo "Retained previous image as $previous"
 rollback=1
-"${run[@]}" up -d --wait --no-deps --no-build --pull never app
-"${run[@]}" exec -T app python scripts/check_public_release.py --origin http://127.0.0.1:8080
+switch_app "$candidate"
+[[ $(docker inspect -f '{{.Image}}' "$("${production[@]}" ps -q app)") == $(docker image inspect -f '{{.Id}}' "$candidate") ]]
+"${production[@]}" exec -T app python scripts/check_public_release.py --origin http://127.0.0.1:8080
 python3 scripts/check_public_release.py --origin https://fragrancepedia.org
 [[ $("${dc[@]}" ps -q db) == "$db" ]]
 rollback=0
