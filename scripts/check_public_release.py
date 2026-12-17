@@ -93,7 +93,7 @@ def verify_directory(origin, read=fetch):
         require('content="index,follow"' in page and 'Claim-level sources' in page, "Evidence missing "+path)
         for ref in entry["refs"]:
             require('href="'+escape(ref["url"])+'"' in page, "Missing citation "+path)
-        scripts = re.findall(r'<script[^>]*type="application/ld\\+json"[^>]*>(.*?)</script>',page,re.S)
+        scripts = re.findall(r'<script[^>]*type="application/ld[+]json"[^>]*>(.*?)</script>',page,re.S)
         graph = [n for script in scripts for n in json.loads(script).get("@graph",[])]
         require(any(n.get("@type")=="Organization" and n.get("identifier")=="FP-"+str(row["id"])
                     for n in graph),"Missing organization schema "+path)
