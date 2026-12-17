@@ -63,3 +63,8 @@ print("Business release passed with manual edits protected and all sources attac
 from scripts.check_public_release import verify_directory
 assert verify_directory("http://app:8080")["reviewed_profiles"] == 18
 print("Directory API, sitemap, schema, buyer guide and profile evidence passed")
+
+from scripts.check_public_release import fetch
+search_page = fetch("http://app:8080","/search?q=fragrance+oil+suppliers+in+Canada")
+assert 'href="/suppliers/voyageur-soap-and-candle-supply"' in search_page
+assert 'href="/suppliers/voyageur-soap-and-candle-supply"' not in fetch("http://app:8080","/search?q=buyers+in+Canada")

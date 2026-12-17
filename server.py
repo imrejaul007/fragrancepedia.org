@@ -266,8 +266,10 @@ class Handler(BaseHTTPRequestHandler):
                 region = matching_country(q)
                 if region:
                     guide_results += '<p><a href="/sourcing/'+region+'">Sourcing guidance for '+e(COUNTRIES[region]["country"])+'</a></p>'
-                if not rs and re.search(r"\b(?:suppliers?|buyers?|wholesalers?|manufacturers?)\b",q,re.I):
-                    guide_results += '<aside>No published business records match this search. The resources below are educational.</aside>'
+                if not rs and re.search(r"\b(?:suppliers?|buyers?|wholesalers?|manufacturers?|distributors?|vendors?|fragrance houses?)\b",q,re.I):
+                    from country_sourcing import directory_suggestion
+                    related = directory_suggestion(q, region, listing, cards)
+                    guide_results += related or '<aside>No published business records match this search. The resources below are educational.</aside>'
                 from knowledge import glossary_search, tokens
                 terms=glossary_search(q)[:6]
                 guide_block = term_block = ""

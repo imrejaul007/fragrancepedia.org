@@ -22,6 +22,30 @@ def matching_country(query):
     return next((k for k, r in COUNTRIES.items() if q in [s.casefold() for s in r["queries"]]), None)
 
 
+def directory_suggestion(query, code, lookup, render):
+    """Separate location suggestions from literal record matches."""
+    import re
+    from html import escape
+    if code not in COUNTRIES or re.search(r"\b(?:buyers?|importers?|customers?)\b", query, re.I):
+        return ""
+    roles = {
+        "suppliers": r"\b(?:suppliers?|wholesalers?|distributors?|vendors?)\b",
+        "manufacturers": r"\b(?:manufacturers?|fragrance houses?)\b",
+    }
+    matches = [kind for kind, pattern in roles.items() if re.search(pattern, query, re.I)]
+    if len(matches) != 1:
+        return ""
+    kind = matches[0]
+    rows = lookup(kind, "", code.upper(), 1)
+    if not rows:
+        return ""
+    location = escape(COUNTRIES[code]["country"])
+    return ('<section><h2>Related '+kind+' in '+location+'</h2>'
+            '<p>These profiles match the business location only. Check the product, wholesale terms and dispatch address with the seller.</p>'
+            '<div class="grid">'+render(rows[:4])+'</div>'
+            '<p><a href="/'+kind+'?country='+code.upper()+'">Browse '+kind+' in '+location+'</a></p></section>')
+
+
 def sample_inquiry(r):
     from html import escape
     item = r.get("inquiry")

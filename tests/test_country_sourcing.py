@@ -57,3 +57,15 @@ class CountrySourcingTests(unittest.TestCase):
             self.assertEqual(r["kind"], "suppliers")
             self.assertIn(r["country_code"].lower(), COUNTRIES)
             self.assertIn("limitations", r["public_data"])
+
+    def test_business_location_suggestions(self):
+        from country_sourcing import directory_suggestion
+        def lookup(kind, query, code, page):
+            return ["profile"] if (kind,query,code,page)==("suppliers","","CA",1) else []
+        def suggest(q, code="ca"):
+            return directory_suggestion(q, code, lookup, "".join)
+        self.assertIn('/suppliers?country=CA', suggest("fragrance oil suppliers in Canada"))
+        for q in ["buyers in Canada","buyers and suppliers in Canada","manufacturers in Canada",
+                  "fragrance oil supplier and manufacturer in Canada","Canadian fragrance ingredients"]:
+            self.assertEqual(suggest(q),"")
+        self.assertEqual(suggest("suppliers", None),"")
