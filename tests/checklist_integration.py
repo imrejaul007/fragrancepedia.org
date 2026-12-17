@@ -110,3 +110,6 @@ assert base not in translated_urls()
 for lang in LABELS:
     missing("/lang/"+lang+base)
 print("All 17 edition pages, alternates, language sitemaps and withdrawals passed")
+
+assert "/suppliers/voyageur-soap-and-candle-supply" in fetch(origin,"/api/v1/answers?q=fragrance+oil+suppliers+in+Canada")
+assert "/suppliers/" not in fetch(origin,"/api/v1/answers?q=fragrance+oil+buyers+in+Canada")

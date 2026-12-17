@@ -21,7 +21,9 @@ def graph(path,title,description,node=None,crumbs=None):
             if key in node:
                 page[key]=node.pop(key)
         node.setdefault("@id",SITE+path+"#entity")
-        if node.get("@type")=="WebPage":page.update({k:v for k,v in node.items() if k not in ("@id","@type")})
+        if node.get("@type")=="FAQPage":
+            page.update({k:v for k,v in node.items() if k!="@id"})
+        elif node.get("@type")=="WebPage":page.update({k:v for k,v in node.items() if k not in ("@id","@type")})
         else:
             page["mainEntity"]={"@id":node["@id"]};nodes.append(node)
     if crumbs:

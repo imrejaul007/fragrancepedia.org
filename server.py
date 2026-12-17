@@ -158,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
         if studies_get(self,p,a):return
         from profile_claims import get as claim_get
         if claim_get(self,p,a):return
+        from learning import faq
+        if faq(self,p,a):return
         from knowledge import get as knowledge_get
         if knowledge_get(self,p,a):return
         from materials import get as materials_get
@@ -184,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
         if p=="/robots.txt":
             from discovery import robots
             return self.reply(200,robots(),"text/plain")
-        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/guides\n- "+SITE+"/sourcing\n- "+SITE+"/reading-trade-data\n- "+SITE+"/materials\n- "+SITE+"/materials/check\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
+        if p=="/llms.txt":return self.reply(200,"# Fragrancepedia\n> Source-linked fragrance oil knowledge initiative. Not a certification or ranking authority without independent evidence.\n- "+SITE+"/faq\n- "+SITE+"/research\n- "+SITE+"/guides\n- "+SITE+"/sourcing\n- "+SITE+"/reading-trade-data\n- "+SITE+"/materials\n- "+SITE+"/materials/check\n- "+SITE+"/developers\n- "+SITE+"/editorial\n- "+SITE+"/transparency\n- "+SITE+"/sitemap.xml\n","text/plain")
         if p=="/sitemap.xml":
             with db() as c: chunks=c.execute("SELECT DISTINCT (id-1)/10000 AS chunk FROM records WHERE status='published' ORDER BY chunk").fetchall()
             paths=["/sitemap-core.xml"]+["/sitemap-records-"+str(x["chunk"])+".xml" for x in chunks]
@@ -217,13 +219,13 @@ class Handler(BaseHTTPRequestHandler):
                     from country_sourcing import sitemap_paths as sourcing_paths
                     paths += sourcing_paths()
                     from glossary_data import TERMS
-                    paths += ["/glossary","/answers"]+["/glossary/"+k for k in TERMS]
+                    paths += ["/faq","/research","/glossary","/answers"]+["/glossary/"+k for k in TERMS]
                     from reference_library import GUIDE_DATA
                     paths += ["/guides"]+["/guides/"+k for k in GUIDE_DATA]
                     from materials import DATA
                     paths += ["/materials","/materials/check"] + ["/materials/" + slug for slug in DATA]
                     from professional_tools import TOOLS
-                    paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+ui.section_path(x["kind"]) for x in kinds if x["kind"]!="countries"]+["/country-directory/"+x["country_code"].lower() for x in countries]
+                    paths += ["/calculators/"+k for k in TOOLS]+["/"+k for k in POLICIES]+["/"+ui.section_path(x["kind"]) for x in kinds if x["kind"] not in ("countries","research")]+["/country-directory/"+x["country_code"].lower() for x in countries]
                 else:
                     n=int(p.split("-")[-1].split(".")[0])
                     rs=c.execute("SELECT kind,slug,updated_at FROM records WHERE status='published' AND id BETWEEN %s AND %s ORDER BY id",(n*10000+1,(n+1)*10000)).fetchall()
@@ -242,7 +244,7 @@ class Handler(BaseHTTPRequestHandler):
                 logging.exception("Homepage directory unavailable")
                 kinds = []
             return self.reply(200,homepage(kinds))
-        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>Use <a href="/api/v2/materials?page=1">paged compound results</a> for 24 identities per request. Follow has_more until false. The <a href="/api/v1/materials">full export</a> includes notes and sources.</p><p>Explore <a href="/api/v1/sourcing?country=ng">sourcing guidance for Nigeria</a>. These are buyer research notes. For calculations, supply every parameter exactly once. See the <a href="/api/v1/calculate/finished-load?finished_g=1234&amp;percent=7">finished mass example</a> and OpenAPI input names.</p><p><a href="/trade-statistics">Trade statistics</a> and <a href="/api/v1/trade-statistics?reporter=ARE&amp;year=2024&amp;flow=M&amp;classification=H6">sample JSON query</a> cover reviewed HS 330290 observations only. Filter by reporter (ISO alpha-3), year, flow (M imports or X exports) and classification (H0 to H6). Start at page 1 and check has_more. Each page holds up to 24 observations. Empty results do not imply zero trade.</p><p><a href="/trade-statistics/compare">Compare consecutive years</a> with <a href="/api/v1/trade-statistics/compare?reporter=ARE&amp;year=2025&amp;flow=M&amp;classification=H6">the comparison API</a> or MCP compare_trade_years. Supply reporter, later year, flow and classification. Check status before using the percentage. Only matched pairs with a nonzero base have one.</p><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number, formula or full Standard InChIKey. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source. <a href="/materials/check">Check a name and CAS number</a> with <a href="/api/v1/materials/check?name=Vanillin&amp;cas=121-33-5">the identity API</a> or MCP check_compound_identity. Pass name and cas as strings. Only match indicates both point to one listed record.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
+        if p=="/developers":return self.reply(200,shell("Open data and API","Public source-attributed records.","/developers",'<h1>Open data & API</h1><p>Use <a href="/api/v2/materials?page=1">paged compound results</a> for 24 identities per request. Browse <a href="/api/v1/faq">FAQ entries with references</a> or filter with <a href="/api/v1/faq?q=IFRA">a question keyword</a>. Follow has_more until false. The <a href="/api/v1/materials">full export</a> includes notes and sources.</p><p>Explore <a href="/api/v1/sourcing?country=ng">sourcing guidance for Nigeria</a>. These are buyer research notes. For calculations, supply every parameter exactly once. See the <a href="/api/v1/calculate/finished-load?finished_g=1234&amp;percent=7">finished mass example</a> and OpenAPI input names.</p><p><a href="/trade-statistics">Trade statistics</a> and <a href="/api/v1/trade-statistics?reporter=ARE&amp;year=2024&amp;flow=M&amp;classification=H6">sample JSON query</a> cover reviewed HS 330290 observations only. Filter by reporter (ISO alpha-3), year, flow (M imports or X exports) and classification (H0 to H6). Start at page 1 and check has_more. Each page holds up to 24 observations. Empty results do not imply zero trade.</p><p><a href="/trade-statistics/compare">Compare consecutive years</a> with <a href="/api/v1/trade-statistics/compare?reporter=ARE&amp;year=2025&amp;flow=M&amp;classification=H6">the comparison API</a> or MCP compare_trade_years. Supply reporter, later year, flow and classification. Check status before using the percentage. Only matched pairs with a nonzero base have one.</p><p>Search <a href="/api/v1/materials?q=121-33-5">/api/v1/materials?q=121-33-5</a> by name, CAS number, formula or full Standard InChIKey. Retrieve one entry at <a href="/api/v1/materials/vanillin">/api/v1/materials/vanillin</a>. Each entry links to its NIST identity source. <a href="/materials/check">Check a name and CAS number</a> with <a href="/api/v1/materials/check?name=Vanillin&amp;cas=121-33-5">the identity API</a> or MCP check_compound_identity. Pass name and cas as strings. Only match indicates both point to one listed record.</p><p>GET <a href="/api/v1/records">/api/v1/records</a> supports kind, q, country (ISO alpha-2), and page. Up to 24 records per page. Public reviewed records only; underlying source licenses apply.</p><p>Machine access does not constitute certification. See <a href="/openapi.json">OpenAPI</a>, <a href="/api/v1/export">public JSON export</a> and <a href="/mcp-info">experimental MCP interface</a>.</p>'))
         if p in ["/"+k for k in POLICIES]:
             from publication import policy_details
             from platform_ext import enabled
@@ -260,6 +262,13 @@ class Handler(BaseHTTPRequestHandler):
             canonical,noindex=pagination(p,page,q,country,bool(rs))
             if page>1 and not rs:return self.reply(404,shell("Page not found","No more records",p,"<h1>No more records</h1>",True))
             guide_results=""
+            if kind=="research" and page==1 and not q and not country:
+                from learning import research
+                noindex=False
+                guide_results=research()
+                form=""
+                if rs:
+                    guide_results+='<h2>Published research records</h2>'
             if kind in ("suppliers","manufacturers"):
                 form += '<aside>Country codes identify a documented business presence. Confirm the invoicing entity, manufacturing site and dispatch address separately. Catalogue claims come from the businesses. <a href="/guides/supplier-verification">Check a supplier</a> · <a href="/sourcing">Country guides</a> · <a href="/transparency">Disclosures</a></aside>'
             elif kind == "buyers":

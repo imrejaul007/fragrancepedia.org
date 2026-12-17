@@ -38,6 +38,27 @@ def answer(q):
     exact = EXACT_NAMES.get(label(subject)) or EXACT_CAS.get(subject)
     hits = [exact] if exact else search(q)[:4]
     candidates=[]
+    if not exact:
+        from country_sourcing import COUNTRIES, matching_country
+        from learning import QUESTIONS
+        code=matching_country(q)
+        words=tokens(q)
+        if code:
+            market=COUNTRIES[code]
+            phrase=" ".join(q.casefold().split())
+            if (phrase in {v.casefold() for v in market["queries"]} or
+                    (words & {"supplier","manufacturers","wholesale","sourcing","buy","import","distributor","manufacturer"}
+                     and words & {"perfume","fragrance","oil","supplier","attar"})):
+                candidates.append((9,dict(title="Sourcing in "+market["country"],
+                    excerpt=market["advice"],url=SITE+"/sourcing/"+code,type="sourcing",
+                    sources=[[market["source_title"],market["source"]]],
+                    qualification="Editorial buying guidance. Check availability directly with the seller.")))
+        for group in QUESTIONS.values():
+            for slug, question in group.items():
+                if words and words==tokens(question):
+                    guide=GUIDE_DATA[slug]
+                    candidates.append((9,dict(title=question,excerpt=guide["answer"],url=SITE+"/guides/"+slug,
+                        sources=guide["sources"],type="guide",qualification="Editorial guidance for the stated application.")))
     for r in ([] if exact else glossary_rows()):
         s=score(q,r["title"],r["aliases"],r["definition"])
         if s:candidates.append((s,dict(title=r["title"],excerpt=r["definition"],qualification=r["qualification"],url=r["url"],sources=r["sources"],type="glossary")))
@@ -48,19 +69,45 @@ def answer(q):
     for i,r in enumerate(hits):
         candidates.append((10 if exact else 6-i/10,dict(title=r["name"],excerpt=f'{r["name"]}: CAS {r["cas"]}, molecular formula {r["formula"]}.',url=r["url"],sources=[[r["source"],r["source_url"]]],type="compound",qualification="Identity reference only; does not authenticate a supplier batch.")))
     candidates.sort(key=lambda x:(-x[0],x[1]["title"]))
-    results=[r for s,r in candidates[:5]]
+    results=[]
+    seen=set()
+    for _,item in candidates:
+        if item["url"] not in seen:
+            seen.add(item["url"])
+            results.append(item)
+        if len(results)==5:
+            break
     return {"query":q,"status":"references_found" if results else "insufficient_reference_coverage","references":results,"method":"Lexical retrieval of existing curated excerpts; no generated factual claims or personalized safety decisions.","limitations":"Related references may not answer the complete question. No supplier endorsement, universal usage limit or live stock information."}
 def get(h,p,a):
     if p not in ("/glossary","/answers","/api/v1/glossary","/api/v1/answers") and not p.startswith(("/glossary/","/api/v1/glossary/")):return False
-    q=a.get("q",[""])[0][:300]
+    q=a.get("q",[""])[0].strip()
+    if "glossary" in p:q=q[:300]
     api=p.startswith("/api/")
     if p in ("/answers","/api/v1/answers"):
+        if len(q)>300 and not api:
+            h.reply(400,shell("Question too long","Shorten the question.",p,'<h1>Use up to 300 characters</h1><a href="/answers">Try again</a>',True))
+            return True
         try:r=answer(q) if q else {"status":"enter_question","references":[]}
         except ValueError as ex:h.reply(400,json_safe({"error":str(ex)}),"application/json");return True
+        if q and any(item["type"]=="sourcing" for item in r["references"]):
+            from country_sourcing import matching_country
+            from server import listing
+            words=tokens(q)
+            role=words & {"supplier","manufacturer","manufacturers","buyer","buyers","importer","importers"}
+            if role in ({"supplier"},{"manufacturer"},{"manufacturers"}):
+                kind="suppliers" if "supplier" in role else "manufacturers"
+                code=matching_country(q).upper()
+                for row in reversed(listing(kind,"",code,1)[:3]):
+                    r["references"].insert(1,dict(title=row["title"],excerpt=row["summary"],
+                        type="business",url=SITE+"/"+kind+"/"+row["slug"],
+                        qualification="Related by business location only. Confirm the product and dispatch address.",
+                        sources=[[row["source_title"],row["source_url"]]]))
+                r["references"]=r["references"][:5]
         if q:
             h.retrieval = "references" if r["references"] else "empty"
         if api:h.reply(200,json_safe(r),"application/json");return True
         body='<h1>Find answers in Fragrancepedia</h1><p>Search existing referenced definitions, guides and chemical identities. This is not a generative chatbot or a product safety assessor.</p><form method="get"><label>Question<input name="q" maxlength="300" value="'+e(q)+'" required></label><button>Find references</button></form>'
+        body+='<p><a href="/faq">Browse frequently asked questions</a> · <a href="/research">Research center</a> · <a href="/sourcing">Country sourcing guides</a></p>'
         if q:
             body+='<h2>Reference results</h2>'+(''.join('<article class="tile"><h3><a href="'+e(x["url"])+'">'+e(x["title"])+'</a></h3><p>'+e(x["excerpt"])+'</p><p>'+e(x["qualification"])+'</p><p>'+ ' · '.join('<a href="'+e(u)+'">'+e(t)+'</a>' for t,u in x["sources"])+'</p></article>' for x in r["references"]) or '<aside>No sufficiently relevant reference found. Do not infer an answer from missing evidence.</aside>')
         h.reply(200,shell("Fragrance questions and source references","Search editorial reference excerpts","/answers",body,bool(q),crumbs=[("Home","/"),("Answers","/answers")]));return True

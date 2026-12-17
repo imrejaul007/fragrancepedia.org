@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command Hostinger rollout for the reviewed 18-profile release.
+# Application-only rollout. Check published profiles without making editorial writes.
 # Refuse to write outside this site's dedicated production installation.
 set -Eeuo pipefail
 umask 077
@@ -41,20 +41,15 @@ python3 - <<'PY'
 from scripts.check_public_release import fetch
 origin = 'https://fragrancepedia.org'
 for path, marker in [('/sources', 'Seven references cross-checked'), ('/lang/ar', 'dir="rtl"'),
-                     ('/lang/ur','dir="rtl"'), ('/lang/ja','lang="ja"'), ('/buyer-listing','/corrections')]:
+                     ('/lang/ur','dir="rtl"'), ('/lang/ja','lang="ja"'), ('/buyer-listing','/corrections'), ('/research','Are two quotations comparable?'),
+                     ('/faq','FAQPage'), ('/api/v1/faq','supplier-verification'),
+                     ('/api/v1/answers?q=fragrance+oil+suppliers+in+Canada','/sourcing/ca')]:
     if marker not in fetch(origin, path):
         raise SystemExit("Missing release content at " + path)
 print("SOURCES_AND_LOCALES_OK")
 PY
-phase=directory_preview
-preview=$(bash scripts/publish-directory.sh --preview)
-printf '%s\n' "$preview"
-python3 -c 'import json,sys; r=json.loads(sys.stdin.read().strip().splitlines()[-1]); sys.exit(int(r["held"]!=0 or r["eligible"]+r["unchanged"]!=18 or r["published"]!=0))' <<< "$preview"
-phase=directory_publication
-test "$(git rev-parse HEAD)" = "$revision"
-bash scripts/publish-directory.sh --publish
 phase=verification
-bash scripts/publish-directory.sh --preview
+python3 scripts/check_public_release.py --origin https://fragrancepedia.org --check-directory
 test "$("${dc[@]}" ps -q db)" = "$db"
 test "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$("${dc[@]}" ps -q app)")" = "$revision"
 "${dc[@]}" exec -T db psql -U fragrancepedia -d fragrancepedia -v ON_ERROR_STOP=1 -Atc "SELECT 'records',status,count(*) FROM records GROUP BY status UNION ALL SELECT 'translations',status,count(*) FROM translations GROUP BY status;"

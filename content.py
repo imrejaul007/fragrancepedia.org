@@ -7,7 +7,7 @@ SECTIONS = {
  "ingredients":("Ingredients","Natural materials and aroma compounds"),
  "chemicals":("Chemical reference","Chemical identities and source data"),
  "applications":("Applications","Perfumery, candles, soaps and more"),
- "research":("Research institute","Published studies, methods and limitations"),
+ "research":("Fragrance oil research center","Worked examples, research methods and evidence for sourcing, sample testing and trade analysis."),
  "documentation":("Documentation","SDS, IFRA conformity, COA and TDS"),
  "regulations":("Regulations","Jurisdiction-specific guidance"),
  "testing":("Testing","Quality and application performance methods"),

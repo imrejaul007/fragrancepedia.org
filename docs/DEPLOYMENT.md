@@ -63,12 +63,6 @@ any record is held. The subsequent public URL checks occur after commit.
 A failed public check requires investigation and does not undo a committed publication.
 Use the editorial withdrawal process for any disputed entry.
 
-## Combined Hostinger release
+## Hostinger application updates
 
-For the reviewed directory release only, use `bash ship` on srv2260086 after fast-forwarding
-the existing checkout to the tested main revision. This combines the promotion,
-source and language checks, directory preview, publication and public verification
-above. It never publishes translations or regulatory drafts. A held or changed
-profile stops publication. Check the reported phase and private release log on
-failure. Keep the backup and previous image until acceptance. Do not run both
-the combined release and the separate procedure for the same revision.
+Run `bash ship` from the production checkout after fast-forwarding main to the tested revision. The script checks the backup archive index, promotes the application, verifies the public research and language pages, then checks the existing directory. It performs no editorial publication. A failed check after promotion requires investigation. Run the separate publication workflow only for an approved directory change.

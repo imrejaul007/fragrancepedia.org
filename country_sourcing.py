@@ -16,10 +16,12 @@ def matching_country(query):
                "brasil":"br","italia":"it","españa":"es","polska":"pl","日本":"jp","nederland":"nl",
                "deutschland":"de","méxico":"mx","türkiye":"tr"}
     names = {r["country"].casefold(): k for k, r in COUNTRIES.items()}
-    for name, code in {**names, **aliases}.items():
-        if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", q):
-            return code
-    return next((k for k, r in COUNTRIES.items() if q in [s.casefold() for s in r["queries"]]), None)
+    exact = [k for k,r in COUNTRIES.items() if q in [s.casefold() for s in r["queries"]]]
+    if len(exact)==1:
+        return exact[0]
+    matches={code for name,code in {**names,**aliases}.items()
+             if re.search(r"(?<!\w)"+re.escape(name)+r"(?!\w)",q)}
+    return next(iter(matches)) if len(matches)==1 else None
 
 
 def directory_suggestion(query, code, lookup, render):

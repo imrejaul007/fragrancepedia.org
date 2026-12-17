@@ -48,7 +48,7 @@ def header(path):
 
 def footer():
     groups = {
-        'Library': [('guides','Reference guides'), ('materials','Aroma compounds'),
+        'Library': [('faq','Frequently asked questions'), ('research','Research center'), ('guides','Reference guides'), ('materials','Aroma compounds'),
                     ('calculators','Calculators'), ('tools','Tools'), ('languages','Language availability'),
                     ('sources','Sources'), ('glossary','Glossary'), ('answers','Referenced answers')],
         'Industry': [('country-directory','Countries'), ('sourcing','Country sourcing guides'),
