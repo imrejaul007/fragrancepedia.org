@@ -85,6 +85,8 @@ def release(conn, apply=False):
                      "External reference only. Original commentary.", ref["claim"]))
             transition(slug, ACTOR, "publish", connection=conn)
             result["published"].append(slug)
+    if apply and result["held"]:
+        raise ValueError("Release cancelled. Held profiles: " + ", ".join(result["held"]))
     return result
 
 

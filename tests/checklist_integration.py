@@ -51,6 +51,14 @@ with db() as conn:
     before = next(entries())[0]
     conn.execute("UPDATE records SET summary='CI manual edit' WHERE slug=%s", (before["slug"],))
     assert release(conn)["held"] == [before["slug"]]
+    try:
+        with conn.transaction():
+            release(conn, True)
+    except ValueError as error:
+        assert "Release cancelled" in str(error)
+    else:
+        raise AssertionError("A partial publication was allowed")
+    assert len(release(conn)["eligible"]) == 17
     conn.execute("UPDATE records SET summary=%s WHERE slug=%s", (before["summary"],before["slug"]))
     assert len(release(conn, True)["published"]) == 18
     assert len(release(conn, True)["unchanged"]) == 18

@@ -1,4 +1,7 @@
-# Hostinger VPS deployment (not executed)
+# Hostinger VPS deployment
+
+## Initial installation on a new server
+
 Use authorized SSH and inspect existing Docker services, port bindings, proxy vhosts, disk and RAM. Do not overwrite existing projects.
 Clone into /opt/fragrancepedia. Copy .env.example to .env, chmod 600 .env, replace both passwords with distinct output from openssl rand -hex 32. Leave FP_ADMIN_ENABLED and FP_SUBMISSIONS_ENABLED disabled until access controls and privacy processes exist.
 ```
@@ -46,3 +49,16 @@ job checks the complete public release and reports public first-page counts only
 Review failed runs under Actions and check regional reachability and proxy logs on
 the host. An empty records array is a functioning endpoint with no returned records.
 A timeout does not establish a database failure.
+
+## Publishing the 17 December business directory
+
+From the existing production checkout, fast-forward to the tested revision. Run
+`bash scripts/release-app.sh --promote` and verify the reported revision. Run
+`bash scripts/publish-directory.sh --preview` and confirm 18 eligible or already
+published entries and zero held entries. Review the source register and affiliation
+information before release. Run `bash scripts/publish-directory.sh --publish`
+for the approved release. This uses the deployed image, saves a database dump,
+checks the archive index and rolls back the entire publication transaction if
+any record is held. The subsequent public URL checks occur after commit.
+A failed public check requires investigation and does not undo a committed publication.
+Use the editorial withdrawal process for any disputed entry.
