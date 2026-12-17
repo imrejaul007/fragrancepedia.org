@@ -40,3 +40,19 @@ with db() as conn:
     assert conn.execute("""SELECT count(*) AS n FROM translations t JOIN records r ON t.record_id=r.id
         WHERE r.slug=%s AND t.status='draft' AND t.translator='CI translator'""", (slug,)).fetchone()["n"] == 17
 print("Supplier intake and 17 non-overwriting translation drafts passed")
+
+from scripts.business_release import release, entries
+with db() as conn:
+    preview = release(conn)
+    assert len(preview["eligible"]) == 18 and not preview["held"] and not preview["published"]
+    before = next(entries())[0]
+    conn.execute("UPDATE records SET summary='CI manual edit' WHERE slug=%s", (before["slug"],))
+    assert release(conn)["held"] == [before["slug"]]
+    conn.execute("UPDATE records SET summary=%s WHERE slug=%s", (before["summary"],before["slug"]))
+    assert len(release(conn, True)["published"]) == 18
+    assert len(release(conn, True)["unchanged"]) == 18
+    assert conn.execute("""SELECT count(DISTINCT r.id) AS n FROM record_sources s
+        JOIN records r ON r.id=s.record_id WHERE r.status='published'
+        AND r.kind IN ('suppliers','manufacturers')""").fetchone()["n"] >= 18
+    assert not conn.execute("SELECT 1 FROM records WHERE kind='buyers' AND status='published'").fetchone()
+print("Business release passed with manual edits protected and all sources attached")

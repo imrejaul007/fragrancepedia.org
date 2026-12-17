@@ -1,0 +1,354 @@
+[
+  {
+    "slug": "voyageur-soap-and-candle-supply",
+    "country_code": "CA",
+    "applications": "candles, soap, cosmetics",
+    "summary": "Voyageur Soap & Candle sells fragrance oils for home and personal care projects through a Canadian catalogue.",
+    "body": "The retail store is in Surrey, British Columbia. A soap maker comparing a candle listing with a cosmetic listing should match the item code and ask which soap process the supplier used. A shared fragrance name can cover different formulations.",
+    "refs": [
+      {
+        "url": "https://www.voyageursoapandcandle.com/pages/retail-store",
+        "title": "Voyageur retail store",
+        "claim": "The retailer identifies its Surrey store in British Columbia."
+      },
+      {
+        "url": "https://safer.fmcsa.dot.gov/query.asp?query_param=USDOT&query_string=2934322&query_type=queryCarrierSnapshot&searchtype=ANY",
+        "title": "FMCSA business identity",
+        "claim": "The public carrier listing records the company name. This entry provides no product evaluation."
+      }
+    ],
+    "legal_name": "Voyageur Soap & Candle Company Ltd",
+    "original_sha256": "3414037e07c93ee05b2bb7b2a54d6a3aa27082a761d138f50f51e5275d5780e7"
+  },
+  {
+    "slug": "candle-deli-supply",
+    "country_code": "ZA",
+    "applications": "candles, soap",
+    "summary": "Candle Deli lists fragrance oils and candle supplies at a Cape Town warehouse with collection and shipping options.",
+    "body": "The trading name and Montague Gardens collection point are documented. The legal contracting entity remains unconfirmed. Ask for the invoicing name and confirm that an order is ready before arranging pickup. For a wax trial, request the exact oil code and the wax used in the supplier’s tests.",
+    "refs": [
+      {
+        "url": "https://candledeli.co.za/contact-candle-deli/about-us",
+        "title": "Candle Deli company description",
+        "claim": "The store describes its Cape Town warehouse and delivery within South Africa."
+      }
+    ],
+    "original_sha256": "7ab459384041293a3ea9214c88a2a3d9540d91e1641beba7eb2d66b3d331d778"
+  },
+  {
+    "slug": "candle-supply-nz-supply",
+    "country_code": "AU",
+    "applications": "candles",
+    "summary": "Candle Supply NZ serves a New Zealand audience. Its warehouse page identifies a collection point in Wetherill Park, Australia.",
+    "body": "The New Zealand website links to Australian commercial terms. Ask which depot holds the chosen pack size, who will be named on the invoice and what currency the quote uses. Confirm the freight and import arrangements for the destination postcode before comparing offers.",
+    "refs": [
+      {
+        "url": "https://www.candlesupply.co.nz/pages/our-showroom-warehouse",
+        "title": "Candle Supply warehouse",
+        "claim": "The showroom and pickup address is in New South Wales, Australia."
+      },
+      {
+        "url": "https://www.candlesupply.co.nz/pages/terms-of-service",
+        "title": "Candle Supply terms",
+        "claim": "The site identifies Candle Supply Pty Ltd in its terms."
+      }
+    ],
+    "legal_name": "Candle Supply Pty Ltd",
+    "original_sha256": "3cf67aa0610a38cce8eee2f5cf0adf2ffbefdc78fb313991522b8b8ca264169b"
+  },
+  {
+    "slug": "cerasoia-it-supply",
+    "country_code": "RO",
+    "applications": "candles",
+    "summary": "CeraSoia.it presents candle fragrances in Italian and identifies a business in Bucharest, Romania.",
+    "body": "The store’s privacy and returns pages identify ERFELLO & CO S.R.L. The language of a catalogue cannot establish the factory or shipping location. Ask for the dispatch country, exact fragrance code and wax type for any reported test before placing a production order.",
+    "refs": [
+      {
+        "url": "https://www.cerasoia.it/content/14-privacy-e-cookie",
+        "title": "CeraSoia privacy notice",
+        "claim": "The controller is identified in Bucharest, Romania."
+      },
+      {
+        "url": "https://www.cerasoia.it/content/13-resi-e-recesso",
+        "title": "CeraSoia returns information",
+        "claim": "The withdrawal instructions name ERFELLO & CO S.R.L. as the recipient."
+      }
+    ],
+    "original_sha256": "e569b2915342fdc09948efb56081a493ce12d9ac2efbf077b955612cbe8488b2"
+  },
+  {
+    "slug": "gran-velada-supply",
+    "country_code": "ES",
+    "applications": "cosmetics, soap, perfumery",
+    "summary": "Gran Velada’s Spanish catalogue includes aromatic essences for soap making, cosmetics and perfumery.",
+    "body": "The store lists a base in Zaragoza province. A buyer should check whether the selected reference is a mixture or a single botanical material and request the corresponding technical sheet. The word natural in a collection title cannot establish the composition of one bottle.",
+    "refs": [
+      {
+        "url": "https://granvelada.com/es/contacto",
+        "title": "Gran Velada contact page",
+        "claim": "The business lists its base in Zaragoza, Spain."
+      },
+      {
+        "url": "https://www.datoscif.es/empresa/gran-velada-sl",
+        "title": "Gran Velada company record",
+        "claim": "The business directory identifies Gran Velada SL in Zaragoza."
+      }
+    ],
+    "legal_name": "Gran Velada SL",
+    "original_sha256": "e50eab6a0c6309e35da4ae404abbecb5840ca3c57056e14b7c78a421beda876c"
+  },
+  {
+    "slug": "top-wosk-supply",
+    "country_code": "PL",
+    "applications": "candles, soap, diffusers",
+    "summary": "Top Wosk lists fragrance oils for several applications, including candles, soap and reed diffusers.",
+    "body": "The chocolate and cocoa product page separates applications and provides documentation links. A reed diffuser buyer should ask which base and reeds were tested. Check the revision of the document supplied with the order against the exact product selected.",
+    "refs": [
+      {
+        "url": "https://topwosk.pl/pages/contact",
+        "title": "Top Wosk company details",
+        "claim": "The shop identifies its partnership and Warsaw business address."
+      }
+    ],
+    "legal_name": "Top Wosk Paciorek i Wąż Spółka Jawna",
+    "original_sha256": "878f67a5ac9018fab86c44a7d48ca2474923aed87194ef2926299092633da6cd"
+  },
+  {
+    "slug": "artificium-supply",
+    "country_code": "PT",
+    "applications": "candles, wax melts",
+    "summary": "Artificium offers candle and wax melt fragrances through its Portuguese craft materials store.",
+    "body": "Artificium identifies Narrativa Celestial as the operator in Castelo Branco. Its catalogue distinguishes fragrance listings from essential oils. When requesting a sample, send the item link and wax type so that the seller can identify the exact product and supporting sheet.",
+    "refs": [
+      {
+        "url": "https://artificium.pt/pt/content/4-sobre-nos",
+        "title": "Artificium company profile",
+        "claim": "The store names its operating company and Portuguese office."
+      },
+      {
+        "url": "https://artificium.pt/pt/106-aroma-velas",
+        "title": "Artificium candle materials",
+        "claim": "The collection uses Portuguese terminology for candle aromas and wax melts."
+      }
+    ],
+    "legal_name": "Narrativa Celestial, Lda",
+    "catalogue": {
+      "url": "https://artificium.pt/pt/152-fragrancias-aroma-fazer-vela",
+      "title": "Artificium candle fragrance collection"
+    },
+    "original_sha256": "fbaed3cc6407dc12928472ea063b2f54ac9a77ee492bbe581591d5b138a8c52f"
+  },
+  {
+    "slug": "vaporo-supply",
+    "country_code": "BR",
+    "applications": "candles",
+    "summary": "Vaporo offers fragrances for moulded candles and container candles through a Brazilian retail site.",
+    "body": "Vaporo’s terms identify the business in Cajamar, São Paulo. Ask for the wax blend and candle format behind each performance observation. For freight comparisons, keep the destination postal code constant and compare net mass after excluding the packaging.",
+    "refs": [
+      {
+        "url": "https://www.vaporo.com.br/termos-de-uso",
+        "title": "Vaporo terms of sale",
+        "claim": "The terms identify the operator, business registration and location in Brazil."
+      }
+    ],
+    "original_sha256": "a99d766eddb6c8476720c4dfe9d4ae8ce82c343880141fa7efff0892afc79bd5"
+  },
+  {
+    "slug": "kameyama-supply",
+    "country_code": "JP",
+    "applications": "candles",
+    "summary": "Kameyama’s Japanese shop offers fragrance oils specifically for handmade candles.",
+    "body": "The shop identifies its seller and distinguishes its head office, factory and logistics locations. Its candle catalogue includes small bottles and labels individual products with origin information. Confirm the item code and country statement for each size before assuming two bottles are the same.",
+    "refs": [
+      {
+        "url": "https://kameyama-candle.jp/ec/Information/ec_info.htm",
+        "title": "Kameyama online store disclosure",
+        "claim": "The seller identifies its Osaka head office and separate logistics and factory addresses."
+      }
+    ],
+    "legal_name": "カメヤマ株式会社",
+    "original_sha256": "8cddcd505d1a752909dfc22eb2fdbe67cf0d9b5a7b45f6b5413fddb6c31f7a19"
+  },
+  {
+    "slug": "kaarsenfakkels-nl-supply",
+    "country_code": "NL",
+    "applications": "candles, wax melts",
+    "summary": "KaarsenFakkels.nl lists fragrance oils for candles and scented wax products in a Dutch-language shop.",
+    "body": "The site publishes a Dutch Chamber of Commerce number, 17260673, under its trading name. Ask which wax and heating method were used for a demonstration. Compare a burning candle with a melt only if you have separate test notes for each format.",
+    "refs": [
+      {
+        "url": "https://www.kaarsenfakkels.nl/algemene-voorwaarden",
+        "title": "KaarsenFakkels trading terms",
+        "claim": "The terms give the trading name and Dutch registration number."
+      },
+      {
+        "url": "https://www.kaarsenfakkels.nl/over-ons",
+        "title": "KaarsenFakkels business description",
+        "claim": "The retailer describes sales to private and business customers."
+      }
+    ],
+    "original_sha256": "e8902b84747e7264e47a123511b50d36631e2a69cef531b48373e5c232550283"
+  },
+  {
+    "slug": "sun-esans-supply",
+    "country_code": "TR",
+    "applications": "candles",
+    "summary": "Sun Esans lists candle fragrances in Türkiye with separate purchasing options for different volumes.",
+    "body": "The sales agreement uses the name Sunesans and lists an Istanbul address. The contact page and agreement give different locations within the city. Confirm the legal invoice name, current dispatch point and net fill weight in writing before arranging collection.",
+    "refs": [
+      {
+        "url": "https://sunesans.com.tr/satis-sozlesmesi",
+        "title": "Sunesans distance sale agreement",
+        "claim": "The seller section lists the trading name and an Istanbul address."
+      },
+      {
+        "url": "https://sunesans.com.tr/contactus",
+        "title": "Sun Esans contact page",
+        "claim": "The contact location differs from the address in the sales agreement."
+      }
+    ],
+    "original_sha256": "d2b6a3a88192e31eb6e895420f3045eafda18ab7b23d02240b082432a7821e55"
+  },
+  {
+    "slug": "craftovator-supply",
+    "country_code": "GB",
+    "applications": "candles, home fragrance",
+    "summary": "Craftovator Studio invites enquiries for fragrance oil volumes beyond its standard online packs.",
+    "body": "The site names Imperial Supply Ltd as its operator. Confirm the company number on a written quotation against the current UK register. Request the fragrance code, promised dispatch date and terms for any substitute before paying for a large order. A catalogue page alone cannot confirm stock or fulfilment.",
+    "refs": [
+      {
+        "url": "https://www.craftovator.co.uk/policies/terms-of-service",
+        "title": "Craftovator trading terms",
+        "claim": "The terms name Imperial Supply Ltd as site operator."
+      },
+      {
+        "url": "https://find-and-update.company-information.service.gov.uk/company/15592225",
+        "title": "UK Companies House name search result",
+        "claim": "A company of this name is listed in the UK register. Match the number on the quote before relying on this entry."
+      }
+    ],
+    "original_sha256": "150546ffcbd160f215b403e877cd83b30c0367b10f5c9d2ebe70788d3bef4968"
+  },
+  {
+    "slug": "candlescience-supply",
+    "country_code": "US",
+    "applications": "candles",
+    "summary": "CandleScience offers candle fragrance oils and identifies a showroom at its Durham, North Carolina headquarters.",
+    "body": "The seller’s terms name Candle Science, LLC. Compare the oil code and revision of a sample with the product offered in a larger pack. The supplier maintains fragrance revision information, so record the version used in a wax test before reordering.",
+    "refs": [
+      {
+        "url": "https://www.candlescience.com/terms-of-sale/",
+        "title": "CandleScience sale terms",
+        "claim": "The terms identify the selling entity."
+      },
+      {
+        "url": "https://www.candlescience.com/showroom-durham-nc/",
+        "title": "CandleScience showroom",
+        "claim": "The company describes its headquarters in Durham, North Carolina."
+      },
+      {
+        "url": "https://www.candlescience.com/fragrance-oil-revisions/",
+        "title": "Fragrance revisions",
+        "claim": "The supplier explains its process for fragrance changes."
+      }
+    ],
+    "legal_name": "Candle Science, LLC",
+    "catalogue": {
+      "url": "https://www.candlescience.com/fragrance-oil/",
+      "title": "CandleScience fragrance oil catalogue"
+    },
+    "original_sha256": "1084aa9ff540a6b5cb9821efa74f9ad2260d88a90097ae0760067f0314f80fee"
+  },
+  {
+    "slug": "givaudan-fragrance-beauty",
+    "country_code": "CH",
+    "applications": "fine fragrance, consumer products, fragrance ingredients",
+    "summary": "Givaudan’s Fragrance & Beauty business spans finished scent compositions and individual fragrance ingredients.",
+    "body": "The group identifies its corporate headquarters in Vernier, Switzerland. A request for a single aroma ingredient belongs with a different team from a brief for a finished scent. Include the intended product, market, expected annual demand and the document set required for evaluation.",
+    "refs": [
+      {
+        "url": "https://www.givaudan.com/investors/corporate-governance/group-structure",
+        "title": "Givaudan group structure",
+        "claim": "Givaudan SA is the parent company. The group lists fragrance activities and a Swiss corporate address."
+      },
+      {
+        "url": "https://www.givaudan.com/our-company",
+        "title": "Corporate headquarters",
+        "claim": "The group identifies its corporate headquarters in Vernier."
+      }
+    ],
+    "original_sha256": "08842d33b1ffab5a09b9393d5c5f8d896aa3b0bdd5203cfcbb34966ff363c0f0"
+  },
+  {
+    "slug": "dsm-firmenich-perfumery",
+    "country_code": "CH",
+    "applications": "fine fragrance, consumer products, fragrance ingredients",
+    "summary": "dsm-firmenich describes fragrance creation, beauty applications and ingredients through its Perfumery & Beauty business.",
+    "body": "The parent company has a registered office in Switzerland and dual headquarters in Kaiseraugst and Maastricht. For a production brief, identify the destination market and application and request the exact contracting subsidiary and supplying facility. Group headquarters alone cannot identify an individual lot.",
+    "refs": [
+      {
+        "url": "https://investors.dsm-firmenich.com/en/investors/shares-adrs/shareholder-structure.html",
+        "title": "Corporate structure",
+        "claim": "The investor page identifies DSM-Firmenich AG and its registered office and dual headquarters."
+      }
+    ],
+    "original_sha256": "0bc21f2393ae66d2c998896688ee91f6f6f7ca02170abbe9f68b570ca19fed6e"
+  },
+  {
+    "slug": "iff-scent",
+    "country_code": "US",
+    "applications": "fine fragrance, fabric care, home care, beauty care",
+    "summary": "IFF’s Scent division develops fragrance compounds and ingredients for fine fragrance and consumer applications.",
+    "body": "IFF reports its principal executive offices in New York. When requesting a fabric care fragrance, specify whether the product is a powder, rinse treatment or spray. Ask which base and washing conditions were used to support a performance statement.",
+    "refs": [
+      {
+        "url": "https://ir.iff.com/static-files/90979888-95d9-4793-8c31-7f63285b918b#page=1",
+        "title": "IFF quarterly filing",
+        "claim": "The September 2026 filing identifies the US parent and principal executive offices."
+      },
+      {
+        "url": "https://ir.iff.com/static-files/7c5e70bf-7efe-4975-8141-a1fd07aabb96#page=4",
+        "title": "IFF Scent segment report",
+        "claim": "The filing distinguishes fragrance compounds and fragrance ingredients."
+      }
+    ],
+    "legal_name": "International Flavors & Fragrances Inc.",
+    "original_sha256": "341eff9f6c99d86d18ee675ed148cd1258b8002a9cc2a087fce6094c57211b80"
+  },
+  {
+    "slug": "takasago-fragrances",
+    "country_code": "JP",
+    "applications": "fine fragrance, consumer products",
+    "summary": "Takasago International Corporation identifies fragrance manufacture and sales among its business activities.",
+    "body": "The group gives Tokyo as its headquarters. Its fragrance pages describe fine fragrance and consumer product work. For a scent brief, specify the product format and quantity and request the supply site, material reference and specification revision for the selected formula.",
+    "refs": [
+      {
+        "url": "https://www.takasago.com/en/aboutus/profile.html",
+        "title": "Takasago corporate profile",
+        "claim": "The company confirms the Tokyo headquarters and the scope of its manufacturing and sales activities."
+      }
+    ],
+    "legal_name": "Takasago International Corporation",
+    "original_sha256": "b558d919aa09903c216276b2bfd205fff9ecc8e10d3a6a624e8310878f354f49"
+  },
+  {
+    "slug": "mane-fragrance-creation",
+    "country_code": "FR",
+    "applications": "fine fragrance",
+    "summary": "MANE presents fine fragrance creations and perfumery work through its French group website.",
+    "body": "V. MANE FILS identifies a registered office in the Grasse region. A project shown in a perfumery portfolio may have been commissioned for a client. Ask whether a new brief is possible and clarify rights to the proposed composition and the scope of any exclusivity.",
+    "refs": [
+      {
+        "url": "https://www.mane.com/terms-of-use",
+        "title": "MANE website terms",
+        "claim": "The website identifies V. MANE FILS as publisher and gives a French company registration and headquarters."
+      },
+      {
+        "url": "https://www.mane.com/our-group/our-story",
+        "title": "MANE group history",
+        "claim": "The group describes the history of its French operations."
+      }
+    ],
+    "original_sha256": "9b1ebbb938c74ca678b5b188ef38448dc3a7a7e716f89094da7ddf3f50d5b5e3"
+  }
+]
