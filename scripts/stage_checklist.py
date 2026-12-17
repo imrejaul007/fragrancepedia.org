@@ -12,8 +12,10 @@ from server import db
 
 def validate():
     data = json.loads((ROOT / "data/supplier-checklist-translations.json").read_text())
-    original = json.loads((ROOT / "data/research-drafts.json").read_text())
-    if data["source"] not in original or data["source"]["slug"] != "supplier-document-checklist":
+    from scripts.editorial_release import changes
+    source = next(after for _, after in changes() if after["slug"] == "supplier-document-checklist")
+    expected = {key:source[key] for key in ("slug", "kind", "title", "summary", "body", "source_url", "source_title")}
+    if data["source"] != expected:
         raise ValueError("Source changed. Review translations again.")
     if set(data["translations"]) != set(LOCALES):
         raise ValueError("Translation set differs from configured languages")

@@ -2,7 +2,7 @@
 import os
 from scripts.import_starter_drafts import run
 from scripts.stage_checklist import stage, validate
-from record_ops import transition
+from record_ops import transition, edit_draft
 from server import db
 
 if os.getenv("FP_DISPOSABLE_CI") != "1" or os.getenv("PGHOST") != "db":
@@ -21,6 +21,7 @@ except ValueError as exc:
     assert "published English source" in str(exc)
 else:
     raise AssertionError("Draft source was accepted")
+edit_draft(validate()["source"],"CI editor")
 transition(slug,"CI reviewer","publish")
 # Even a live source must still match what the translator saw.
 from unittest.mock import patch
