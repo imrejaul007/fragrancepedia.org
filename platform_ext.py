@@ -176,7 +176,9 @@ def get_extra(h,p,a):
         rs=observations();body='<h1>Wholesale price observations</h1><p>USD per kg, last 90 days, grouped by country, application and comparable terms; minimum three distinct source organizations. Not a market-wide price estimate.</p>'+(''.join('<article class="tile">'+profile_data({})+'<h2>'+e(r["country_code"])+' · '+e(r["application"])+'</h2><p>Mean USD/kg '+e(r["mean_usd_per_kg"])+' · '+e(r["sources"])+' sources · '+e(r["terms"])+'</p><p>'+e(r["period_start"])+' to '+e(r["period_end"])+'</p></article>' for r in rs) or '<p>Insufficient reviewed observations for publication.</p>')
         return page(h,"Wholesale price observations",body,p,not rs)
     if p=="/sources":
-        body='<h1>Authoritative reference directory</h1><p>Primary references; external rights and use conditions apply.</p>'+''.join('<article class="tile"><h2><a href="'+e(u)+'">'+e(t)+'</a></h2><p>'+e(d)+'</p></article>' for t,u,d in SOURCES)
+        from content import SOURCE_REVIEW
+        body=('<h1>Authoritative reference directory</h1><p>Use these sources to check the scope of a claim, the product category and the market it concerns. Each publisher sets its own reuse conditions.</p>'
+              '<p>Seven references cross-checked on <time>'+e(SOURCE_REVIEW["checked"])+'</time> by '+e(SOURCE_REVIEW["review"])+'. A source check does not certify a product or establish legal compliance.</p>')+''.join('<article class="tile"><h2><a href="'+e(u)+'">'+e(t)+'</a></h2><p>'+e(d)+'</p></article>' for t,u,d in SOURCES)
         return page(h,"Sources and references",body,p)
     if p=="/api/v1/export":
         try:n=max(0,int(one(a,"after","0")))

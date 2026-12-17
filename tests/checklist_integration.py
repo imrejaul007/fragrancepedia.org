@@ -76,3 +76,37 @@ from scripts.check_public_release import fetch
 search_page = fetch("http://app:8080","/search?q=fragrance+oil+suppliers+in+Canada")
 assert 'href="/suppliers/voyageur-soap-and-candle-supply"' in search_page
 assert 'href="/suppliers/voyageur-soap-and-candle-supply"' not in fetch("http://app:8080","/search?q=buyers+in+Canada")
+
+# Exercise each translated article over HTTP, including its withdrawal.
+# The database guard at the top of this module excludes production.
+from localization import LABELS, RTL, publish, withdraw
+import re
+origin = "http://app:8080"
+base = "/encyclopedia/"+slug
+def translated_urls():
+    index=fetch(origin,"/sitemap.xml")
+    return "".join(fetch(origin,path) for path in re.findall(r"/sitemap-lang-[0-9]+[.]xml",index))
+def missing(path):
+    fetch(origin,path,404)
+for lang in LABELS:
+    missing("/lang/"+lang+base)
+    publish(slug,lang,"Disposable CI fixture")
+try:
+    mapped=translated_urls()
+    english=fetch(origin,base)
+    for lang,labels in LABELS.items():
+        path="/lang/"+lang+base
+        assert path in mapped and path in english
+        page=fetch(origin,path)
+        assert labels["reviewer"] in page and labels["languages"] in page
+        assert 'lang="'+lang+'" dir="'+("rtl" if lang in RTL else "ltr")+'"' in page
+        assert "translationOfWork" in page and "index,follow" in page and 'hreflang="x-default"' in page
+        assert all('hreflang="'+code+'"' in page for code in LABELS)
+        assert path in fetch(origin,"/lang/"+lang)
+finally:
+    for lang in LABELS:
+        withdraw(slug,lang,"Disposable CI fixture")
+assert base not in translated_urls()
+for lang in LABELS:
+    missing("/lang/"+lang+base)
+print("All 17 edition pages, alternates, language sitemaps and withdrawals passed")

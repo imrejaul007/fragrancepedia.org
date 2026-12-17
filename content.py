@@ -25,9 +25,11 @@ SECTIONS = {
  "equipment":("Perfumery equipment","Sourcing and technical reference for equipment"),
  "packaging":("Packaging","Containers, closures and compatibility evidence")
 }
-SOURCES = [
- ("EU CosIng","https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en","Informational cosmetic ingredient reference; inclusion is not regulatory authorization."),
- ("IFRA Transparency List","https://ifrafragrance.org/transparency-list","Industry ingredient inventory, not a list of approved finished products."),
+import json
+from pathlib import Path
+
+SOURCE_REVIEW = json.loads((Path(__file__).parent / "data" / "source-review.json").read_text(encoding="utf-8"))
+SOURCES = [(r["title"], r.get("tutorial", r["reference"]), r["scope"]) for r in SOURCE_REVIEW["records"]] + [
  ("PubChem PUG REST","https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST.html","Chemical data retrieval; review original contributor provenance and rights."),
  ("IFRA Standards","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards","Primary industry standards. Consult current amendments and applicable law."),
  ("IFRA conformity certificates","https://ifrafragrance.org/initiatives-positions/safe-use-fragrance-science/ifra-standards/certification-of-ifra-standards","A mixture supplier issues a conformity certificate for intended uses; it does not replace a safety assessment."),

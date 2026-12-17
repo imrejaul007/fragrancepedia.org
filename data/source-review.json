@@ -1,0 +1,56 @@
+{
+  "checked": "2026-12-17",
+  "review": "OpenAI Codex · primary-source cross-check",
+  "records": [
+    {
+      "slug": "us-fda-fragrance-cosmetics",
+      "reference": "https://www.fda.gov/cosmetics/cosmetic-ingredients/fragrances-cosmetics",
+      "title": "FDA · Fragrances in cosmetics",
+      "scope": "Check the product’s intended use and how fragrance is declared on US retail cosmetic labels. A collective fragrance entry does not identify each constituent.",
+      "draft_sha256": "6f14db0ce223d071b66866493cbb013e7109f88a266bc06f3504d1ba429763b3"
+    },
+    {
+      "slug": "us-fda-cosmetic-allergens",
+      "reference": "https://www.fda.gov/cosmetics/cosmetic-ingredients/allergens-cosmetics",
+      "title": "FDA · Allergens in cosmetics",
+      "scope": "Use the discussion of fragrance as a possible allergen category to frame questions for the supplier. A product label alone may leave individual fragrance ingredients unidentified.",
+      "draft_sha256": "3808a6f990362e8ebd95693e86ed4a877bc56f7e58352b61ecb2e13629c98f8f"
+    },
+    {
+      "slug": "gb-cosmetic-market-guidance",
+      "reference": "https://www.gov.uk/guidance/making-cosmetic-products-available-to-consumers-in-great-britain",
+      "title": "GOV.UK · Cosmetics in Great Britain",
+      "scope": "Find the sections on the Responsible Person, the Product Information File and notification. Northern Ireland has separate guidance.",
+      "draft_sha256": "4717dc18bf2bd0c23cf48b5a1ac05d0ad401abc7fa6b7318fc2b6bf9f9907a0b"
+    },
+    {
+      "slug": "india-cosmetics-rules",
+      "reference": "https://cdsco.gov.in/opencms/opencms/en/Acts-and-rules/Cosmetics-Rules/",
+      "title": "CDSCO · Cosmetics Rules, 2020",
+      "scope": "Locate India’s 15 December 2020 notification, G.S.R. 763(E). Check later amendments and the product’s classification before relying on the original text.",
+      "draft_sha256": "f0cd1c47c0f13f7e3d83ec7dbe4dd9d715223a2c87291b660e27c06ffbfd1e48"
+    },
+    {
+      "slug": "eu-cosing-reference",
+      "reference": "https://single-market-economy.ec.europa.eu/sectors/cosmetics/cosmetic-ingredient-database_en",
+      "title": "European Commission · CosIng",
+      "scope": "Look up ingredient names and identifiers. Check conditions of use in the applicable regulation and annexes. An INCI entry alone gives no authorization.",
+      "draft_sha256": "0e505d20a19c672b6a2432abeca58ac5fba4f96cde9e3171c4c8f8b14854493c"
+    },
+    {
+      "slug": "ifra-ingredient-inventory-reference",
+      "reference": "https://ifrafragrance.org/transparency-list/about-the-ifra-transparency-list",
+      "title": "IFRA · Transparency List",
+      "scope": "Distinguish fragrance ingredients from substances used for stability or other functional purposes. The inventory cannot confirm a particular supplier’s formula.",
+      "draft_sha256": "8629e9bb0662ba204ee4b241855815ad2e38f06729f1a2d545eb2cb9923d5ff8"
+    },
+    {
+      "slug": "pubchem-property-retrieval",
+      "reference": "https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST.html",
+      "title": "PubChem · PUG REST tutorial",
+      "scope": "Use compound identifiers to request properties such as molecular formula or molecular weight. Record the identifier, units and retrieval date alongside each result.",
+      "tutorial": "https://pubchem.ncbi.nlm.nih.gov/pug_rest/PUG_REST_Tutorial.html",
+      "draft_sha256": "15a180223d969507d4ae5b4e72852d8a853ae3e89d4f20c6782555bbea694942"
+    }
+  ]
+}

@@ -40,7 +40,7 @@ def details(kind,slug):
         return c.execute("""SELECT id,slug,kind,title,summary,body,country_code,source_url,source_title,evidence_status,reviewer,reviewed_at,updated_at FROM records WHERE status='published' AND kind=%s AND slug=%s""",(kind,slug)).fetchone()
 def cards(rows):
     return "".join('<article class="tile"><span class="eyebrow">'+e(SECTIONS[r["kind"]][0])+'</span><h2><a href="/'+e(r["kind"])+'/'+e(r["slug"])+'">'+e(r["title"])+'</a></h2><p>'+e(r["summary"])+'</p><small>'+e(r["evidence_status"])+' · '+e(r["country_code"] or "Global")+'</small></article>' for r in rows) or '<div class="empty">No published records match yet. <a href="/sourcing">Explore country guides</a> or <a href="/guides/supplier-verification">learn how to check a supplier</a>.</div>'
-def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
+def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None,edition=None):
     from discovery import graph,meta,breadcrumb_html
     from publication import excerpt, note
     if not noindex:
@@ -51,7 +51,12 @@ def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None):
     extra=meta(title,desc,path,noindex)
     if public and not noindex and os.getenv("FP_WEBMCP_ENABLED")=="1":extra+='<script defer src="/webmcp.js"></script>'
     structured=graph(path,title,desc,schema,crumbs)
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(excerpt(desc))+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'">'+STYLE_LINK+NAV_SCRIPT+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">Skip to content</a>'+ui.header(path)+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+ui.footer()+'</body></html>'
+    if edition:
+        from localization import chrome
+        language,skip,header,footer=chrome(edition)
+    else:
+        language,skip,header,footer='lang="en"','Skip to content',ui.header(path),ui.footer()
+    return '<!doctype html><html '+language+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Fragrancepedia</title><meta name="description" content="'+e(excerpt(desc))+'"><link rel="canonical" href="'+e(SITE+path)+'"><meta name="robots" content="'+('noindex,follow' if noindex else 'index,follow')+'">'+STYLE_LINK+NAV_SCRIPT+extra+'<script type="application/ld+json">'+json_safe(structured)+'</script></head><body><a class="skip-link" href="#main">'+e(skip)+'</a>'+header+'<main id="main" class="'+('home' if path=='/' and not noindex else 'inner')+'">'+body+'</main>'+footer+'</body></html>'
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage(published=()):
