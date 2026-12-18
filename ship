@@ -42,7 +42,7 @@ from scripts.check_public_release import fetch
 origin = 'https://fragrancepedia.org'
 for path, marker in [('/sources', 'Seven references cross-checked'), ('/sources','G.S.R. 513(E)'), ('/reading-trade-data','+2.4%'), ('/transparency','Disclosure register'), ('/lang/ar', 'dir="rtl"'),
                      ('/lang/ur','dir="rtl"'), ('/lang/ja','lang="ja"'), ('/buyer-listing','/corrections'), ('/research','Are two quotations comparable?'),
-                     ('/faq','FAQPage'), ('/api/v1/faq','supplier-verification'),
+                     ('/research','Research workbench'), ('/faq','FAQPage'), ('/api/v1/faq','supplier-verification'),
                      ('/api/v1/answers?q=fragrance+oil+suppliers+in+Canada','/sourcing/ca')]:
     if marker not in fetch(origin, path):
         raise SystemExit("Missing release content at " + path)
