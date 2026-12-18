@@ -79,6 +79,7 @@ class ComparisonTests(unittest.TestCase):
         browser = shutil.which("google-chrome")
         if not browser:
             self.skipTest("Google Chrome unavailable")
+        from learning import research
         css = Path("style.css").read_text()
         check = """<script>
         const form = document.querySelector('main form');
@@ -87,20 +88,25 @@ class ComparisonTests(unittest.TestCase):
         const ready = form.checkValidity() && data.get('year') === '2025' &&
           data.get('reporter') === 'ARE' && data.get('flow') === 'M' &&
           data.get('classification') === 'H6' && document.querySelectorAll('article').length === 2;
-        document.body.dataset.verified = fits && ready ? 'pass' : 'fail';
+        const bench = document.getElementById('workbench');
+        bench.querySelector('button').click();
+        const quote = bench.querySelector('output').textContent;
+        const works = quote.includes('A 150') && quote.includes('B 155') &&
+          document.documentElement.scrollWidth <= innerWidth;
+        document.body.dataset.verified = fits && ready && works ? 'pass' : 'fail';
         </script>"""
         with TemporaryDirectory() as folder:
             target = Path(folder) / "test.html"
             for width, pair in [(375, self.pair()),
                                 (1280, self.pair(example(2024, 3), example(2025, 2)))]:
                 page = shell("Trade comparison", "Check", "/trade-statistics/compare",
-                             render(pair), noindex=True)
+                             render(pair) + research().split('<article class="reference-body">')[1].split('</article>')[0], noindex=True)
                 page = page.replace(NAV_SCRIPT, "").replace(STYLE_LINK,
                                     '<style>' + css + '</style>')
                 target.write_text(page.replace('</body>', check + '</body>'))
                 result = subprocess.run([browser, '--headless', '--disable-gpu',
-                    '--disable-background-networking', '--no-first-run', '--no-default-browser-check',
-                    '--user-data-dir=' + folder + '/profile', '--window-size=' + str(width) + ',900',
+                    '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-first-run', '--no-default-browser-check',
+                    '--user-data-dir=' + folder + '/profile-' + str(width), '--window-size=' + str(width) + ',900',
                     '--dump-dom', target.as_uri()], capture_output=True, text=True,
-                    check=True, timeout=30)
+                    check=True, timeout=90)
                 self.assertIn('data-verified="pass"', result.stdout)
