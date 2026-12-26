@@ -55,12 +55,16 @@ def validated_batch(rows):
     return clean
 def audit(c,r,actor,action):
     c.execute("INSERT INTO revisions(record_id,actor,action,snapshot) VALUES (%s,%s,%s,%s::jsonb)",(r["id"],actor,action,json.dumps(r["snapshot"],default=str)))
-def save_rows(rows,actor):
-    rows=validated_batch(rows)
+def save_rows(rows,actor,*,editorial=False):
+    if editorial:
+        from editorial_gate import canonical_payload
+        rows=canonical_payload(rows)
+    else:
+        rows=validated_batch(rows)
     with db() as c:
         for r in rows:
-            x=c.execute("""INSERT INTO records(slug,kind,title,summary,body,country_code,source_url,source_title,public_data) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb) RETURNING id,to_jsonb(records) AS snapshot""",(r["slug"],r["kind"],r["title"],r["summary"],r["body"],r["country_code"] or None,r["source_url"],r["source_title"],json.dumps(r["public_data"]))).fetchone()
-            audit(c,x,actor,"import")
+            x=c.execute("""INSERT INTO records(slug,kind,title,summary,body,country_code,source_url,source_title,public_data,editorial_review_required) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s) RETURNING id,to_jsonb(records) AS snapshot""",(r["slug"],r["kind"],r["title"],r["summary"],r["body"],r["country_code"] or None,r["source_url"],r["source_title"],json.dumps(r["public_data"]),editorial)).fetchone()
+            audit(c,x,actor,"editorial-import" if editorial else "import")
 def edit_draft(r,actor,*,connection=None):
     r=clean_record(r)
     with (nullcontext(connection) if connection is not None else db()) as c:
@@ -80,19 +84,37 @@ def consent_receipt(confirmed, proof, signed):
     return {"sha256":proof,"authorized_on":signed}
 
 
-def transition(slug,actor,action,consent=False,*,connection=None,proof=None,signed=None):
+def transition(slug,actor,action,consent=False,*,connection=None,proof=None,signed=None,editorial_receipt=None,operator_attested=False):
     receipt=None
     with (nullcontext(connection) if connection is not None else db()) as c:
-        old=c.execute("SELECT kind,status FROM records WHERE slug=%s FOR UPDATE",(slug,)).fetchone()
+        old=c.execute("SELECT slug,kind,status,title,summary,body,country_code,source_url,source_title,public_data,editorial_review_required FROM records WHERE slug=%s FOR UPDATE",(slug,)).fetchone()
         if not old:raise ValueError("Record not found")
         if action=="publish":
             if old["status"]!="draft":raise ValueError("Only drafts can be published")
+            if old["editorial_review_required"]:
+                from editorial_gate import receipt_issues
+                if operator_attested is not True:
+                    raise ValueError("Controlled receipt requires independent operator verification")
+                issues=receipt_issues(old,editorial_receipt)
+                if issues:raise ValueError("Editorial receipt rejected: "+ "; ".join(issues))
+                linked=c.execute("""SELECT EXISTS (
+                    SELECT 1 FROM records r WHERE r.slug=%s AND (
+                    EXISTS (SELECT 1 FROM documents WHERE record_id=r.id) OR
+                    EXISTS (SELECT 1 FROM record_sources WHERE record_id=r.id) OR
+                    EXISTS (SELECT 1 FROM record_relations WHERE source_id=r.id OR target_id=r.id) OR
+                    EXISTS (SELECT 1 FROM translations WHERE record_id=r.id))) AS present""",
+                    (slug,)).fetchone()
+                if linked["present"]:raise ValueError("Linked content requires separate controlled review")
+            elif editorial_receipt is not None or operator_attested:
+                raise ValueError("Controlled receipt only for editorial drafts")
             if old["kind"] in ("rankings","reviews"):raise ValueError("Independent review and ranking governance not yet enabled")
             if old["kind"]=="buyers":
                 receipt=consent_receipt(consent,proof,signed)
             else:
                 consent=False
-            x=c.execute("""UPDATE records SET status='published',reviewer=%s,reviewed_at=now(),evidence_status='source-reviewed',public_consent=%s,first_published_at=COALESCE(first_published_at,now()),updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(actor,consent,slug)).fetchone()
+            reviewer=editorial_receipt["named_editor"].strip() if old["editorial_review_required"] else actor
+            reviewed_on=editorial_receipt["reviewed_on"] if old["editorial_review_required"] else None
+            x=c.execute("""UPDATE records SET status='published',reviewer=%s,reviewed_at=COALESCE(%s::date::timestamptz, now()),evidence_status='source-reviewed',public_consent=%s,first_published_at=COALESCE(first_published_at,now()),updated_at=now() WHERE slug=%s RETURNING id,to_jsonb(records) AS snapshot""",(reviewer,reviewed_on,consent,slug)).fetchone()
         elif action in ("withdraw","reopen"):
             target="withdrawn" if action=="withdraw" else "draft"
             if action=="withdraw" and old["status"]!="published":raise ValueError("Only published records can be withdrawn")
@@ -101,4 +123,7 @@ def transition(slug,actor,action,consent=False,*,connection=None,proof=None,sign
         else:raise ValueError("Invalid action")
         if receipt:
             x["snapshot"]["buyer_consent_receipt"]=receipt
+        if action=="publish" and old["editorial_review_required"]:
+            x["snapshot"]["editorial_receipt_digest"]=editorial_receipt["payload_sha256"]
+            x["snapshot"]["editorial_evidence_digest"]=editorial_receipt["private_evidence_sha256"]
         audit(c,x,actor,action)
