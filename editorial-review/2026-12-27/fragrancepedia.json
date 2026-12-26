@@ -1,0 +1,140 @@
+{
+  "classification": "editorial-review-only",
+  "publication_enabled": false,
+  "source_main": "6f64b0e5620716e30fd480dfb2ec16363898af28",
+  "prior_review_commit": "30f86a822703a67a7ed7cba203493b20d8ddfe26",
+  "counts": {
+    "articles": 5,
+    "contextual_qa": 5,
+    "old_source_reviews": 5,
+    "new_proposed_refreshes": 0,
+    "applied_refreshes": 0,
+    "weekly_resource_drafts": 1,
+    "partial_visibility_baselines": 1,
+    "monthly_coverage_audits": 1,
+    "separate_monthly_studies": 1,
+    "public_routes_added": 0
+  },
+  "records": [
+    {
+      "slug": "chromatography-retention-factor-versus-time",
+      "title": "Retention time and retention factor: one chromatogram, different reference fields",
+      "kind": "testing",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/R05359",
+        "https://goldbook.iupac.org/terms/view/10038",
+        "https://goldbook.iupac.org/terms/view/10039"
+      ],
+      "contextual_qa": "Can two six-minute fragrance peaks automatically be assigned the same retention factor? No. The factor also requires each method's hold-up time; comparison and identity need the relevant analytical evidence.",
+      "candidate_path": "/testing/chromatography-retention-factor-versus-time",
+      "publish": false,
+      "review_state": "draft_requires_review"
+    },
+    {
+      "slug": "partition-ratio-versus-distribution-ratio",
+      "title": "Partition versus distribution ratio: identify which chemical forms are counted",
+      "kind": "chemicals",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/P04440",
+        "https://goldbook.iupac.org/terms/view/D01817"
+      ],
+      "contextual_qa": "Can a ratio measured using every ionic and neutral form be substituted automatically for the equilibrium ratio of the neutral form? No. Preserve the counted species, experimental conditions and exact quantity definition.",
+      "candidate_path": "/chemicals/partition-ratio-versus-distribution-ratio",
+      "publish": false,
+      "review_state": "draft_requires_review"
+    },
+    {
+      "slug": "exact-accurate-monoisotopic-mass-reference",
+      "title": "Exact, accurate and average mass: do not combine incompatible mass fields",
+      "kind": "chemicals",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/12407",
+        "https://goldbook.iupac.org/terms/view/12326",
+        "https://goldbook.iupac.org/terms/view/12495",
+        "https://goldbook.iupac.org/terms/view/12341"
+      ],
+      "contextual_qa": "Does an exact calculated molecular mass by itself establish that a measured peak belongs to one unique fragrance compound? No. The observed ion and method, uncertainty and structural alternatives need separate review.",
+      "candidate_path": "/chemicals/exact-accurate-monoisotopic-mass-reference",
+      "publish": false,
+      "review_state": "draft_requires_review"
+    },
+    {
+      "slug": "thermodynamic-activity-versus-concentration",
+      "title": "Chemical activity is not a concentration label",
+      "kind": "encyclopedia",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/A00115",
+        "https://goldbook.iupac.org/terms/view/C01032",
+        "https://old.goldbook.iupac.org/plain/I02938-plain.html"
+      ],
+      "contextual_qa": "If two fragrances contain the same mole fraction of an aroma compound, is their chemical activity necessarily identical? No. The mixture and state can affect activity coefficients; defined conditions and applicable evidence are required.",
+      "candidate_path": "/encyclopedia/thermodynamic-activity-versus-concentration",
+      "publish": false,
+      "review_state": "draft_requires_review"
+    },
+    {
+      "slug": "ipni-nomenclature-versus-taxonomic-acceptance",
+      "title": "A botanical name record is not the same as an accepted taxonomic opinion",
+      "kind": "encyclopedia",
+      "source_urls": [
+        "https://ipni.org/about",
+        "https://ipni.org/faq"
+      ],
+      "contextual_qa": "Does finding a plant name in IPNI mean that name is accepted in all current taxonomic treatments? No. IPNI records nomenclature; consult a current taxonomic opinion and retain both provenance records.",
+      "candidate_path": "/encyclopedia/ipni-nomenclature-versus-taxonomic-acceptance",
+      "publish": false,
+      "review_state": "draft_requires_review"
+    }
+  ],
+  "old_source_records": [
+    {
+      "slug": "1-2-octanediol",
+      "cas": "1117-86-8",
+      "formula": "C8H18O2",
+      "inchikey": "AEIJTFQOBWATKX-UHFFFAOYSA-N",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=1117-86-8",
+      "decision": "unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference"
+    },
+    {
+      "slug": "1-2-pentanediol",
+      "cas": "5343-92-0",
+      "formula": "C5H12O2",
+      "inchikey": "WCVRQHFDJLLWFE-UHFFFAOYSA-N",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=5343-92-0",
+      "decision": "unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference"
+    },
+    {
+      "slug": "1-3h-isobenzofuranone",
+      "cas": "87-41-2",
+      "formula": "C8H6O2",
+      "inchikey": "WNZQDUSMALZDQF-UHFFFAOYSA-N",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=87-41-2",
+      "decision": "unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference"
+    },
+    {
+      "slug": "1-4-cineole",
+      "cas": "470-67-7",
+      "formula": "C10H18O",
+      "inchikey": "RFFOTVCVTJUTAD-UHFFFAOYSA-N",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=470-67-7",
+      "decision": "unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference"
+    },
+    {
+      "slug": "1-decanol",
+      "cas": "112-30-1",
+      "formula": "C10H22O",
+      "inchikey": "MWKFXSUHUHTGQN-UHFFFAOYSA-N",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=112-30-1",
+      "decision": "unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference"
+    }
+  ],
+  "document": "# Fragrancepedia — 27 Dec 04 IST\nReview-only English manuscripts; exact main 6f64b0e5620716e30fd480dfb2ec16363898af28. AI-assisted source literacy research, no named human review/DB import/live release, native /[kind]/[slug] candidate subject to controlled editor approval.\n\n## chromatography-retention-factor-versus-time — Retention time and retention factor: one chromatogram, different reference fields\nA retention time does not on its own tell a fragrance researcher how strongly a compound was retained. IUPAC's chromatography terms separate total retention time, measured from injection to the peak maximum, from hold-up time for an unretained component. The adjusted time subtracts the hold-up time. The dimensionless retention factor divides that adjusted time by hold-up time. These values describe a particular separation, not an inherent scent property.\n\nFor an illustrative chromatographic system only, if the peak time is 6 minutes and hold-up time is 2 minutes, adjusted time is 4 minutes and retention factor is 2. If another system reports a 6-minute peak without hold-up time, the factor cannot be calculated from that observation. Instrument setup, stationary phase, flow, temperature and methods affect the usefulness of cross-run comparisons. Neither matching time nor matching retention factor establishes compound identity without appropriate reference evidence.\n\nA fragrance encyclopedia must keep the method, stationary phase, program, retention time and hold-up measurement separate from calculated retention factor. Flag derived values and preserve the source's nomenclature rather than relabeling an index or factor as minutes. Record unknown if no hold-up evidence is available; do not derive or certify a lot identity from a generic database.\nSources: https://goldbook.iupac.org/terms/view/R05359 ; https://goldbook.iupac.org/terms/view/10038 ; https://goldbook.iupac.org/terms/view/10039\nQ&A: Can two six-minute fragrance peaks automatically be assigned the same retention factor? No. The factor also requires each method's hold-up time; comparison and identity need the relevant analytical evidence.\nProposed kind testing.\n\n## partition-ratio-versus-distribution-ratio — Partition versus distribution ratio: identify which chemical forms are counted\nTwo reports can use a similar extraction vocabulary while describing different quantities. The IUPAC liquid-liquid extraction definitions distinguish a partition ratio of a particular chemical form between two phases at equilibrium from a concentration distribution ratio counting all analytical forms of a solute in each phase. The latter may depend on pH and the experimental circumstances and need not demonstrate equilibrium.\n\nImagine a purely illustrative solute with neutral and ionized forms. A value calculated for only its neutral form is not necessarily the value calculated using the combined concentrations of both forms. No actual perfume ingredient or recipe is represented. The solvents, temperature, pH, phase definitions and analytical method must accompany a quoted ratio, as must the distinction between a measured result and a predicted model output.\n\nWhen curating references, store ratio type, numerator and denominator phases, form counted, conditions, equilibrium status, source and version. An old label such as distribution coefficient may need the underlying definition rather than automatic normalization to a single field. Do not use either ratio as a blanket water-solubility, skin-safety, fragrance-release or mixture-performance rating. Compare only compatible evidence and refer actual applications to competent specialists.\nSources: https://goldbook.iupac.org/terms/view/P04440 ; https://goldbook.iupac.org/terms/view/D01817\nQ&A: Can a ratio measured using every ionic and neutral form be substituted automatically for the equilibrium ratio of the neutral form? No. Preserve the counted species, experimental conditions and exact quantity definition.\nProposed kind chemicals.\n\n## exact-accurate-monoisotopic-mass-reference — Exact, accurate and average mass: do not combine incompatible mass fields\nAn aroma material reference may display several numerical masses with many decimal places. IUPAC separates calculated exact mass for a specified isotopic composition, measured accurate mass for an ion of known charge, monoisotopic calculation using each element's predominant isotope, and average mass weighted for the isotope composition. These values are not synonyms, even when numerically similar.\n\nThe mass of an ion also needs its charge and composition. A neutral structure field in an ingredient index cannot be pasted unchanged into a measured ion field without understanding what was detected. An apparent close match may be useful for elemental-composition screening, but several chemical structures can share elemental composition, and a library number is not a sample measurement. Do not infer ingredient purity or concentration from decimal precision.\n\nPreserve the original reported term, calculated or measured status, isotope convention, ion/charge where relevant, measurement tolerance, source and method. Where the source gives only molecular mass and does not identify the convention, do not guess. Cross-check the full structure and appropriate analytical evidence separately before using a mass in an authenticity investigation.\nSources: https://goldbook.iupac.org/terms/view/12407 ; https://goldbook.iupac.org/terms/view/12326 ; https://goldbook.iupac.org/terms/view/12495 ; https://goldbook.iupac.org/terms/view/12341\nQ&A: Does an exact calculated molecular mass by itself establish that a measured peak belongs to one unique fragrance compound? No. The observed ion and method, uncertainty and structural alternatives need separate review.\nProposed kind chemicals.\n\n## thermodynamic-activity-versus-concentration — Chemical activity is not a concentration label\nPerfumery reference literature can discuss component concentration or thermodynamic activity. The first specifies amount relative to a stated denominator; the second relates chemical potential to a chosen standard state and temperature. IUPAC relates relative activity to the difference in chemical potential from its standard value. Ideal versus nonideal mixtures matter: even the simplification connecting activity and amount fraction depends on the stated ideal-mixture convention.\n\nConsider two conceptual mixtures with the same amount fraction of an aroma compound but different surrounding components. Their amount fractions can be equal while their activity coefficients differ. The illustration is not a prediction of evaporation, intensity or longevity of any marketed perfume. Without the standard state and a justified model or measurements the actual activities cannot be recovered from an ingredient list.\n\nIn a structured record, label the quantity, basis, temperature, phase, standard state and model or data source, including any assumptions. For a product offer, separate a hypothetical model from formulation-specific measurements and sensory observations. A chemical activity reference is not a percentage loading limit or proof of actual performance, and the term activity in thermodynamics should not be confused with biological activity.\nSources: https://goldbook.iupac.org/terms/view/A00115 ; https://goldbook.iupac.org/terms/view/C01032 ; https://old.goldbook.iupac.org/plain/I02938-plain.html\nQ&A: If two fragrances contain the same mole fraction of an aroma compound, is their chemical activity necessarily identical? No. The mixture and state can affect activity coefficients; defined conditions and applicable evidence are required.\nProposed kind encyclopedia.\n\n## ipni-nomenclature-versus-taxonomic-acceptance — A botanical name record is not the same as an accepted taxonomic opinion\nBotanical fragrance references often carry historical spellings, author citations and names in several taxonomic treatments. The International Plant Names Index collates nomenclatural records, including publication details and author information for vascular plants. Its FAQ explicitly distinguishes this service from a taxonomic opinion and points to Plants of the World Online for accepted names and synonyms.\n\nA name can be validly published yet treated as a synonym in a current taxonomic backbone. Do not treat occurrence of a name in the nomenclatural index as proof that it is presently accepted, or as the identity of a supplier's material. A citation may concern a historical classification. Preserve the original spelling and author, identifier and publication citation, and separately record the chosen contemporary taxonomic opinion with date and source.\n\nFor a botanical oil record, document the reported scientific name, plant part, processing method and appropriate source evidence. Resolve divergent names before merging records or connecting them to actual lots. The index supports bibliographic identity but cannot establish cultivation location, species identification of a harvested specimen, chemical composition, ethical sourcing or legal trade status. These require separate evidence; do not substitute a scientific name lookup for supplier documentation.\nSources: https://ipni.org/about ; https://ipni.org/faq\nQ&A: Does finding a plant name in IPNI mean that name is accepted in all current taxonomic treatments? No. IPNI records nomenclature; consult a current taxonomic opinion and retain both provenance records.\nProposed kind encyclopedia.\n\n## Actual old source reviews\nFive undated next source-order identity records from exact data/identities.json blob 87cd7327154385c25e509307d152540644b58d5f, following Dec26 last two; no site-wide chronology claim. 1-2-octanediol: CAS 1117-86-8, C8H18O2, AEIJTFQOBWATKX-UHFFFAOYSA-N, https://webbook.nist.gov/cgi/cbook.cgi?ID=1117-86-8; unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference.\n1-2-pentanediol: CAS 5343-92-0, C5H12O2, WCVRQHFDJLLWFE-UHFFFAOYSA-N, https://webbook.nist.gov/cgi/cbook.cgi?ID=5343-92-0; unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference.\n1-3h-isobenzofuranone: CAS 87-41-2, C8H6O2, WNZQDUSMALZDQF-UHFFFAOYSA-N, https://webbook.nist.gov/cgi/cbook.cgi?ID=87-41-2; unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference.\n1-4-cineole: CAS 470-67-7, C10H18O, RFFOTVCVTJUTAD-UHFFFAOYSA-N, https://webbook.nist.gov/cgi/cbook.cgi?ID=470-67-7; unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference.\n1-decanol: CAS 112-30-1, C10H22O, MWKFXSUHUHTGQN-UHFFFAOYSA-N, https://webbook.nist.gov/cgi/cbook.cgi?ID=112-30-1; unchanged; NIST directly confirms exact reference identity, no batch/grade/safety inference.\nNo date bumps or repeated pending earlier proposals.\n\n## Blank practical resource\nrecord_id,entity,identity_reference,quantity_name,reported_value,unit,basis,phase,method,temperature,pressure,hold_up_time,ion_charge,isotope_convention,calculated_or_measured,source_url,source_version,access_date,assumptions,evidence_limit,review_status,reviewer_reference\n\n## Partial comparator and internal monthly coverage audit\nIUPAC Gold Book provides stable controlled term identifiers with term versions, IPNI name bibliography distinct from taxonomic opinion. Fragrancepedia could preserve term/version and quantity definition rather than flattening imported names or data. No measured rankings, traffic or AI citations. Daily topics now extend existing identity, trade, analytical, botanical and research provenance coverage through separation quantities, species-specific extraction, isotope mass classification, thermodynamic concepts, nomenclature. Keep prior IFRA/musk/alpha-pinene pending and actual material/use evidence separate. Review native routes, record-level sources and contact/conversion pathway without implying commercial affiliation is independent; no actual sales or stock claim.",
+  "validation": {
+    "prior_dates": "24,25,26 Dec records distinct",
+    "native_source_files_screened": 21,
+    "unique_slugs": 5,
+    "unique_qa": 5,
+    "qualified_review": "pending",
+    "publication": "disabled"
+  }
+}
