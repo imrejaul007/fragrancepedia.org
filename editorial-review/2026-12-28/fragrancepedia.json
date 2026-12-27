@@ -1,0 +1,447 @@
+{
+  "classification": "editorial-review-only",
+  "publication_enabled": false,
+  "source_main": "e47fbaf70dbff6c7e8309a7b435f687b43d04a5c",
+  "prior_review_commit": "4a1d3337af965fc9006948be77576d54e2a797b0",
+  "counts": {
+    "dailyArticles": 5,
+    "contextualQAs": 5,
+    "oldReviewed": 5,
+    "oldUnchanged": 5,
+    "oldApplied": 0,
+    "pillars": 1,
+    "resources": 1,
+    "public": 0
+  },
+  "records": [
+    {
+      "slug": "optical-absorbance-versus-transmittance",
+      "title": "Absorbance and transmittance: reading a fragrance optical report",
+      "candidate_path": "/guides/optical-absorbance-versus-transmittance",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/A00028",
+        "https://goldbook.iupac.org/terms/view/T06484",
+        "https://goldbook.iupac.org/terms/view/08261"
+      ],
+      "contextual_qa": "If a sample has 20% internal transmission under a compatible decadic convention, is its absorbance 20? No. Convert 20% to 0.20 and calculate −log10(0.20), approximately 0.699; interpretation still depends on method and conditions.",
+      "publish": false
+    },
+    {
+      "slug": "sorption-mechanism-reference-boundary",
+      "title": "Adsorption, absorption and sorption: when an aroma retention claim needs a mechanism",
+      "candidate_path": "/guides/sorption-mechanism-reference-boundary",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/10163",
+        "https://goldbook.iupac.org/terms/view/S05769",
+        "https://goldbook.iupac.org/terms/view/A00155"
+      ],
+      "contextual_qa": "Can a claim that a packaging film retains fragrance prove surface adsorption? No. Retention can involve surface or bulk mechanisms, or both; the measured data and study scope must establish the mechanism.",
+      "publish": false
+    },
+    {
+      "slug": "analytical-detection-quantification-limits",
+      "title": "Detection limit versus quantification limit in fragrance reference records",
+      "candidate_path": "/guides/analytical-detection-quantification-limits",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/L03540",
+        "https://goldbook.iupac.org/terms/view/08022",
+        "https://www.eurachem.org/index.php/publications/guides/mv"
+      ],
+      "contextual_qa": "Does a result below the lower quantification limit prove the substance is absent? No. A signal may be detected but not suitably quantified; preserve the actual qualifier and method-specific reporting limits.",
+      "publish": false
+    },
+    {
+      "slug": "chromatogram-peak-height-versus-area",
+      "title": "Peak height and peak area: two detector quantities, not automatic fragrance percentages",
+      "candidate_path": "/guides/chromatogram-peak-height-versus-area",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/P04453",
+        "https://goldbook.iupac.org/terms/view/P04462",
+        "https://goldbook.iupac.org/terms/view/P04451"
+      ],
+      "contextual_qa": "Can two peaks with the same height be assumed to have the same integrated area? No. Different widths and shapes change area; both quantities also depend on the measurement and integration conditions.",
+      "publish": false
+    },
+    {
+      "slug": "henry-law-solubility-volatility-constant",
+      "title": "Henry’s law constants: identify the convention before comparing aroma reference values",
+      "candidate_path": "/guides/henry-law-solubility-volatility-constant",
+      "source_urls": [
+        "https://goldbook.iupac.org/terms/view/09020",
+        "https://goldbook.iupac.org/terms/view/09024",
+        "https://goldbook.iupac.org/terms/view/09023"
+      ],
+      "contextual_qa": "If one reference reports a larger Henry constant, does it always establish greater volatility? No. The solubility and volatility conventions run in opposite directions; compare the exact form, units and conditions first.",
+      "publish": false
+    }
+  ],
+  "old_source_records": [
+    {
+      "name": "1-Hexadecanol",
+      "slug": "1-hexadecanol",
+      "cas": "36653-82-4",
+      "formula": "C16H34O",
+      "inchikey": "BXWNKGSJHAJOGX-UHFFFAOYSA-N",
+      "chemical_class": "Alcohol",
+      "aliases": [],
+      "survey_page": 35,
+      "source_path": "data/identities.json",
+      "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+      "sources": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=36653-82-4"
+      ],
+      "decision": "unchanged",
+      "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+    },
+    {
+      "name": "1-Methoxypropan-2-ol",
+      "slug": "1-methoxypropan-2-ol",
+      "cas": "107-98-2",
+      "formula": "C4H10O2",
+      "inchikey": "ARXJGSRGQADJSQ-UHFFFAOYSA-N",
+      "chemical_class": "Alcohol",
+      "aliases": [
+        "2-Propanol, 1-methoxy-"
+      ],
+      "survey_page": 5,
+      "source_path": "data/identities.json",
+      "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+      "sources": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=107-98-2"
+      ],
+      "decision": "unchanged",
+      "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+    },
+    {
+      "name": "1-Octen-3-ol",
+      "slug": "1-octen-3-ol",
+      "cas": "3391-86-4",
+      "formula": "C8H16O",
+      "inchikey": "VSMOENVRRABVKN-UHFFFAOYSA-N",
+      "chemical_class": "Alcohol",
+      "aliases": [],
+      "survey_page": 33,
+      "source_path": "data/identities.json",
+      "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+      "sources": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=3391-86-4"
+      ],
+      "decision": "unchanged",
+      "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+    },
+    {
+      "name": "1-Octen-3-one",
+      "slug": "1-octen-3-one",
+      "cas": "4312-99-6",
+      "formula": "C8H14O",
+      "inchikey": "KLTVSWGXIAYTHO-UHFFFAOYSA-N",
+      "chemical_class": "Ketone",
+      "aliases": [],
+      "survey_page": 37,
+      "source_path": "data/identities.json",
+      "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+      "sources": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=4312-99-6"
+      ],
+      "decision": "unchanged",
+      "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+    },
+    {
+      "name": "1-Penten-3-ol",
+      "slug": "1-penten-3-ol",
+      "cas": "616-25-1",
+      "formula": "C5H10O",
+      "inchikey": "VHVMXWZXFBOANQ-UHFFFAOYSA-N",
+      "chemical_class": "Alcohol",
+      "aliases": [],
+      "survey_page": 47,
+      "source_path": "data/identities.json",
+      "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+      "sources": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=616-25-1"
+      ],
+      "decision": "unchanged",
+      "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+    }
+  ],
+  "packet": {
+    "date": "2026-12-28",
+    "lane": "Fragrancepedia",
+    "baseCommit": "e47fbaf70dbff6c7e8309a7b435f687b43d04a5c",
+    "sourceTree": "1ac423f783aa62da349db441f57ef272c346ad80",
+    "status": "review-only",
+    "publish": false,
+    "articles": [
+      {
+        "slug": "optical-absorbance-versus-transmittance",
+        "title": "Absorbance and transmittance: reading a fragrance optical report",
+        "kind": "testing",
+        "sources": [
+          "https://goldbook.iupac.org/terms/view/A00028",
+          "https://goldbook.iupac.org/terms/view/T06484",
+          "https://goldbook.iupac.org/terms/view/08261"
+        ],
+        "body": "Optical data can be presented as the fraction of incident light that reaches the detector or as a logarithmic measure of attenuation. A report of 20% transmission does not mean an absorbance of 20, and a number without wavelength or method is not a useful comparative observation. IUPAC distinguishes the fraction transmitted from logarithmic absorbance and notes that total transmission can include reflection and scattering, whereas internal transmission addresses absorption. When the stated optical convention permits it, decadic absorbance equals minus log10 of the transmittance as a fraction. For a hypothetical internal transmission of 0.20, the corresponding absorbance is about 0.699, dimensionless. Conversely a reading of 2 means a fraction of 0.01 under the same convention. These are arithmetic examples, not measured fragrance samples.\n\nA coloured perfume and a cloudy suspension may both reduce detected light but for different reasons. A report can therefore include wavelength, path length, sample preparation, blank, instrument geometry, scattering treatment, and whether transmission is internal or total. Neither a darker colour nor higher absorbance establishes higher fragrance oil content without an appropriate validated relationship for the specified analyte and matrix. Avoid importing a plotted curve as a composition table. When only a screenshot of a spectrum is available, keep the original axes and unknown metadata rather than silently converting it into a measured concentration. A useful reference library preserves the direct source, optical convention and measurement conditions independently of supplier or batch evidential status.",
+        "qa": {
+          "question": "If a sample has 20% internal transmission under a compatible decadic convention, is its absorbance 20?",
+          "answer": "No. Convert 20% to 0.20 and calculate −log10(0.20), approximately 0.699; interpretation still depends on method and conditions."
+        },
+        "publish": false,
+        "review_state": "draft_requires_review",
+        "candidate_path": "/testing/optical-absorbance-versus-transmittance"
+      },
+      {
+        "slug": "sorption-mechanism-reference-boundary",
+        "title": "Adsorption, absorption and sorption: when an aroma retention claim needs a mechanism",
+        "kind": "testing",
+        "sources": [
+          "https://goldbook.iupac.org/terms/view/10163",
+          "https://goldbook.iupac.org/terms/view/S05769",
+          "https://goldbook.iupac.org/terms/view/A00155"
+        ],
+        "body": "A fragrance reference entry may report an interaction with a substrate, packaging polymer, sampling medium or surface. The common observation that a material retains aroma does not establish how it retains it. IUPAC's sorbent terminology distinguishes cases where extraction takes place at a surface from cases where it occurs in the bulk, and also allows a general descriptor where both are involved or mechanism is uncertain. This is important when comparing a laboratory sample collector with a material intended for a finished fragrance package. A polymer can have a bulk interaction and surface interaction; a porous solid can present internal surfaces. A generic phrase such as fragrance absorption should not be normalized into a single irreversible physical mechanism without evidence.\n\nFor a hypothetical report stating that a sample lost 10 milligrams from the measured liquid phase while held in contact with a substrate, that observation does not establish that the substrate adsorbed precisely 10 milligrams. Evaporation, handling and other pathways may need examination. The source must establish what was actually measured, which material and chemical species were used, and which phases and conditions apply. A reference record should preserve the source wording, note the proposed mechanism if demonstrated, and retain blank or comparison evidence. Record sorption as a broader description when supported rather than assuming exclusive surface or bulk behavior. Do not translate sorption terms into a longevity, skin safety, package compatibility, indoor air or performance assurance without a separate application-specific professional review.",
+        "qa": {
+          "question": "Can a claim that a packaging film retains fragrance prove surface adsorption?",
+          "answer": "No. Retention can involve surface or bulk mechanisms, or both; the measured data and study scope must establish the mechanism."
+        },
+        "publish": false,
+        "review_state": "draft_requires_review",
+        "candidate_path": "/testing/sorption-mechanism-reference-boundary"
+      },
+      {
+        "slug": "analytical-detection-quantification-limits",
+        "title": "Detection limit versus quantification limit in fragrance reference records",
+        "kind": "testing",
+        "sources": [
+          "https://goldbook.iupac.org/terms/view/L03540",
+          "https://goldbook.iupac.org/terms/view/08022",
+          "https://www.eurachem.org/index.php/publications/guides/mv"
+        ],
+        "body": "A laboratory can sometimes distinguish a signal from background before it can report a quantity with suitable performance. The IUPAC Gold Book describes a detection limit for a specified analytical procedure and a separate range of values appropriate for quantification. Eurachem's third edition of its method validation guide (2025) places these characteristics within a wider design that includes calibration, sampling and reporting. A generic label such as below detection should therefore not be treated as a true concentration of zero, nor should a method's lower limit be copied as an allowable legal or safety threshold.\n\nSuppose a completely hypothetical analytical report specifies an LOD of 0.2 mg/kg and a lower LOQ of 1.0 mg/kg, and identifies a signal below its validated quantification range. The defensible reference statement is whatever the laboratory's reporting convention supports, such as detected below the quantitative range, rather than converting the signal into a precise 0.6 mg/kg value. For comparison, another laboratory reporting not detected under a higher limit has not necessarily disproved the first observation. Identify the analyte, matrix, method, units, applicable limits and the actual original result qualifier. Ask a qualified analytical reviewer whether the procedure is fit for the intended application. An encyclopedia can describe these data fields but cannot turn an illustrative detection limit into a supplier COA, a product safety decision, or an assertion that the ingredient is absent.",
+        "qa": {
+          "question": "Does a result below the lower quantification limit prove the substance is absent?",
+          "answer": "No. A signal may be detected but not suitably quantified; preserve the actual qualifier and method-specific reporting limits."
+        },
+        "publish": false,
+        "review_state": "draft_requires_review",
+        "candidate_path": "/testing/analytical-detection-quantification-limits"
+      },
+      {
+        "slug": "chromatogram-peak-height-versus-area",
+        "title": "Peak height and peak area: two detector quantities, not automatic fragrance percentages",
+        "kind": "testing",
+        "sources": [
+          "https://goldbook.iupac.org/terms/view/P04453",
+          "https://goldbook.iupac.org/terms/view/P04462",
+          "https://goldbook.iupac.org/terms/view/P04451"
+        ],
+        "body": "In a chromatogram, peak height is measured vertically relative to the peak base; peak area incorporates the detector response across its duration. IUPAC's definitions also point out that incomplete separation can give a single unresolved peak containing contributions from several components. These distinctions matter when copying data from a chromatogram image into a chemical reference record. A narrow, tall peak can have less integrated area than a broader peak of lower height. In a made-up triangular diagram, heights of 10 and 6 arbitrary response units and base widths of 2 and 5 arbitrary time units give areas of 10 and 15 response-time units. The taller illustration is not the larger-area illustration. Real peaks can differ from triangular shapes; this example is only geometry.\n\nA sum of peak areas and a percentage of that sum may be useful observations within one stated analytical method, but detector response and sample preparation can differ among compounds. Coelution, integration boundaries and baseline treatment affect result interpretation. A report of chromatographic area percentage should not automatically populate a weight percentage, a purity guarantee or a constituent concentration in a finished product. Keep the source axes, peak identification basis, method and calibration or response correction information separate. Where a sample contains unresolved features, ask the responsible laboratory whether the result supports the intended comparison. The encyclopedia record is a terminology and interpretation guide rather than a calculation of the contents of actual fragrance products.",
+        "qa": {
+          "question": "Can two peaks with the same height be assumed to have the same integrated area?",
+          "answer": "No. Different widths and shapes change area; both quantities also depend on the measurement and integration conditions."
+        },
+        "publish": false,
+        "review_state": "draft_requires_review",
+        "candidate_path": "/testing/chromatogram-peak-height-versus-area"
+      },
+      {
+        "slug": "henry-law-solubility-volatility-constant",
+        "title": "Henry’s law constants: identify the convention before comparing aroma reference values",
+        "kind": "testing",
+        "sources": [
+          "https://goldbook.iupac.org/terms/view/09020",
+          "https://goldbook.iupac.org/terms/view/09024",
+          "https://goldbook.iupac.org/terms/view/09023"
+        ],
+        "body": "Reference tables can appear to disagree about gas-liquid equilibrium because the heading Henry's law constant can describe reciprocal quantities. IUPAC recommends identifying whether the tabulated form is a solubility constant or a volatility constant. In one permitted convention, the concentration in the liquid is divided by gas partial pressure in the infinite dilution limit; its reciprocal takes partial pressure divided by liquid concentration. Those two forms increase in opposite directions. Further conventions use liquid amount fraction or molality instead, so a unit-free number from a search snippet is not enough to choose the correct meaning.\n\nFor illustration only, consider a solubility constant of 0.002 mol m−3 Pa−1 on the concentration-pressure basis. Its reciprocal volatility form is 500 Pa m3 mol−1. The pair expresses one hypothetical equilibrium relationship in two ways, rather than two contradictory studies. Do not invert numbers whose definitions, units and equilibrium conditions differ. Temperature, chemical species, solvent and underlying assumptions must be preserved. For an actual fragrance mixture, dilution, multiple constituents and phase behavior can depart from this limiting law; gas-liquid equilibrium does not predict the rate of evaporation or sensory detection by itself. Keep a citation and reported convention with any reference entry, flag calculations and leave missing context unknown. Neither reciprocal form establishes perfume longevity, allowable usage or product safety.",
+        "qa": {
+          "question": "If one reference reports a larger Henry constant, does it always establish greater volatility?",
+          "answer": "No. The solubility and volatility conventions run in opposite directions; compare the exact form, units and conditions first."
+        },
+        "publish": false,
+        "review_state": "draft_requires_review",
+        "candidate_path": "/testing/henry-law-solubility-volatility-constant"
+      }
+    ],
+    "pillar": {
+      "slug": "fragrance-reference-evidence-reading-pillar",
+      "title": "Reference evidence literacy: from chemical identity to an interpretable analytical record",
+      "sources": [
+        "https://www.eurachem.org/index.php/publications/guides/mv",
+        "https://goldbook.iupac.org/terms/view/09020",
+        "https://goldbook.iupac.org/terms/view/08022",
+        "https://goldbook.iupac.org/terms/view/P04451",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=3391-86-4"
+      ],
+      "publish": false,
+      "body": "A trustworthy fragrance reference entry begins with the entity, not the most impressive number. Determine whether the subject is a chemical structure, a commercial grade, an individual batch, a botanical material or a mixture. Use a full structure identifier only at the appropriate level and preserve alternate labels without suggesting that the products they describe are interchangeable. A method report needs its identity and date separately from the entry's identity. A published handbook can support a definition; validation of a particular laboratory procedure supports a different claim; a batch certificate concerns the sampled lot only.\n\nThe second step is to identify what the reported result actually means. A detector response might be a logarithmic optical quantity, an integrated chromatographic response or a peak maximum. Write the original value, unit, method, sample matrix, and condition. If a data transformation is necessary, preserve both the original and derived values and explain the formula. Do not silently turn an area percentage into a mass percentage. The same discipline applies to equilibrium constants, where the direction of a ratio can change the interpretation of its numerical size. A material-retention result is not automatically a particular physical mechanism.\n\nThe third step is to handle missing or incomplete results honestly. Keep a reporting qualifier, method-specific detection and quantification limits, or unknown value rather than substituting zero. Distinguish a stated specification from an actual measured value and from a legal threshold. If data conflict, record both primary sources and the conditions that might explain different results, without asserting a cause. A proposed correction should not alter the published revision date until the proper workflow has actually accepted it.\n\nFinally, describe the scope of support. A student can use these records to learn scientific terms, a buyer can identify a missing document, and a qualified specialist can determine which test or evidence is appropriate. None of these uses allows a reference encyclopedia to approve a batch, confirm an ingredient's market status, calculate an allowable formula or certify a supplier. An evidence record should link its original primary source, source version if available, actual access date, exact conditions, evidence boundary and review status. A blank practical reference-evidence worksheet accompanies this guide for actual evidence only. Qualified technical review, source rights and correct publication status are independent requirements."
+    },
+    "resource": {
+      "title": "Blank evidence interpretation register",
+      "csv": "record_id,entity_type,entity_ref,original_name,full_identity,source_title,source_url,source_version,access_date,quantity_name,original_value,unit,basis,method,matrix,temperature,pressure,wavelength,reporting_qualifier,derived_value,transformation,evidence_scope,review_status,reviewer_reference\n",
+      "publish": false
+    },
+    "old": {
+      "eligible": 5,
+      "reviewed": 5,
+      "unchanged": 5,
+      "proposed": 0,
+      "updated": 0,
+      "ordering": "Next five undated source-array records indices 7,8,10,11,12 following previous indices 2–6. Index 9 (1-octanol) excluded for actual Dec24 review, and all 30 developer sample identities excluded. Exact Dec24–27 records and developer note screened; actual DB chronology unknown.",
+      "records": [
+        {
+          "name": "1-Hexadecanol",
+          "slug": "1-hexadecanol",
+          "cas": "36653-82-4",
+          "formula": "C16H34O",
+          "inchikey": "BXWNKGSJHAJOGX-UHFFFAOYSA-N",
+          "chemical_class": "Alcohol",
+          "aliases": [],
+          "survey_page": 35,
+          "source_path": "data/identities.json",
+          "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+          "sources": [
+            "https://webbook.nist.gov/cgi/cbook.cgi?ID=36653-82-4"
+          ],
+          "decision": "unchanged",
+          "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+        },
+        {
+          "name": "1-Methoxypropan-2-ol",
+          "slug": "1-methoxypropan-2-ol",
+          "cas": "107-98-2",
+          "formula": "C4H10O2",
+          "inchikey": "ARXJGSRGQADJSQ-UHFFFAOYSA-N",
+          "chemical_class": "Alcohol",
+          "aliases": [
+            "2-Propanol, 1-methoxy-"
+          ],
+          "survey_page": 5,
+          "source_path": "data/identities.json",
+          "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+          "sources": [
+            "https://webbook.nist.gov/cgi/cbook.cgi?ID=107-98-2"
+          ],
+          "decision": "unchanged",
+          "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+        },
+        {
+          "name": "1-Octen-3-ol",
+          "slug": "1-octen-3-ol",
+          "cas": "3391-86-4",
+          "formula": "C8H16O",
+          "inchikey": "VSMOENVRRABVKN-UHFFFAOYSA-N",
+          "chemical_class": "Alcohol",
+          "aliases": [],
+          "survey_page": 33,
+          "source_path": "data/identities.json",
+          "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+          "sources": [
+            "https://webbook.nist.gov/cgi/cbook.cgi?ID=3391-86-4"
+          ],
+          "decision": "unchanged",
+          "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+        },
+        {
+          "name": "1-Octen-3-one",
+          "slug": "1-octen-3-one",
+          "cas": "4312-99-6",
+          "formula": "C8H14O",
+          "inchikey": "KLTVSWGXIAYTHO-UHFFFAOYSA-N",
+          "chemical_class": "Ketone",
+          "aliases": [],
+          "survey_page": 37,
+          "source_path": "data/identities.json",
+          "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+          "sources": [
+            "https://webbook.nist.gov/cgi/cbook.cgi?ID=4312-99-6"
+          ],
+          "decision": "unchanged",
+          "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+        },
+        {
+          "name": "1-Penten-3-ol",
+          "slug": "1-penten-3-ol",
+          "cas": "616-25-1",
+          "formula": "C5H10O",
+          "inchikey": "VHVMXWZXFBOANQ-UHFFFAOYSA-N",
+          "chemical_class": "Alcohol",
+          "aliases": [],
+          "survey_page": 47,
+          "source_path": "data/identities.json",
+          "source_blob": "87cd7327154385c25e509307d152540644b58d5f",
+          "sources": [
+            "https://webbook.nist.gov/cgi/cbook.cgi?ID=616-25-1"
+          ],
+          "decision": "unchanged",
+          "reason": "NIST direct reference CAS, formula and full standardized structure key match. This establishes reference matching, not actual batch identity or supplier. No dates asserted."
+        }
+      ]
+    },
+    "comparator": {
+      "status": "partial",
+      "source": "https://www.eurachem.org/index.php/publications/guides/mv",
+      "observation": "Eurachem 2025 third edition offers method-validation guidance and separate planning/reporting supplements; preserve source context and method status rather than generic numeric scoring. Native site and two material pages web reader inaccessible; no outage/rank/traffic claim."
+    },
+    "audit": {
+      "monthly": "Already fulfilled December UK HS330129 report; no duplicate.",
+      "delta": "New evidence fields optical conventions, sorption mechanism limitations, analytical reporting qualifiers, response geometry, reciprocal gas-liquid constant basis. Current developer 30 distinct identity checks not counted. Technical review, source rights and material-specific evidence remain unresolved.",
+      "releaseGates": "Current main lacks approved daily-import marker candidate. Existing named editor, private draft and review workflow; no actual review, PostgreSQL import, authorized Hostinger deployment or signed-out public proof."
+    },
+    "validation": {
+      "priorRecords": 20,
+      "nativeFiles": 25,
+      "unique": true,
+      "resourceFields": 24
+    }
+  },
+  "validation": {
+    "errors": [],
+    "controls": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "prior": 20,
+    "native": 33,
+    "bodyValid": true,
+    "pillarUnique": true,
+    "pillarHeld": true,
+    "blankHeaderCount": 24,
+    "blank": true,
+    "resourceHeld": true,
+    "old": [
+      {
+        "slug": "1-hexadecanol",
+        "sourceIndex": 7,
+        "matches": true,
+        "priorMention": false
+      },
+      {
+        "slug": "1-methoxypropan-2-ol",
+        "sourceIndex": 8,
+        "matches": true,
+        "priorMention": false
+      },
+      {
+        "slug": "1-octen-3-ol",
+        "sourceIndex": 10,
+        "matches": true,
+        "priorMention": false
+      },
+      {
+        "slug": "1-octen-3-one",
+        "sourceIndex": 11,
+        "matches": true,
+        "priorMention": false
+      },
+      {
+        "slug": "1-penten-3-ol",
+        "sourceIndex": 12,
+        "matches": true,
+        "priorMention": false
+      }
+    ]
+  }
+}
