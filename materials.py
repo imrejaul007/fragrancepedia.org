@@ -174,7 +174,8 @@ def profile(h, path, r):
     context = CLASSES.get(family,"")
     body = (f'<article class="reference-body"><span class="eyebrow">Compound identity</span>'
             f'<h1>{e(name)}</h1><p class="answer">{e(desc)}</p>{facts(r)}'
-            f'<p><a href="{e(checker)}">Check this name and CAS number</a></p>'
+            f'<p><a href="{e(checker)}">Check this name and CAS number</a> · '
+            f'<a href="{REFERENCE_ROOT}{e(r["inchikey"])}">Versioned identity record (JSON)</a></p>'
             f'<h2>How to distinguish it</h2><p>{e(r["note"])}</p>'
             f'<p><a href="{e(compare_url(r["slug"],other["slug"]))}">Compare {e(name)} and {e(other["name"])}</a></p>'
             f'{example}<p>{e(context)}</p>{evidence(r)}<aside>{SCOPE}</aside>'
@@ -195,7 +196,32 @@ def profile(h, path, r):
                        crumbs=[("Home", "/"), (TITLE, "/materials"), (name, path)]))
 
 
+REFERENCE_ROOT = "/api/v2/identities/"
+BY_STRUCTURE = {r["inchikey"]: r for r in DATA.values()}
+
+
+def reference_record(row):
+    """Stable across slug changes. Revision describes exported fields only."""
+    from hashlib import sha256
+    import json
+    record = {k: row[k] for k in ("name", "cas", "inchikey", "formula", "aliases",
+                                   "chemical_class", "url", "source_url")}
+    record.update(schema_version=1, scope=SCOPE, reference_url=SITE + REFERENCE_ROOT + row["inchikey"])
+    payload = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    record["revision"] = sha256(payload.encode("utf-8")).hexdigest()
+    return record
+
+
 def get(h, path, args):
+    if path.startswith(REFERENCE_ROOT):
+        row = BY_STRUCTURE.get(path[len(REFERENCE_ROOT):])
+        if args:
+            h.reply(400, json_safe({"error":"No query parameters accepted"}), "application/json")
+        elif row is None:
+            h.reply(404, json_safe({"error":"Unknown structure key"}), "application/json")
+        else:
+            h.reply(200, json_safe(reference_record(row)), "application/json")
+        return True
     if path == "/api/v2/materials":
         page = args.get("page", ["1"])[0]
         family = args.get("family", [""])[0]
