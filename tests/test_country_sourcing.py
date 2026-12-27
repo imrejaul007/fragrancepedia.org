@@ -69,3 +69,11 @@ class CountrySourcingTests(unittest.TestCase):
                   "fragrance oil supplier and manufacturer in Canada","Canadian fragrance ingredients"]:
             self.assertEqual(suggest(q),"")
         self.assertEqual(suggest("suppliers", None),"")
+
+class EvidenceBoundaryTests(unittest.TestCase):
+    def test_bahrain_source_is_local_retail_only(self):
+        r = COUNTRIES["bh"]
+        self.assertEqual(r["currency"], "BHD")
+        self.assertIn("en-bh.ajmal.com/", r["source"])
+        self.assertIn("retail", r["source_title"])
+        self.assertNotEqual(r["source"], COUNTRIES["sa"]["source"])
