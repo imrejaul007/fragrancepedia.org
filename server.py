@@ -31,7 +31,7 @@ def listing(kind=None,q="",country="",page=1):
     if country:
         sql+=" AND country_code=%s";params.append(country)
     if q:
-        sql+=" AND to_tsvector('simple',title || ' ' || summary || ' ' || body) @@ plainto_tsquery('simple',%s)";params.append(q)
+        sql+=" AND to_tsvector('simple',coalesce(title,'') || ' ' || coalesce(summary,'') || ' ' || coalesce(body,'')) @@ plainto_tsquery('simple',%s)";params.append(q)
     sql+=" ORDER BY title,id LIMIT 25 OFFSET %s";params.append((page-1)*24)
     with db() as c:
         return c.execute(sql,params).fetchall()
