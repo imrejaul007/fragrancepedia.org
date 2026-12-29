@@ -52,6 +52,9 @@ def robots():
     if os.getenv("FP_ALLOW_TRAINING")!="1":text+="\nUser-agent: GPTBot\nDisallow: /\n"
     return text+"\nSitemap: "+SITE+"/sitemap.xml\n"
 def meta(title,description,path,noindex):
+    # Keep private search terms and moderation paths out of shared link previews.
+    if noindex:
+        return '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
     from publication import excerpt
     from ui import GUIDE_ART
     section, _, slug = path.strip("/").partition("/")
