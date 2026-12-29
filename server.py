@@ -7,7 +7,7 @@ import ui
 import hashlib
 from pathlib import Path
 
-ASSETS = {"/"+name: (Path(__file__).parent/name).read_bytes() for name in ("style.css","navigation.js")}
+ASSETS = {"/"+name: (Path(__file__).parent/name).read_bytes() for name in ("style.css","navigation.js","fieldwork.css","fieldwork.js","fieldwork.html")}
 VERSIONS = {path:path+"?v="+hashlib.sha256(body).hexdigest()[:16] for path,body in ASSETS.items()}
 STYLE_LINK = '<link rel="stylesheet" href="'+VERSIONS["/style.css"]+'">'
 NAV_SCRIPT = '<script defer src="'+VERSIONS["/navigation.js"]+'"></script>'
@@ -141,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if p in ASSETS:
-            mime = "text/css" if p.endswith(".css") else "application/javascript"
+            mime = "text/html" if p.endswith(".html") else "text/css" if p.endswith(".css") else "application/javascript"
             return self.reply(200,ASSETS[p],mime+"; charset=utf-8")
         if ui.serve_art(self,p):return
         try:
