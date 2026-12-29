@@ -79,8 +79,10 @@ def get(h,p,a):
         from server import db
         from email.utils import format_datetime
         with db() as c:rows=c.execute("SELECT kind,slug,title,summary,updated_at FROM records WHERE status='published' ORDER BY updated_at DESC,id DESC LIMIT 50").fetchall()
-        items="".join("<item><title>"+e(r["title"])+"</title><link>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</link><guid>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</guid><description>"+e(r["summary"])+"</description><pubDate>"+e(format_datetime(r["updated_at"]))+"</pubDate></item>" for r in rows)
-        h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Fragrancepedia database record updates</title><link>'+e(SITE+"/")+'</link><description>Latest 50 published database records. Guides, glossary terms and compound revisions are separate.</description>'+items+'</channel></rss>',"application/rss+xml");return True
+        def clean(value):
+            return e(re.sub(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]", "", value or ""))
+        items="".join("<item><title>"+clean(r["title"])+"</title><link>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</link><guid>"+e(SITE+"/"+r["kind"]+"/"+r["slug"])+"</guid><description>"+clean(r["summary"])+"</description><pubDate>"+e(format_datetime(r["updated_at"]))+"</pubDate></item>" for r in rows)
+        h.reply(200,'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><atom:link href="'+e(SITE+'/feed.xml')+'" rel="self" type="application/rss+xml"/><title>Fragrancepedia database record updates</title><link>'+e(SITE+"/")+'</link><description>Latest 50 published database records. Guides, glossary terms and compound revisions are separate.</description>'+items+'</channel></rss>',"application/rss+xml");return True
     if p=="/.well-known/fragrancepedia.json":
         h.reply(200,json_safe({"name":"Fragrancepedia","website":SITE,"openapi":SITE+"/openapi.json","mcp":{"url":SITE+"/api/mcp","status":"experimental read-only"},"sitemap":SITE+"/sitemap.xml","feed":SITE+"/feed.xml","editorialPolicy":SITE+"/editorial","referenceLibrary":SITE+"/guides","compoundReference":SITE+"/materials","identityCheck":SITE+"/materials/check","disclosure":SITE+"/transparency"}),"application/json");return True
     if p=="/webmcp.js":
