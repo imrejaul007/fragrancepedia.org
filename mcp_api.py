@@ -150,6 +150,7 @@ def openapi():
         ("/api/v1/trade-statistics","Reviewed HS 330290 trade statistics, 24 rows per page",["reporter","year","flow","classification","page"]),
         ("/api/v1/trade-statistics/compare","Compare with the prior year in nominal USD for one reporter, flow and HS revision",TRADE_PAIR),
         ("/api/v2/materials","Compact compound index, 24 profiles per page. Use v1 for a full export.",["q","family","page"]),
+        ("/api/v1/coverage","Published record counts, guide sources and latest review by ISO alpha-2 country or territory",["country"]),
         ("/api/v1/sourcing","Market research guides, searchable by two-letter country code",["country"])
     ]:
         paths[path]={"get":{"summary":desc,"parameters":[{"name":x,"in":"path" if "{"+x+"}" in path else "query","required":"{"+x+"}" in path,"schema":{"type":"string"}} for x in params],"responses":{"200":{"description":"Source-attributed public data"},"400":{"description":"Invalid request"}}}}
@@ -180,7 +181,7 @@ def openapi():
             "content":{"application/json":{"schema":schema}}}}}}
     lists = {"records":"records","export":"records","fragrances":"records","match":"matches","market":"observations",
              "buyers":"buyers","rankings":"assessments","reviews":"reviews","materials":"materials","glossary":"terms",
-             "answers":"references","studies":"studies","guides":"guides","sourcing":"countries","trade-statistics":"data"}
+             "answers":"references","studies":"studies","guides":"guides","coverage":"markets","sourcing":"countries","trade-statistics":"data"}
     for path, spec in paths.items():
         responses = spec["get"]["responses"]
         field = lists.get(path.rsplit("/",1)[-1])

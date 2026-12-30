@@ -121,24 +121,21 @@ def get_extra(h,p,a):
         if not enabled():return page(h,"Contribute","<h1>Contribute to Fragrancepedia</h1><p>Private submissions are currently closed. <a href='/corrections'>Report a public reference error</a>.</p>",p,True)
         body='<h1>Contribute privately</h1><p>Submit a listing request, buyer requirement, research, correction or genuine review. Nothing is automatically published. Contact '+e(os.getenv("FP_CONTACT_EMAIL"))+' for privacy and removal requests.</p><form method="post" action="/submit"><label>Type<select name="type">'+''.join('<option>'+x+'</option>' for x in ("supplier","buyer","rfq","correction","review","research","document"))+'</select></label>'+''.join(field(k,"",k=="message") for k in ("name","email","country_code","application","message"))+'<label class="honeypot">Leave blank <input name="website" tabindex="-1" autocomplete="off"></label><label><input type="checkbox" name="consent" value="yes" required> I consent to private processing for this request. Publication requires separate approval.</label><button>Submit privately</button></form>'
         return page(h,"Contribute",body,p,True)
-    if p == "/country-directory":
-        from country_sourcing import COUNTRIES
+    if p in ("/country-directory", "/api/v1/coverage"):
+        from market_coverage import snapshot, render, API
         with db() as c:
-            totals = {r["country_code"]:r["total"] for r in c.execute(
-                "SELECT country_code,count(*) AS total FROM records WHERE status='published' AND country_code IS NOT NULL GROUP BY country_code").fetchall()}
-        body = '<h1>Country and territory directory</h1><p>Browse available buying guides and published local records. A guide does not confirm local supplier availability.</p><div class="grid">'
-        for code,name in countries():
-            market = code.lower()
-            count = totals.get(code,0)
-            if not count and market not in COUNTRIES:
-                continue
-            body += '<article class="tile"><h2>'+e(name)+'</h2>'
-            if count:
-                body += f'<p><a href="/country-directory/{market}">Published records ({count})</a></p>'
-            if market in COUNTRIES:
-                body += f'<p><a href="/sourcing/{market}">Sourcing guide for {e(name)}</a></p>'
-            body += '</article>'
-        return page(h,"Country and territory directory",body+'</div><p>Other markets are pending evidence review. <a href="/guides/buyer-rfq">Prepare an international inquiry</a>.</p>',p)
+            markets = snapshot(c, countries())
+        if p == API:
+            code = one(a, "country").upper()
+            if code:
+                markets = [m for m in markets if m["code"] == code]
+                if not markets:
+                    return api(h, {"error":"Unknown country"}, 404)
+            return api(h, {"markets":markets})
+        h.reply(200, shell("Country and territory directory",
+            "Browse fragrance oil sourcing guides, published records, review dates and coverage gaps by market and region.",
+            p, render(markets), crumbs=[("Home","/"),("Country directory",p)]))
+        return True
     if re.fullmatch("/country-directory/[a-z]{2}",p):
         from country_sourcing import COUNTRIES
         code=p[-2:].upper()
