@@ -6,7 +6,7 @@ class Handler:
         self.status,self.body,self.content_type=status,body,content_type
 class CountrySourcingTests(unittest.TestCase):
     def test_pages(self):
-        self.assertEqual(len(COUNTRIES),29)
+        self.assertEqual(len(COUNTRIES),39)
         for path in sitemap_paths():
             h=Handler()
             self.assertTrue(get(h,path,{}))
@@ -20,6 +20,19 @@ class CountrySourcingTests(unittest.TestCase):
         self.assertEqual(r["countries"][0]["country"],"Indonesia")
         self.assertIn("not observed user searches",r["method"])
         self.assertEqual(len(r["countries"][0]["queries"]),5)
+    def test_priority_and_dates(self):
+        from market_coverage import PRIORITY
+        from country_sourcing import matching_country
+        self.assertFalse(set(PRIORITY)-{k.upper() for k in COUNTRIES})
+        self.assertEqual(matching_country("Czech Republic"),"cz")
+        for code in ("us","cn","kr","eg","th"):
+            h=Handler()
+            get(h,"/api/v1/sourcing",{"country":[code]})
+            row=json.loads(h.body)["countries"][0]
+            get(h,"/sourcing/"+code,{})
+            self.assertIn(row["as_of"],h.body)
+            self.assertIn(row["source"],h.body)
+
     def test_filter(self):
         h=Handler();get(h,"/sourcing",{"q":["Pakistan"]})
         self.assertIn("/sourcing/pk",h.body)

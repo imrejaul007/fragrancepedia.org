@@ -590,6 +590,186 @@
         "lang": "tr",
         "phrase": "Bir litrelik ambalajın net ağırlığı nedir? Toptan sipariş ile paylaşımlı alımın teslim süreleri farklı mı?"
       }
+    },
+    {
+      "code": "cn",
+      "country": "China",
+      "currency": "CNY",
+      "language": "zh",
+      "queries": [
+        "蜡烛香精厂家",
+        "香精批发",
+        "香薰蜡烛香精样品",
+        "日化香精供应商",
+        "香精起订量"
+      ],
+      "advice": "Separate a factory pickup quote from delivery to your forwarder. Match the sample code to the production specification before comparing bulk tiers.",
+      "question": "Can you quote the same formula ex works and delivered to my consolidation warehouse?",
+      "source": "https://yincheefragrance.com/",
+      "source_title": "Yinchee fragrance manufacturing catalogue",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "ru",
+      "country": "Russia",
+      "currency": "RUB",
+      "language": "ru",
+      "queries": [
+        "отдушки для свечей оптом",
+        "ароматизаторы для воска",
+        "образцы отдушек",
+        "отдушки для соевого воска",
+        "производитель отдушек"
+      ],
+      "advice": "Compare wax-specific testing and the quantity required per scent. A mixed sample order may have a different minimum from production orders.",
+      "question": "Does the wholesale threshold apply to each fragrance or to the combined order?",
+      "source": "https://aromlight.ru/otdushki/dlya-svechey",
+      "source_title": "AromaLight candle fragrance range",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "kr",
+      "country": "South Korea",
+      "currency": "KRW",
+      "language": "ko",
+      "queries": [
+        "캔들 프래그런스 오일",
+        "향료 도매",
+        "디퓨저 향료",
+        "캔들 향료 샘플",
+        "향료 제조사"
+      ],
+      "advice": "For a listing in millilitres or litres, ask for net fill mass before comparing a kilogram quote. Separate the candle and diffuser tests.",
+      "question": "What is the net weight of the one-litre option for this scent?",
+      "source": "https://m.dammall.co.kr/product/%EB%A7%91%EC%9D%84%EB%8B%B4-%EC%95%84%EB%A1%9C%EB%A7%88-%ED%94%84%EB%9E%98%EA%B7%B8%EB%9F%B0%EC%8A%A4-%EC%98%A4%EC%9D%BC-%ED%94%84%EB%A3%A8%ED%8B%B0-%ED%94%8C%EB%A1%9C%EB%9E%84-%EB%A8%B8%EC%8A%A4%ED%81%AC-500ml1l-%EC%BA%94%EB%93%A4-%EB%94%94%ED%93%A8%EC%A0%80-%EB%A7%8C%EB%93%A4%EA%B8%B0-%ED%96%A5%EB%A3%8C-%EC%9E%AC%EB%A3%8C/10306/category/1716/display/1/",
+      "source_title": "Dammall fragrance oil volume options",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "eg",
+      "country": "Egypt",
+      "currency": "EGP",
+      "language": "ar",
+      "queries": [
+        "زيوت عطرية بالجملة مصر",
+        "عطور للشمع",
+        "زيت عود بالجملة",
+        "عينات زيوت عطرية",
+        "مورد زيوت عطرية القاهرة"
+      ],
+      "advice": "An oud fragrance name describes a scent profile. Confirm whether the quote covers a compounded fragrance or a distilled material and request the exact grade.",
+      "question": "Can you identify the product code and provide wax test results for that code?",
+      "source": "https://silkrouteeg.com/products/oud-seasons-fragrance-oil",
+      "source_title": "Silk Route Egypt oud fragrance listing",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "ar",
+      "country": "Argentina",
+      "currency": "ARS",
+      "language": "es",
+      "queries": [
+        "esencias para velas por mayor",
+        "fragancias para cera de soja",
+        "esencias para sahumerios",
+        "proveedor de esencias Argentina",
+        "muestras de fragancias"
+      ],
+      "advice": "Separate incense inputs from soy candle fragrances. For an ARS quotation, record the validity window and compare delivery to your province on the same date.",
+      "question": "Can I combine scents to reach the wholesale minimum and when does the quote expire?",
+      "source": "https://insumosoeste.com/",
+      "source_title": "Insumos Oeste wholesale catalogue",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "ch",
+      "country": "Switzerland",
+      "currency": "CHF",
+      "language": "de",
+      "queries": [
+        "Duftöl für Kerzen Schweiz",
+        "Kerzendüfte Grosshandel",
+        "Duftöl Muster",
+        "Duftöl für Sojawachs",
+        "Kerzenduft Lieferant"
+      ],
+      "advice": "Compare domestic CHF prices with a cross-border offer delivered to the same postcode. Separate retail bottle cost from refill pricing.",
+      "question": "What is the delivered price in CHF for the next pack size including handling?",
+      "source": "https://www.hongler-kerzen.ch/selber-kerzen-machen/farben-und-duefte/duefte/",
+      "source_title": "Hongler candle making supplies",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "sg",
+      "country": "Singapore",
+      "currency": "SGD",
+      "language": "en",
+      "queries": [
+        "fragrance oil Singapore",
+        "candle fragrance wholesale Singapore",
+        "reed diffuser oil supplier Singapore",
+        "fragrance sample kit Singapore",
+        "bulk candle scent SGD"
+      ],
+      "advice": "Check whether a local listing is ready for collection or ordered from overseas. Separate sample availability from replenishment lead time.",
+      "question": "Can I collect the trial pack locally and reserve the same formula for a repeat order?",
+      "source": "https://www.beadsandnails.com/fragrance-oil/",
+      "source_title": "Beads and Nails Singapore fragrance range",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "cz",
+      "country": "Czechia",
+      "currency": "CZK",
+      "language": "cs",
+      "queries": [
+        "vonné oleje do vosku",
+        "vůně do svíček",
+        "velkoobchod vonné oleje",
+        "vzorky vůní do svíček",
+        "vonné oleje do sójového vosku"
+      ],
+      "advice": "Check whether a wax fragrance was tested in a container candle or a wax melt. Request the base and evaluation conditions before comparing performance.",
+      "question": "Which wax and vessel did you use for the burn evaluation?",
+      "source": "https://www.svetsvickaru.cz/vonne-oleje-do-vosku/",
+      "source_title": "Svět svíčkařů wax fragrance range",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "be",
+      "country": "Belgium",
+      "currency": "EUR",
+      "language": "fr",
+      "queries": [
+        "parfum pour bougies Belgique",
+        "fragrance pour cire végétale",
+        "fournisseur de parfums Belgique",
+        "échantillons parfum bougie",
+        "parfum bougie en gros"
+      ],
+      "advice": "Use finished candles to describe the scent direction only. For raw fragrance, request a separate concentrate specification and ask which documentation languages are available.",
+      "question": "Do you supply the concentrate separately with French or Dutch documentation?",
+      "source": "https://www.horiance.be/",
+      "source_title": "Horiance finished candle range in Belgium",
+      "as_of": "2026-12-30"
+    },
+    {
+      "code": "th",
+      "country": "Thailand",
+      "currency": "THB",
+      "language": "th",
+      "queries": [
+        "หัวน้ำหอมทำเทียน",
+        "หัวน้ำหอมขายส่ง",
+        "น้ำหอมสำหรับเทียนหอม",
+        "ตัวอย่างหัวน้ำหอม",
+        "หัวน้ำหอมสำหรับไขถั่วเหลือง"
+      ],
+      "advice": "Distinguish essential oils from compounded candle scents when browsing mixed categories. Confirm the fragrance code, pack weight and dispatch province.",
+      "question": "Can you quote the sample and bulk pack of the same candle fragrance with domestic delivery?",
+      "source": "https://www.chankapor.com/category/27/%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%96%E0%B8%B8%E0%B8%94%E0%B8%B4%E0%B8%9A%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%99/%E0%B8%81%E0%B8%A5%E0%B8%B4%E0%B9%88%E0%B8%99%E0%B8%9C%E0%B8%AA%E0%B8%A1%E0%B8%97%E0%B8%B3%E0%B9%80%E0%B8%97%E0%B8%B5%E0%B8%A2%E0%B8%99-%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%A1%E0%B8%B1%E0%B8%99%E0%B8%AB%E0%B8%AD%E0%B8%A1%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%AB%E0%B8%A2-fragrance-oil",
+      "source_title": "Chankapor candle fragrance category",
+      "as_of": "2026-12-30"
     }
   ]
 }

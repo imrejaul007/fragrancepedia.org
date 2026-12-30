@@ -42,7 +42,7 @@ def snapshot(connection, names):
             directory=SITE+"/country-directory/"+code.lower() if row.get("total") else None,
             guide=SITE+"/sourcing/"+code.lower() if guide else None,
             guide_source=guide["source"] if guide else None,
-            guide_as_of=DATA["as_of"] if guide else None))
+            guide_as_of=guide.get("as_of", DATA["as_of"]) if guide else None))
     return markets
 
 
