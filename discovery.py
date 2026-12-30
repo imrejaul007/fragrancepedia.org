@@ -15,6 +15,11 @@ def graph(path,title,description,node=None,crumbs=None):
     if path in REVISED:
         page["dateModified"] = REVISED[path]
     nodes=[organization(),website,page]
+    if path == "/" and not node:
+        from ui import FEATURES
+        node = {"@type":"ItemList","name":"Explore the library","itemListElement":[
+            {"@type":"ListItem","position":i,"name":label,"url":SITE+"/"+slug}
+            for i,(slug,label,_,_) in enumerate(FEATURES,1)]}
     if node:
         node=dict(node);node.pop("@context",None)
         for key in ("citation","dateModified"):
@@ -63,9 +68,17 @@ def meta(title,description,path,noindex):
            "documentation":"book","studies":"lab","developers":"lab"}.get(section,"fragrance")
     if section=="guides":
         art=GUIDE_ART.get(slug,"book")
+    if path == "/":
+        art = "folio"
+    alternate = ""
+    if slug and "/" not in slug and slug not in ("compare","check"):
+        endpoint = {"guides":"/api/v1/guide/", "materials":"/api/v1/materials/",
+                    "sourcing":"/api/v1/sourcing?country="}.get(section)
+        if endpoint:
+            alternate = '<link rel="alternate" type="application/json" href="'+e(SITE+endpoint+slug)+'">'
     props = {"type":"website","site_name":"Fragrancepedia","title":title,
              "description":excerpt(description),"url":SITE+path,"image":SITE+"/art/"+art+".webp"}
-    return ("".join(f'<meta property="og:{k}" content="{e(v)}">' for k,v in props.items())
+    return (alternate + "".join(f'<meta property="og:{k}" content="{e(v)}">' for k,v in props.items())
             + '<meta name="twitter:card" content="summary_large_image">'
             '<link rel="alternate" type="application/rss+xml" title="Published database record updates" href="/feed.xml">'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')

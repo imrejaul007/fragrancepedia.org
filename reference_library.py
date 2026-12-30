@@ -49,5 +49,14 @@ def get(h,p,a):
     canonical="/guides/"+slug
     if p.startswith("/api/"):
         h.reply(200,json_safe(dict(v,url=SITE+canonical,status="educational editorial guide; not independently tested")),"application/json");return True
-    body='<article class="reference-body"><span class="eyebrow">Educational reference · Editorial guidance</span><h1>'+e(v["title"])+'</h1><p class="answer"><strong>'+e(v["answer"])+'</strong></p>'+''.join('<h2>'+e(t)+'</h2><p>'+e(d)+'</p>' for t,d in v["sections"])+'<aside><strong>Scope:</strong> This is a practical editorial guide, not a laboratory finding, regulatory determination or supplier endorsement. Qualified review is required for product-specific decisions.</aside><h2>Primary references</h2><ul>'+''.join('<li><a href="'+e(u)+'">'+e(t)+'</a></li>' for t,u in v["sources"])+'</ul><h2>Related resources</h2><ul>'+''.join('<li><a href="/guides/'+k+'">'+e(GUIDE_DATA[k]["title"])+'</a></li>' for k in v["related"] if k in GUIDE_DATA)+'</ul><p><a href="/materials">Aroma compound reference</a> · <a href="/sourcing">Country sourcing guides</a> · <a href="/guides/buyer-rfq">Quotation checklist</a> · <a href="/calculators">Calculators</a> · <a href="/editorial">Editorial policy</a></p></article>'
+    links = ''.join(f'<a href="#part-{i}">{e(t)}</a>' for i,(t,_) in enumerate(v["sections"],1))
+    sections = ''.join(f'<h2 id="part-{i}">{e(t)}</h2><p>{e(d)}</p>' for i,(t,d) in enumerate(v["sections"],1))
+    tool = {"candle-trial":"wax-load","fragrance-load":"finished-load","price-per-kg":"unit-price"}.get(slug)
+    action = f'<a href="/calculators/{tool}">Open calculator</a>' if tool else ''
+    body = f"""<article class="reference-body"><span class="eyebrow">Educational reference · Editorial guidance</span>
+    <h1>{e(v['title'])}</h1><p class="answer"><strong>{e(v['answer'])}</strong></p>
+    <nav class="chapter" aria-label="On this page"><a href="#references">Primary references</a>
+    {action}<a href="/api/v1/guide/{slug}">Guide data (JSON)</a></nav>
+    <details class="chapter-list"><summary>On this page</summary>{links}<a href="#related">Related resources</a></details>
+    {sections}"""+'<aside><strong>Scope:</strong> This is a practical editorial guide, not a laboratory finding, regulatory determination or supplier endorsement. Qualified review is required for product-specific decisions.</aside><h2 id="references">Primary references</h2><ul>'+''.join('<li><a href="'+e(u)+'">'+e(t)+'</a></li>' for t,u in v["sources"])+'</ul><h2 id="related">Related resources</h2><ul>'+''.join('<li><a href="/guides/'+k+'">'+e(GUIDE_DATA[k]["title"])+'</a></li>' for k in v["related"] if k in GUIDE_DATA)+'</ul><p><a href="/materials">Aroma compound reference</a> · <a href="/sourcing">Country sourcing guides</a> · <a href="/guides/buyer-rfq">Quotation checklist</a> · <a href="/calculators">Calculators</a> · <a href="/editorial">Editorial policy</a></p></article>'
     h.reply(200,shell(v["title"],v["answer"],p,body,schema={"@type":"WebPage","name":v["title"],"citation":[u for t,u in v["sources"]]},crumbs=[("Home","/"),("Reference guides","/guides"),(v["title"],p)]));return True

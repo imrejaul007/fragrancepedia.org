@@ -30,8 +30,8 @@ PEN = icon('<path d="m4 16 13-13a3 3 0 0 1 4 4L8 20l-5 1zM15 5l4 4"/>')
 MENU = icon('<path d="M2 6h20M2 12h20M2 18h20"/>')
 BRAND = ('<a class="brand" href="/"><img src="/art/mark.svg" width="50" height="50" alt="">'
          'Fragrancepedia</a>')
-NAV = [('/', 'Home'), ('/guides', 'Guides'), ('/glossary', 'Glossary'), ('/materials', 'Compounds'),
-       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/sourcing', 'Sourcing'), ('/about', 'About')]
+NAV = [('/guides', 'Guides'), ('/glossary', 'Glossary'), ('/materials', 'Compounds'),
+       ('/calculators', 'Calculators'), ('/answers', 'Answers'), ('/sourcing', 'Sourcing'), ('/#directory', 'Directory')]
 
 def header(path):
     links = ''
@@ -41,9 +41,9 @@ def header(path):
     return f"""<header><div class="wrap mast">{BRAND}
     <nav aria-label="Main">{links}</nav>
     <div class="utilities"><a class="find" href="{'/#q' if path == '/' else '/search'}" aria-label="Search Fragrancepedia">{SEARCH}</a>
-    <a class="contribute" href="/corrections">{PEN} Corrections</a>
+    <a class="contribute" href="/about">About us</a>
     <details class="mobile-nav"><summary aria-label="Menu">{MENU}</summary>
-    <nav aria-label="Mobile">{links}<a href="/#directory">Directory</a><a href="/corrections">Corrections</a></nav>
+    <nav aria-label="Mobile">{links}<a href="/about">About</a><a href="/corrections">Corrections</a></nav>
     </details></div></div></header>"""
 
 def footer():
@@ -63,14 +63,14 @@ def footer():
     for label, entries in groups.items():
         links = ''.join(f'<a href="/{url}">{escape(text)}</a>' for url,text in entries)
         html += f'<div><strong>{label}</strong>{links}</div>'
-    return (f'<footer><div class="wrap"><div>{BRAND}<p>Free reference project</p>'
-            f'<p>Knowledge. Science.<br>Transparency. Connection.</p></div>{html}</div></footer>')
+    return (f'<footer><div class="wrap"><div>{BRAND}<p>Free fragrance oil reference</p>'
+            f'<p><a href="/corrections">Report a correction</a></p></div>{html}</div></footer>')
 
 FEATURES = [
-    ('guides','book','Reference guides','Learn to source oils, read documents and evaluate samples.'),
-    ('materials','flowers','Aroma compounds','Search {count} profiles by CAS number, name or molecular formula.'),
-    ('calculators','lab','Calculators','Work out fragrance load, dilution and batch costs.'),
-    ('sourcing','globe','Sourcing by country','Explore buying terms, questions and quotation checks across 18 markets.'),
+    ('materials', 'Aroma compounds', 'Find a name, CAS number or formula.', 'M4 7l8-5 8 5v10l-8 5-8-5z M8 9l4-2.5 M16 9v6 M8 15l4 2.5'),
+    ('guides', 'Reference guides', 'Read a specification or plan a trial.', 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15'),
+    ('calculators', 'Calculators', 'Calculate dilution, load and cost.', 'M8 2h8 M10 2v7L3 20q0 2 2 2h14q2 0 2-2L14 9V2 M7 14h10'),
+    ('sourcing', 'Country guides', 'Compare local buying terms and quotes.', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2q-9 10 0 20 9-10 0-20'),
 ]
 READS = [
     ('fragrance-oil-vs-essential-oil','citrus','The basics','Fragrance oils and essential oils compared'),
@@ -107,25 +107,34 @@ def section_path(kind):
 
 def home(published=()):
     from materials import DATA
+    from country_sourcing import COUNTRIES
+    from reference_data import GUIDE_DATA
+    from professional_tools import TOOLS
+    totals = (len(DATA), len(GUIDE_DATA), len(TOOLS), len(COUNTRIES))
     features = ''.join(f"""
-        <a href="/{slug}" class="feature"><div class="frame"><img src="/art/{art}.webp" alt="" width="760" height="504"></div>
-        <h3>{label}{ARROW}</h3><p>{copy.format(count=len(DATA))}</p></a>""" for slug, art, label, copy in FEATURES)
+        <a href="/{slug}" class="feature entry">
+        <div class="symbol">{icon('<path d="'+drawing+'"/>')} {count} {unit}</div>
+        <h3>{label}{ARROW}</h3><p>{copy}</p></a>"""
+        for (slug,label,copy,drawing),count,unit in zip(FEATURES,totals,("profiles","articles","tools","markets")))
     reads = ''.join(f"""
         <a href="/guides/{slug}" class="feature"><div class="frame"><img loading="lazy" src="/art/{art}.webp" alt="" width="760" height="504"></div>
         <span class="eyebrow">{label}</span><h3>{title}</h3></a>""" for slug, art, label, title in READS)
     return f"""
     <section class="cover"><div class="wrap spread">
-      <div class="intro"><span class="eyebrow">Open knowledge network</span>
-      <h1>The world of<br><em>fragrance oils</em></h1>
-      <p>Look up ingredients, compare supplier documents and calculate batch quantities with free fragrance oil guides and tools.</p>
+      <div class="intro"><span class="eyebrow">Free reference library</span>
+      <h1>Fragrance oil<br><em>encyclopedia</em></h1>
+      <p>Identify aroma compounds, check supplier documents and calculate fragrance loads.</p>
       <form role="search" action="/search">{SEARCH}
-      <input type="search" name="q" id="q" aria-label="Search Fragrancepedia" placeholder="Search this library…" maxlength="150" required>
+      <input type="search" name="q" id="q" aria-label="Search Fragrancepedia" placeholder="Name, CAS number or topic…" maxlength="150" required>
       <button>Search</button></form>
       <div class="examples"><strong>Try</strong><a href="/materials/vanillin">Vanillin</a><a href="/guides/ifra-certificate">IFRA certificates</a><a href="/guides/fragrance-load">Fragrance load</a></div></div>
-      <img class="plate" src="/art/fragrance.webp" srcset="/art/fragrance-small.webp 660w, /art/fragrance.webp 1200w" sizes="(max-width: 740px) 92vw, (min-width: 1400px) 640px, 48vw" width="1200" height="800" fetchpriority="high" alt="Botanical illustration of a fragrance flask surrounded by rose, jasmine, lavender, bergamot and vanilla pods">
+      <img class="plate" src="/art/folio.webp" srcset="/art/folio-small.webp 660w, /art/folio.webp 1200w" sizes="(max-width: 740px) 100vw, 58vw" width="1200" height="800" fetchpriority="high" alt="Amber oil in a glass flask with a magnolia flower and vanilla pods">
     </div></section>
     <section class="wrap block"><div class="section-head"><h2>Explore the library</h2><a href="#directory">All topics {ARROW}</a></div>
-      <div class="columns">{features}</div></section>
+      <div class="columns">{features}</div>
+      <nav class="shortcuts" aria-label="Quick tools"><strong>Quick tools</strong>
+      <a href="/materials/check">Check a CAS number</a><a href="/calculators/wax-load">Calculate candle load</a>
+      <a href="/guides/buyer-rfq">Prepare a quote request</a><a href="/developers">Open data &amp; API</a></nav></section>
     <section class="reading"><div class="wrap block"><div class="section-head"><h2>Selected guides</h2><a href="/guides">All guides {ARROW}</a></div>
       <div class="columns">{reads}</div></div></section>
     <section class="wrap compare-call"><div><span class="eyebrow">Compound spotlight</span>
@@ -155,6 +164,7 @@ def guide_index(guides):
         <h2><a href="/guides/{key}">{escape(item['title'])}</a></h2><p>{escape(item['answer'])}</p></article>"""
         for key,item in guides.items())
     return ('<h1>Fragrance oil reference library</h1><p>Practical sourcing and documentation checklists with links to primary sources.</p>'
+            '<div class="guide-filter" hidden><label>Filter guides <input type="search" placeholder="Try candles, IFRA or sourcing"></label><output aria-live="polite"></output></div>'
             f'<div class="grid guides">{cards}</div>')
 
 def illustrate(path,body):

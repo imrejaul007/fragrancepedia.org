@@ -60,7 +60,7 @@ def shell(title,desc,path,body,noindex=False,schema=None,crumbs=None,edition=Non
 def source_cards():
     return ''.join('<article class="tile"><h2><a href="'+e(url)+'">'+e(title)+'</a></h2><p>'+e(desc)+'</p></article>' for title,url,desc in SOURCES)
 def homepage(published=()):
-    return shell("The global fragrance oil knowledge network",
+    return shell("Fragrance Oil Encyclopedia, Guides and Calculators",
                  "Explore fragrance oil guides, aroma compounds, formulation calculators and country sourcing checklists.",
                  "/",ui.home(published))
 
