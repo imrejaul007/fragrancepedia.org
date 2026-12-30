@@ -98,7 +98,27 @@ def verify_directory(origin, read=fetch):
         require(any(n.get("@type")=="Organization" and n.get("identifier")=="FP-"+str(row["id"])
                     for n in graph),"Missing organization schema "+path)
     require("/corrections" in get("/buyer-listing"),"Missing buyer withdrawal instructions")
-    return dict(counts, reviewed_profiles=len(expected))
+    markets = json.loads(get("/api/v1/coverage"))["markets"]
+    by_code = {market["code"]:market for market in markets}
+    require(len(by_code)==len(markets), "Duplicate coverage code")
+    require(len({m["region"] for m in markets})==13, "Regional navigation incomplete")
+    priority = [m for m in markets if m["priority"]]
+    require(len(priority)==30, "Priority market count changed")
+    require(json.loads(get("/api/v1/coverage?country=us"))["markets"]==[by_code["US"]],
+            "US pilot filter disagrees with full coverage")
+    directory = get("/country-directory")
+    for code,market in by_code.items():
+        require(0<=market["dated_records"]<=market["published"], "Invalid review count "+code)
+        require(bool(market["directory"])==bool(market["published"]), "Directory count mismatch "+code)
+        for field in ("guide","directory"):
+            if market[field]:
+                path=urlsplit(market[field]).path
+                require('href="'+path+'"' in directory, "Missing market link "+path)
+    for code in {r["country_code"] for r in index.values() if r["country_code"]}:
+        require(by_code[code]["published"]>=sum(r["country_code"]==code for r in index.values()),
+                "Published profile count exceeds coverage "+code)
+    return dict(counts, reviewed_profiles=len(expected), priority_guides=sum(bool(m["guide"]) for m in priority),
+                priority_markets_with_records=sum(bool(m["published"]) for m in priority))
 
 
 if __name__=="__main__":

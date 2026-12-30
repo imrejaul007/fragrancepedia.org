@@ -46,3 +46,11 @@ class PublishedRecords(unittest.TestCase):
         self.assertIsNone(self.server.details("brands", "item-0"))
         self.assertNotIn("private_note", self.server.details("brands", "item-1"))
         self.assertNotIn("private_note", self.server.listing()[0])
+
+    def test_market_coverage_ignores_drafts_and_missing_reviews(self):
+        from market_coverage import snapshot
+        with self.server.db() as connection:
+            rows = snapshot(connection, [("AE", "United Arab Emirates"), ("FR", "France"), ("US", "United States")])
+        self.assertEqual([row["published"] for row in rows], [25, 1, 0])
+        self.assertIsNone(rows[-1]["directory"])
+        self.assertTrue(all(row["latest_review"] is None for row in rows))
